@@ -16,6 +16,10 @@ export const docsNavigationSections = [
                 path:"/docs/first-steps/usage"
             },
             {
+                title:"AI & LLMs",
+                path:"/docs/first-steps/ai"
+            },
+            {
                 title:"Changelog",
                 path:"/docs/first-steps/changelog"
             }
