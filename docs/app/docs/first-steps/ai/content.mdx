@@ -1,0 +1,64 @@
+# AI & LLMs
+
+Rad UI's docs are published in forms an AI coding agent can read directly. Point your agent at one of the files below before it writes Rad UI code, and it starts from the real API instead of guessing.
+
+## What to give your agent
+
+| File | What it is | Use it when |
+| --- | --- | --- |
+| [llms.txt](https://www.rad-ui.com/llms.txt) | An index of every docs page: components, guides, FX and resources, one link each | The agent can fetch pages on its own and only needs to know where things are |
+| [llms-full.txt](https://www.rad-ui.com/llms-full.txt) | One file with the package facts, a quick start, the styling model and every component and guide page | The agent can't browse, or you want everything in one paste |
+| [package-facts.json](https://www.rad-ui.com/package-facts.json) | Package name, install commands, import style and theme entry points as JSON | Tools that read structured data |
+| [FX registry](https://www.rad-ui.com/r/registry.json) | The shadcn-compatible registry of Rad UI FX components | Installing animated components as source |
+
+Fetch them from a terminal:
+
+```bash
+curl -s https://www.rad-ui.com/llms.txt
+curl -s https://www.rad-ui.com/llms-full.txt
+```
+
+These files are generated from the docs navigation at build time, so they list the same pages the sidebar does.
+
+## A prompt to start with
+
+Paste this into your agent's chat, or keep it in its rules file:
+
+```bash
+I'm using Rad UI (@radui/ui), a headless React component library. Read https://www.rad-ui.com/llms.txt and open the page for each component before you use it. Import each component from its own path (import Button from "@radui/ui/Button"), not from the "@radui/ui" root. If the app uses the default theme, import "@radui/ui/themes/default.css" once and wrap the app in <Theme classNamespace="rad-ui">.
+```
+
+## Rules for your agent's instructions file
+
+If your project has an `AGENTS.md`, `CLAUDE.md`, `.cursor/rules` or similar, these lines cover the mistakes agents make most often with Rad UI:
+
+```md
+## Rad UI
+- Docs index: https://www.rad-ui.com/llms.txt. Read a component's page before using it.
+- Import per component: `import Dialog from "@radui/ui/Dialog"`. In a React Server Component file use `import * as Dialog from "@radui/ui/Dialog"`.
+- Compound components are parts: `Dialog.Root`, `Dialog.Trigger`, `Dialog.Content`.
+- Default theme: import `@radui/ui/themes/default.css` once and wrap the app in `<Theme classNamespace="rad-ui">`. Without `classNamespace` the components render unstyled.
+- Style through `className` and the parts' `data-*` state attributes. Don't re-implement keyboard handling or ARIA the component already provides.
+```
+
+Each rule comes from these docs: [Usage](/docs/first-steps/usage) for imports and `Theme`, [TypeScript](/docs/guides/typescript#server-components) for Server Components, and [Styling and customization](/docs/guides/styling-and-customization) for the styling hooks.
+
+## FX components over MCP
+
+Rad UI FX ships through a [shadcn-compatible registry](/fx/installation). Add it to your `components.json`:
+
+```json
+{
+  "registries": {
+    "@rad-ui": "https://www.rad-ui.com/r/{name}.json"
+  }
+}
+```
+
+Agents that support the [shadcn MCP server](https://ui.shadcn.com/docs/mcp) can then browse and install FX components directly. Each registry item carries its accessibility rules in `meta.accessibility`, so the agent knows which parts must stay.
+
+## Why the docs work for agents
+
+Component pages are written by hand: props and defaults for each part, keyboard maps, the ARIA pattern each component follows, and live examples with their source. That is what an agent needs to get a component right the first time, and it is all in plain text it can read.
+
+Found a page your agent keeps getting wrong? [Open an issue](https://github.com/rad-ui/ui/issues) with the prompt and what it produced.
