@@ -6,6 +6,7 @@
 - [Introduction](https://www.rad-ui.com/docs/first-steps/introduction)
 - [Installation](https://www.rad-ui.com/docs/first-steps/installation)
 - [Usage](https://www.rad-ui.com/docs/first-steps/usage)
+- [AI & LLMs](https://www.rad-ui.com/docs/first-steps/ai): llms.txt, llms-full.txt, package facts, agent rules and the FX registry over MCP
 - [Changelog](https://www.rad-ui.com/docs/first-steps/changelog)
 
 ## Components
@@ -88,7 +89,6 @@
 - [Styling & Customization](https://www.rad-ui.com/docs/guides/styling-and-customization)
 - [Browser Support](https://www.rad-ui.com/docs/guides/browser-support)
 - [Design Token Contract](https://www.rad-ui.com/docs/guides/design-token-contract)
-- [Date, Time & Timezones](https://www.rad-ui.com/docs/guides/date-time-and-timezones)
 - [Internationalization](https://www.rad-ui.com/docs/guides/internationalization)
 - [IME / Input Method QA](https://www.rad-ui.com/docs/guides/ime-input-method-qa)
 - [Mobile Layouts](https://www.rad-ui.com/docs/guides/mobile-layouts)
@@ -98,16 +98,16 @@
 - [Large Lists & Virtualization](https://www.rad-ui.com/docs/guides/large-lists-and-virtualization)
 - [Framework Usage](https://www.rad-ui.com/docs/guides/framework-usage)
 - [Screen Reader Testing](https://www.rad-ui.com/docs/guides/screen-reader-testing)
-- [Keyboard Interaction Spec](https://www.rad-ui.com/docs/guides/keyboard-interaction-spec)
 - [Controlled & Uncontrolled Forms](https://www.rad-ui.com/docs/guides/controlled-uncontrolled-forms)
 - [Forms & Validation](https://www.rad-ui.com/docs/guides/forms-and-validation)
 - [Animation & Transitions](https://www.rad-ui.com/docs/guides/animation-and-transitions)
 - [TypeScript](https://www.rad-ui.com/docs/guides/typescript)
-- [Hidden Input Strategies](https://www.rad-ui.com/docs/guides/hidden-input-strategies)
+- [Form submission](https://www.rad-ui.com/docs/guides/hidden-input-strategies)
 - [Composition Recipes](https://www.rad-ui.com/docs/guides/composition-recipes)
 - [Design System Integration](https://www.rad-ui.com/docs/guides/design-system-integration)
 - [Headless React Components](https://www.rad-ui.com/docs/guides/headless-react-components)
 - [Migration Guides](https://www.rad-ui.com/docs/guides/migration-guides)
+- [Migrating from shadcn/ui](https://www.rad-ui.com/docs/guides/migrating-from-shadcn)
 - [CSS Variable Fallbacks](https://www.rad-ui.com/docs/guides/css-variable-fallbacks)
 - [Troubleshooting](https://www.rad-ui.com/docs/guides/troubleshooting)
 
@@ -130,6 +130,9 @@
 - [Component Docs: Styling](https://www.rad-ui.com/docs/contributing/component-docs-styling)
 - [Component Docs: Accessibility](https://www.rad-ui.com/docs/contributing/component-docs-accessibility)
 - [Component Docs: Features](https://www.rad-ui.com/docs/contributing/component-docs-features)
+- [Keyboard Interaction Spec](https://www.rad-ui.com/docs/guides/keyboard-interaction-spec)
+- [IME / Input Method QA](https://www.rad-ui.com/docs/guides/ime-input-method-qa)
+- [Mobile & Touch QA](https://www.rad-ui.com/docs/guides/mobile-touch-qa)
 
 ## Rad UI FX
 > Accessible animated components (text effects, backgrounds), installed as source through a shadcn-compatible registry. Each registry item lists its accessibility rules in `meta.accessibility`.
