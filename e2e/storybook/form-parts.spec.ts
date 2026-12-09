@@ -68,3 +68,25 @@ test('Select.ItemText keeps the description out of the trigger', async({ page })
     await preview.getByRole('option', { name: /Team/ }).click();
     await expect(trigger).toHaveText('Team');
 });
+
+test('Popover.Backdrop covers the page, fades out and closes the popover when pressed', async({ page }) => {
+    await gotoManagerStory(page, 'components-popover--with-backdrop');
+    const preview = storyPreviewFrame(page);
+    await preview.getByRole('button', { name: 'Filters' }).click();
+    const backdrop = preview.locator('[data-slot="popover-backdrop"]');
+    await expect(backdrop).toBeVisible();
+    await expect(backdrop).toHaveCSS('position', 'fixed');
+    await expect(preview.getByRole('heading', { name: 'Filters' })).toBeVisible();
+    // The popover paints above its backdrop.
+    const onTop = await preview.getByRole('heading', { name: 'Filters' }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(el.ownerDocument.elementFromPoint(r.x + 2, r.y + 2));
+    });
+    expect(onTop).toBe(true);
+    // Bottom right: away from the popover and from the manager's sidebar handle at the left edge.
+    const box = await backdrop.boundingBox();
+    if (!box) throw new Error('backdrop has no box');
+    await backdrop.click({ position: { x: box.width - 20, y: box.height - 20 } });
+    await expect(preview.getByRole('heading', { name: 'Filters' })).toHaveCount(0);
+    await expect(backdrop).toHaveCount(0);
+});

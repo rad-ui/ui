@@ -5,6 +5,7 @@ import PopoverRoot from './fragments/PopoverRoot';
 import PopoverTrigger from './fragments/PopoverTrigger';
 import PopoverAnchor from './fragments/PopoverAnchor';
 import PopoverPortal from './fragments/PopoverPortal';
+import PopoverBackdrop from './fragments/PopoverBackdrop';
 import PopoverContent from './fragments/PopoverContent';
 import PopoverClose from './fragments/PopoverClose';
 import PopoverArrow from './fragments/PopoverArrow';
@@ -20,6 +21,7 @@ type PopoverComponent = React.ForwardRefExoticComponent<PopoverProps & React.Ref
     Trigger: typeof PopoverTrigger;
     Anchor: typeof PopoverAnchor;
     Portal: typeof PopoverPortal;
+    Backdrop: typeof PopoverBackdrop;
     Content: typeof PopoverContent;
     Close: typeof PopoverClose;
     Arrow: typeof PopoverArrow;
@@ -40,6 +42,7 @@ Popover.Root = PopoverRoot;
 Popover.Trigger = PopoverTrigger;
 Popover.Anchor = PopoverAnchor;
 Popover.Portal = PopoverPortal;
+Popover.Backdrop = PopoverBackdrop;
 Popover.Content = PopoverContent;
 Popover.Close = PopoverClose;
 Popover.Arrow = PopoverArrow;
@@ -51,6 +54,7 @@ export type { PopoverRootProps } from './fragments/PopoverRoot';
 export type { PopoverTriggerProps } from './fragments/PopoverTrigger';
 export type { PopoverAnchorProps } from './fragments/PopoverAnchor';
 export type { PopoverPortalProps } from './fragments/PopoverPortal';
+export type { PopoverBackdropProps } from './fragments/PopoverBackdrop';
 export type { PopoverContentProps } from './fragments/PopoverContent';
 export type { PopoverCloseProps } from './fragments/PopoverClose';
 export type { PopoverArrowProps } from './fragments/PopoverArrow';
@@ -64,6 +68,7 @@ export {
     PopoverTrigger as Trigger,
     PopoverAnchor as Anchor,
     PopoverPortal as Portal,
+    PopoverBackdrop as Backdrop,
     PopoverContent as Content,
     PopoverClose as Close,
     PopoverArrow as Arrow,

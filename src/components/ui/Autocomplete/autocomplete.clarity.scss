@@ -91,3 +91,19 @@
     color: var(--rad-ui-text-muted);
     font-size: var(--rad-ui-component-font-size-sm);
 }
+
+// Backdrop under the open popup: a light scrim that fades with it. It comes before the
+// popup in the DOM, so at the same stacking level the popup paints above it.
+.rad-ui-autocomplete-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--rad-ui-z-index-portal);
+    background-color: var(--rad-ui-overlay-scrim);
+    opacity: 1;
+    transition: opacity var(--rad-ui-motion-duration-normal) var(--rad-ui-motion-easing-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+        opacity: 0;
+    }
+}

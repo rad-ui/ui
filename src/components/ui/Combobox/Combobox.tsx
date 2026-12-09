@@ -7,6 +7,7 @@ import ComboboxTrigger from './fragments/ComboboxTrigger';
 import ComboboxRoot from './fragments/ComboboxRoot';
 import ComboboxIndicator from './fragments/ComboboxIndicator';
 import ComboboxPortal from './fragments/ComboboxPortal';
+import ComboboxBackdrop from './fragments/ComboboxBackdrop';
 import ComboboxEmpty from './fragments/ComboboxEmpty';
 import ComboboxStatus from './fragments/ComboboxStatus';
 import ComboboxClear from './fragments/ComboboxClear';
@@ -32,6 +33,7 @@ interface ComboboxComponent extends React.ForwardRefExoticComponent<React.RefAtt
     Item: typeof ComboboxItem;
     Trigger: typeof ComboboxTrigger;
     Portal: typeof ComboboxPortal;
+    Backdrop: typeof ComboboxBackdrop;
     Empty: typeof ComboboxEmpty;
     Status: typeof ComboboxStatus;
     Clear: typeof ComboboxClear;
@@ -52,6 +54,7 @@ Combobox.Content = ComboboxContent;
 Combobox.Item = ComboboxItem;
 Combobox.Trigger = ComboboxTrigger;
 Combobox.Portal = ComboboxPortal;
+Combobox.Backdrop = ComboboxBackdrop;
 Combobox.Empty = ComboboxEmpty;
 Combobox.Status = ComboboxStatus;
 Combobox.Clear = ComboboxClear;
@@ -83,6 +86,7 @@ export {
     ComboboxItem as Item,
     ComboboxTrigger as Trigger,
     ComboboxPortal as Portal,
+    ComboboxBackdrop as Backdrop,
     ComboboxEmpty as Empty,
     ComboboxStatus as Status,
     ComboboxClear as Clear,
@@ -96,3 +100,4 @@ export {
 };
 
 export default Combobox;
+export type { ComboboxBackdropProps } from './fragments/ComboboxBackdrop';

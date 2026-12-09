@@ -6,6 +6,7 @@ import SelectTrigger from './fragments/SelectTrigger';
 import SelectRoot from './fragments/SelectRoot';
 import SelectIndicator from './fragments/SelectIndicator';
 import SelectPortal from './fragments/SelectPortal';
+import SelectBackdrop from './fragments/SelectBackdrop';
 import SelectGroup from './fragments/SelectGroup';
 import SelectGroupLabel from './fragments/SelectGroupLabel';
 import SelectSeparator from './fragments/SelectSeparator';
@@ -29,6 +30,7 @@ interface SelectComponent extends React.ForwardRefExoticComponent<React.RefAttri
     Item: typeof SelectItem;
     Trigger: typeof SelectTrigger;
     Portal: typeof SelectPortal;
+    Backdrop: typeof SelectBackdrop;
     Group: typeof SelectGroup;
     GroupLabel: typeof SelectGroupLabel;
     Separator: typeof SelectSeparator;
@@ -49,6 +51,7 @@ Select.Content = SelectContent;
 Select.Item = SelectItem;
 Select.Trigger = SelectTrigger;
 Select.Portal = SelectPortal;
+Select.Backdrop = SelectBackdrop;
 Select.Group = SelectGroup;
 Select.GroupLabel = SelectGroupLabel;
 Select.Separator = SelectSeparator;
@@ -73,6 +76,7 @@ export type { SelectTriggerProps } from './fragments/SelectTrigger';
 export type { SelectItemTextProps } from './fragments/SelectItemText';
 export type { SelectItemIndicatorProps } from './fragments/SelectItemIndicator';
 export type { SelectPortalProps } from './fragments/SelectPortal';
+export type { SelectBackdropProps } from './fragments/SelectBackdrop';
 export type { SelectGroupProps } from './fragments/SelectGroup';
 export type { SelectIndicatorProps } from './fragments/SelectIndicator';
 export type { SelectScrollArrowProps } from './fragments/SelectScrollArrow';
@@ -84,6 +88,7 @@ export {
     SelectItem as Item,
     SelectTrigger as Trigger,
     SelectPortal as Portal,
+    SelectBackdrop as Backdrop,
     SelectGroup as Group,
     SelectGroupLabel as GroupLabel,
     SelectSeparator as Separator,

@@ -3,6 +3,7 @@ import ContextMenuRoot from './fragments/ContextMenuRoot';
 import ContextMenuTrigger from './fragments/ContextMenuTrigger';
 import ContextMenuContent from './fragments/ContextMenuContent';
 import ContextMenuPortal from './fragments/ContextMenuPortal';
+import ContextMenuBackdrop from './fragments/ContextMenuBackdrop';
 import ContextMenuItem from './fragments/ContextMenuItem';
 import ContextMenuSub from './fragments/ContextMenuSub';
 import ContextMenuSubTrigger from './fragments/ContextMenuSubTrigger';
@@ -23,6 +24,7 @@ type ContextMenuComponent = React.ForwardRefExoticComponent<ContextMenuProps & R
     Trigger: typeof ContextMenuTrigger;
     Content: typeof ContextMenuContent;
     Portal: typeof ContextMenuPortal;
+    Backdrop: typeof ContextMenuBackdrop;
     Item: typeof ContextMenuItem;
     Sub: typeof ContextMenuSub;
     SubTrigger: typeof ContextMenuSubTrigger;
@@ -47,6 +49,7 @@ ContextMenu.Root = ContextMenuRoot;
 ContextMenu.Trigger = ContextMenuTrigger;
 ContextMenu.Content = ContextMenuContent;
 ContextMenu.Portal = ContextMenuPortal;
+ContextMenu.Backdrop = ContextMenuBackdrop;
 ContextMenu.Item = ContextMenuItem;
 ContextMenu.Sub = ContextMenuSub;
 ContextMenu.SubTrigger = ContextMenuSubTrigger;
@@ -63,6 +66,7 @@ export type { ContextMenuRootProps } from './fragments/ContextMenuRoot';
 export type { ContextMenuTriggerProps } from './fragments/ContextMenuTrigger';
 export type { ContextMenuContentProps } from './fragments/ContextMenuContent';
 export type { ContextMenuPortalProps } from './fragments/ContextMenuPortal';
+export type { ContextMenuBackdropProps } from './fragments/ContextMenuBackdrop';
 export type { ContextMenuItemProps } from './fragments/ContextMenuItem';
 export type { ContextMenuSubProps } from './fragments/ContextMenuSub';
 export type { ContextMenuSubTriggerProps } from './fragments/ContextMenuSubTrigger';
@@ -81,6 +85,7 @@ export {
     ContextMenuTrigger as Trigger,
     ContextMenuContent as Content,
     ContextMenuPortal as Portal,
+    ContextMenuBackdrop as Backdrop,
     ContextMenuItem as Item,
     ContextMenuSub as Sub,
     ContextMenuSubTrigger as SubTrigger,

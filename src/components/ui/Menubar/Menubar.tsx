@@ -2,6 +2,7 @@ import MenubarRoot from './fragments/MenubarRoot';
 import MenubarTrigger from './fragments/MenubarTrigger';
 import MenubarContent from './fragments/MenubarContent';
 import MenubarPortal from './fragments/MenubarPortal';
+import MenubarBackdrop from './fragments/MenubarBackdrop';
 import MenubarItem from './fragments/MenubarItem';
 import MenubarSub from './fragments/MenubarSub';
 import MenubarSubTrigger from './fragments/MenubarSubTrigger';
@@ -25,6 +26,7 @@ Menubar.Menu = MenubarMenu;
 Menubar.Trigger = MenubarTrigger;
 Menubar.Content = MenubarContent;
 Menubar.Portal = MenubarPortal;
+Menubar.Backdrop = MenubarBackdrop;
 Menubar.Item = MenubarItem;
 Menubar.Sub = MenubarSub;
 Menubar.SubTrigger = MenubarSubTrigger;
@@ -42,6 +44,7 @@ export type { MenubarMenuProps } from './fragments/MenubarMenu';
 export type { MenubarTriggerProps } from './fragments/MenubarTrigger';
 export type { MenubarContentProps } from './fragments/MenubarContent';
 export type { MenubarPortalProps } from './fragments/MenubarPortal';
+export type { MenubarBackdropProps } from './fragments/MenubarBackdrop';
 export type { MenubarItemProps } from './fragments/MenubarItem';
 export type { MenubarSubProps } from './fragments/MenubarSub';
 export type { MenubarSubTriggerProps } from './fragments/MenubarSubTrigger';
@@ -61,6 +64,7 @@ export {
     MenubarTrigger as Trigger,
     MenubarContent as Content,
     MenubarPortal as Portal,
+    MenubarBackdrop as Backdrop,
     MenubarItem as Item,
     MenubarSub as Sub,
     MenubarSubTrigger as SubTrigger,

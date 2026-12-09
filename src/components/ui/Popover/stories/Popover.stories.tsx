@@ -184,3 +184,21 @@ const TrapFocusExample = () => (
 export const TrapFocus = {
     render: () => <TrapFocusExample />
 };
+
+/** `Popover.Backdrop` dims the page under the open popover and fades with it; pressing it closes the popover. */
+export const WithBackdrop = {
+    render: () => (
+        <SandboxEditor>
+            <Popover.Root>
+                <Popover.Trigger asChild><Button>Filters</Button></Popover.Trigger>
+                <Popover.Portal>
+                    <Popover.Backdrop />
+                    <Popover.Content>
+                        <Heading as="h3" size="small">Filters</Heading>
+                        <Text>Pick what to show.</Text>
+                    </Popover.Content>
+                </Popover.Portal>
+            </Popover.Root>
+        </SandboxEditor>
+    )
+};

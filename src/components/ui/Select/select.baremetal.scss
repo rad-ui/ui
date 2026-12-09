@@ -8,3 +8,4 @@
 #{baremetal.$theme-root} :where(.rad-ui-select-separator) { @include baremetal.divider; }
 #{baremetal.$theme-root} :where(.rad-ui-select-value[data-placeholder]) { opacity: 0.6; }
 #{baremetal.$theme-root} :where(.rad-ui-select-scroll-arrow) { background: var(--rad-ui-baremetal-white); }
+#{baremetal.$theme-root} :where(.rad-ui-select-backdrop) { position: fixed; inset: 0; }

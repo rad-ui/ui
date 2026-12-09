@@ -107,10 +107,13 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const [isOpen, setIsOpen] = useControllableState(controlledOpen, defaultOpen, noop);
     const onOpenChangeRef = React.useRef(onOpenChange);
     onOpenChangeRef.current = onOpenChange;
+    // Whether the last open came from hovering a trigger; a backdrop then lets the pointer through.
+    const [openedByHover, setOpenedByHover] = React.useState(false);
     const requestOpenChange = React.useCallback((nextOpen: boolean, reason: OpenChangeReason, event?: Event) => {
         const details = createOpenChangeDetails(reason, event);
         callOpenChange(onOpenChangeRef.current, nextOpen, details);
         if (details.isCanceled) return;
+        if (nextOpen) setOpenedByHover(reason === 'trigger-hover');
         setIsOpen(nextOpen);
         if (!nextOpen) handle?.close();
     }, [setIsOpen, handle]);
@@ -310,8 +313,10 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
         isPositioned,
         floatingStyles,
         floatingContext,
-        onOpenChangeComplete
+        onOpenChangeComplete,
+        openedByHover
     }), [
+        openedByHover,
         anchorNode,
         contentId,
         floatingContext,
