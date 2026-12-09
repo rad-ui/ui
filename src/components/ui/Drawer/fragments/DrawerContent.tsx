@@ -1,5 +1,7 @@
 'use client';
 import React, { forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { DrawerVirtualKeyboardContext } from '../context/DrawerVirtualKeyboardContext';
+import useVirtualKeyboardInset from '../hooks/useVirtualKeyboardInset';
 import clsx from 'clsx';
 import { DrawerContext } from '../context/DrawerContext';
 import { DrawerPopupContext } from '../context/DrawerPopupContext';
@@ -84,6 +86,10 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
     }, [registerContentElement]);
 
     const mergedRef = Floater.useMergeRefs([refs.setFloating, setElementNode, ref]);
+
+    // Inside Drawer.VirtualKeyboardProvider: follow the on-screen keyboard.
+    const keyboardAware = useContext(DrawerVirtualKeyboardContext);
+    useVirtualKeyboardInset(element, keyboardAware && isOpen);
 
     // ── Measurement ─────────────────────────────────────────────────────────
     // Snap points and the dismiss threshold are both measured in px, so the

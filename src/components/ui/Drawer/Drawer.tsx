@@ -12,6 +12,7 @@ import DrawerClose from './fragments/DrawerClose';
 import DrawerHandle from './fragments/DrawerHandle';
 import DrawerSwipeZone from './fragments/DrawerSwipeZone';
 import DrawerProvider from './fragments/DrawerProvider';
+import DrawerVirtualKeyboardProvider from './fragments/DrawerVirtualKeyboardProvider';
 import DrawerIndent from './fragments/DrawerIndent';
 import DrawerIndentBackground from './fragments/DrawerIndentBackground';
 
@@ -37,6 +38,7 @@ interface DrawerComponent extends React.ForwardRefExoticComponent<DrawerProps & 
     Handle: typeof DrawerHandle;
     SwipeZone: typeof DrawerSwipeZone;
     Provider: typeof DrawerProvider;
+    VirtualKeyboardProvider: typeof DrawerVirtualKeyboardProvider;
     Indent: typeof DrawerIndent;
     IndentBackground: typeof DrawerIndentBackground;
 }
@@ -54,6 +56,7 @@ Drawer.Close = DrawerClose;
 Drawer.Handle = DrawerHandle;
 Drawer.SwipeZone = DrawerSwipeZone;
 Drawer.Provider = DrawerProvider;
+Drawer.VirtualKeyboardProvider = DrawerVirtualKeyboardProvider;
 Drawer.Indent = DrawerIndent;
 Drawer.IndentBackground = DrawerIndentBackground;
 
@@ -68,6 +71,7 @@ export type { DrawerCloseProps } from './fragments/DrawerClose';
 export type { DrawerHandleProps } from './fragments/DrawerHandle';
 export type { DrawerSwipeZoneProps } from './fragments/DrawerSwipeZone';
 export type { DrawerProviderProps } from './fragments/DrawerProvider';
+export type { DrawerVirtualKeyboardProviderProps } from './fragments/DrawerVirtualKeyboardProvider';
 export type { DrawerIndentProps } from './fragments/DrawerIndent';
 export type { DrawerIndentBackgroundProps } from './fragments/DrawerIndentBackground';
 export type { DrawerSnapPoint, DrawerRootActions } from './context/DrawerContext';
@@ -86,6 +90,7 @@ export {
     DrawerHandle as Handle,
     DrawerSwipeZone as SwipeZone,
     DrawerProvider as Provider,
+    DrawerVirtualKeyboardProvider as VirtualKeyboardProvider,
     DrawerIndent as Indent,
     DrawerIndentBackground as IndentBackground
 };
