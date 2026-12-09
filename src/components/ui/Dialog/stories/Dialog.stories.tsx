@@ -82,3 +82,26 @@ const DetachedTriggersExample = () => {
 export const DetachedTriggers = {
     render: () => <DetachedTriggersExample />
 };
+
+/** `Dialog.Viewport` scrolls a dialog taller than the screen as a whole; pressing the space around it closes it. */
+export const LongContentInViewport = {
+    render: () => (
+        <SandboxEditor>
+            <Dialog.Root>
+                <Dialog.Trigger asChild><Button>Read the terms</Button></Dialog.Trigger>
+                <Dialog.Portal>
+                    <Dialog.Overlay />
+                    <Dialog.Viewport>
+                        <Dialog.Content>
+                            <Dialog.Title>Terms of service</Dialog.Title>
+                            {Array.from({ length: 30 }, (_, index) => (
+                                <p key={index}>Section {index + 1}. These terms describe how the service may be used, what we keep, and what happens when either side ends the agreement.</p>
+                            ))}
+                            <Dialog.Close asChild><Button>I agree</Button></Dialog.Close>
+                        </Dialog.Content>
+                    </Dialog.Viewport>
+                </Dialog.Portal>
+            </Dialog.Root>
+        </SandboxEditor>
+    )
+};

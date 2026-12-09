@@ -194,7 +194,7 @@ export const WithBackdrop = {
                 <Popover.Portal>
                     <Popover.Backdrop />
                     <Popover.Content>
-                        <Heading as="h3" size="small">Filters</Heading>
+                        <Heading as="h3">Filters</Heading>
                         <Text>Pick what to show.</Text>
                     </Popover.Content>
                 </Popover.Portal>

@@ -220,3 +220,31 @@
   background-color: transparent;
   backdrop-filter: none;
 }
+
+// Viewport: a scroll layer over the page. The content sits in its flow, centred with
+// margin auto, so a dialog taller than the screen scrolls as a whole instead of clipping.
+.rad-ui-dialog-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rad-ui-z-index-portal);
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--rad-ui-spacing-4);
+}
+
+.rad-ui-dialog-viewport > .rad-ui-dialog-content {
+  position: relative;
+  inset: auto;
+  margin: auto;
+  max-height: none;
+  overflow: visible;
+
+  &[data-state="open"] {
+    transform: scale(1);
+  }
+
+  &[data-state="closed"] {
+    transform: scale(0.95);
+  }
+}

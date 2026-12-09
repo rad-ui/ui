@@ -5,6 +5,7 @@ import DialogRoot from './fragments/DialogRoot';
 import DialogTrigger from './fragments/DialogTrigger';
 import DialogPortal from './fragments/DialogPortal';
 import DialogOverlay from './fragments/DialogOverlay';
+import DialogViewport from './fragments/DialogViewport';
 import DialogContent from './fragments/DialogContent';
 import DialogTitle from './fragments/DialogTitle';
 import DialogDescription from './fragments/DialogDescription';
@@ -27,6 +28,7 @@ interface DialogComponent extends React.ForwardRefExoticComponent<DialogProps & 
     Trigger: typeof DialogTrigger;
     Portal: typeof DialogPortal;
     Overlay: typeof DialogOverlay;
+    Viewport: typeof DialogViewport;
     Content: typeof DialogContent;
     Title: typeof DialogTitle;
     Description: typeof DialogDescription;
@@ -42,6 +44,7 @@ Dialog.Root = DialogRoot;
 Dialog.Trigger = DialogTrigger;
 Dialog.Portal = DialogPortal;
 Dialog.Overlay = DialogOverlay;
+Dialog.Viewport = DialogViewport;
 Dialog.Content = DialogContent;
 Dialog.Title = DialogTitle;
 Dialog.Description = DialogDescription;
@@ -54,6 +57,7 @@ export type { DialogHandle } from '~/core/primitives/Dialog/handle';
 export type { DialogTriggerProps } from './fragments/DialogTrigger';
 export type { DialogPortalProps } from './fragments/DialogPortal';
 export type { DialogOverlayProps } from './fragments/DialogOverlay';
+export type { DialogViewportProps } from './fragments/DialogViewport';
 export type { DialogContentProps } from './fragments/DialogContent';
 export type { DialogTitleProps } from './fragments/DialogTitle';
 export type { DialogDescriptionProps } from './fragments/DialogDescription';
@@ -66,6 +70,7 @@ export {
     DialogTrigger as Trigger,
     DialogPortal as Portal,
     DialogOverlay as Overlay,
+    DialogViewport as Viewport,
     DialogContent as Content,
     DialogTitle as Title,
     DialogDescription as Description,

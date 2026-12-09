@@ -90,3 +90,21 @@ test('Popover.Backdrop covers the page, fades out and closes the popover when pr
     await expect(preview.getByRole('heading', { name: 'Filters' })).toHaveCount(0);
     await expect(backdrop).toHaveCount(0);
 });
+
+test('Dialog.Viewport scrolls a tall dialog as a whole', async({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await gotoManagerStory(page, 'components-dialog--long-content-in-viewport');
+    const preview = storyPreviewFrame(page);
+    await preview.getByRole('button', { name: 'Read the terms' }).click();
+    const viewport = preview.locator('[data-slot="dialog-viewport"]');
+    const dialog = preview.getByRole('dialog', { name: 'Terms of service' });
+    await expect(dialog).toBeVisible();
+    const sizes = await viewport.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+    expect(sizes.scroll).toBeGreaterThan(sizes.client);
+    // The dialog itself doesn't scroll or clip: its full height is laid out.
+    const dialogSizes = await dialog.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+    expect(dialogSizes.scroll).toBeLessThanOrEqual(dialogSizes.client + 1);
+    await viewport.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await preview.getByRole('button', { name: 'I agree' }).click();
+    await expect(dialog).toHaveCount(0);
+});

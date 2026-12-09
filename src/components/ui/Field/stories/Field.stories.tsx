@@ -151,10 +151,8 @@ export const Groups: Story = {
                     <CheckboxGroup.Root>
                         {['http', 'https', 'ssh'].map((protocol) => (
                             <Field.Item key={protocol} disabled={protocol === 'http'}>
-                                <Field.Label>
-                                    <CheckboxGroup.Trigger value={protocol}><CheckboxGroup.Indicator /></CheckboxGroup.Trigger>
-                                    {protocol.toUpperCase()}
-                                </Field.Label>
+                                <CheckboxGroup.Trigger value={protocol}><CheckboxGroup.Indicator /></CheckboxGroup.Trigger>
+                                <Field.Label>{protocol.toUpperCase()}</Field.Label>
                             </Field.Item>
                         ))}
                     </CheckboxGroup.Root>
