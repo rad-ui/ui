@@ -48,3 +48,25 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+// One item of a checkbox or radio group: control, then its label, with help text under the label.
+.rad-ui-field-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--rad-ui-spacing-1) var(--rad-ui-spacing-2);
+
+    > .rad-ui-field-label {
+        font-weight: 400;
+    }
+
+    > .rad-ui-field-description {
+        grid-column: 2;
+    }
+}
+
+.rad-ui-field-item[data-disabled] .rad-ui-field-label,
+.rad-ui-field-item[data-disabled] .rad-ui-field-description {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

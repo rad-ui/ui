@@ -207,6 +207,8 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
         onPointerDown?.(e);
         if (disabled || e.defaultPrevented || e.button > 0) return;
+        // A press on the label or the value readout isn't a press on the track.
+        if ((e.target as Element).closest?.('[data-slot="slider-label"], [data-slot="slider-value"]')) return;
         e.stopPropagation();
 
         // Check if we pressed a thumb (thumbs are registered by ref).

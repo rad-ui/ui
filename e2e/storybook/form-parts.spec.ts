@@ -1,0 +1,70 @@
+import { test, expect } from '@playwright/test';
+
+import { gotoManagerStory, storyPreviewFrame } from './utils';
+
+test('a required radio group in a Field blocks submit, shows its error and focuses a radio', async({ page }) => {
+    await gotoManagerStory(page, 'components-field--groups');
+    const preview = storyPreviewFrame(page);
+
+    await preview.getByRole('button', { name: 'Launch server' }).click();
+    await expect(preview.getByText('Pick a storage type.')).toBeVisible();
+    await expect(preview.getByRole('radio', { name: 'SSD' })).toBeFocused();
+    await expect(preview.getByRole('radiogroup', { name: 'Storage type' })).toHaveAttribute('aria-invalid', 'true');
+
+    // An item label activates its own radio; the error goes away.
+    await preview.getByText('HDD', { exact: true }).click();
+    await expect(preview.getByRole('radio', { name: 'HDD' })).toHaveAttribute('aria-checked', 'true');
+    await expect(preview.getByText('Pick a storage type.')).toHaveCount(0);
+
+    // A disabled Field.Item disables only its checkbox.
+    await expect(preview.getByRole('checkbox', { name: 'HTTP', exact: true })).toBeDisabled();
+    await expect(preview.getByRole('checkbox', { name: 'HTTPS' })).toBeEnabled();
+});
+
+test('scrubbing with a ScrubAreaCursor locks the pointer and draws the cursor', async({ page }) => {
+    await gotoManagerStory(page, 'components-numberfield--group-and-scrub-cursor');
+    const preview = storyPreviewFrame(page);
+    const area = preview.getByText('Width', { exact: true });
+    const input = preview.getByRole('spinbutton', { name: 'Width' });
+    await expect(input).toHaveValue('120');
+
+    const box = await area.boundingBox();
+    if (!box) throw new Error('scrub area has no box');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+
+    const cursor = preview.locator('[data-slot="number-field-scrub-area-cursor"]');
+    await expect(cursor).toBeVisible();
+    await expect(preview.getByRole('group')).toHaveAttribute('data-scrubbing', '');
+    const locked = await area.evaluate((el) => el.ownerDocument.pointerLockElement === el);
+
+    await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+
+    await expect(cursor).toHaveCount(0);
+    await expect(preview.getByRole('group')).not.toHaveAttribute('data-scrubbing', '');
+    expect(Number(await input.inputValue())).toBeGreaterThan(120);
+    // Headless Chromium may refuse the lock; when granted it must be released on pointer up.
+    if (locked) {
+        expect(await area.evaluate((el) => el.ownerDocument.pointerLockElement)).toBeNull();
+    }
+});
+
+test('Slider.Label names the thumbs and focuses the first on click', async({ page }) => {
+    await gotoManagerStory(page, 'components-slider--with-label');
+    const preview = storyPreviewFrame(page);
+    await expect(preview.getByRole('slider', { name: 'Price minimum' })).toBeVisible();
+    await expect(preview.getByRole('slider', { name: 'Price maximum' })).toBeVisible();
+    await preview.getByText('Price', { exact: true }).click();
+    await expect(preview.getByRole('slider', { name: 'Price minimum' })).toBeFocused();
+});
+
+test('Select.ItemText keeps the description out of the trigger', async({ page }) => {
+    await gotoManagerStory(page, 'components-select--item-text-and-indicator');
+    const preview = storyPreviewFrame(page);
+    const trigger = preview.getByRole('combobox', { name: 'Plan' });
+    await expect(trigger).toHaveText('Pro');
+    await trigger.click();
+    await preview.getByRole('option', { name: /Team/ }).click();
+    await expect(trigger).toHaveText('Team');
+});

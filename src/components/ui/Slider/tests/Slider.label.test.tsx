@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as axe from 'axe-core';
 import { ACCESSIBILITY_TEST_TAGS } from '~/setupTests';
@@ -63,6 +63,19 @@ describe('Slider.Label', () => {
         );
         await user.click(screen.getByText('Volume'));
         expect(screen.getByRole('slider')).not.toHaveFocus();
+    });
+
+    test('pressing the label or the value readout leaves the value alone', () => {
+        render(
+            <Slider.Root defaultValue={10}>
+                <Slider.Label>Volume</Slider.Label>
+                <Slider.Value />
+                <Slider.Thumb />
+            </Slider.Root>
+        );
+        fireEvent.pointerDown(screen.getByText('Volume'), { button: 0, pointerId: 1, clientX: 500 });
+        fireEvent.pointerDown(screen.getByText('10'), { button: 0, pointerId: 1, clientX: 500 });
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '10');
     });
 
     test('without a label the root keeps no role', () => {

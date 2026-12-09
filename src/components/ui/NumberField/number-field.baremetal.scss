@@ -5,3 +5,5 @@
 #{baremetal.$theme-root} :where(.rad-ui-number-field-input) { @include baremetal.input-like; }
 #{baremetal.$theme-root} :where(.rad-ui-number-field-scrub-area) { cursor: ew-resize; user-select: none; touch-action: none; }
 #{baremetal.$theme-root} :where(.rad-ui-number-field-scrub-area[data-direction="vertical"]) { cursor: ns-resize; }
+#{baremetal.$theme-root} :where(.rad-ui-number-field-group) { display: contents; }
+#{baremetal.$theme-root} :where(.rad-ui-number-field-scrub-area-cursor) { z-index: 2147483647; margin: -0.5em 0 0 -0.5em; line-height: 1; }

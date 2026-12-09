@@ -116,19 +116,35 @@ const NumberFieldScrubArea = forwardRef<NumberFieldScrubAreaElement, NumberField
                     const target = event.currentTarget;
                     cursorPointRef.current = { x: event.clientX, y: event.clientY };
                     placeCursor();
+                    const pointerId = event.pointerId;
+                    // Capture keeps the drag going outside the area. A locked pointer already sends
+                    // every event here, and capturing while a lock is pending throws, so capture only
+                    // without a lock, or once the browser refuses it.
+                    const capture = () => {
+                        try {
+                            target.setPointerCapture?.(pointerId);
+                        } catch {
+                            // The pointer is gone (released before the lock was refused).
+                        }
+                    };
                     if (cursorMounted && canLockPointer(target)) {
                         lockedRef.current = true;
+                        const refuse = () => {
+                            lockedRef.current = false;
+                            capture();
+                        };
                         try {
                             const request = target.requestPointerLock() as unknown;
                             // Newer browsers return a promise that rejects when the lock is refused.
                             if (request && typeof (request as Promise<void>).catch === 'function') {
-                                (request as Promise<void>).catch(() => { lockedRef.current = false; });
+                                (request as Promise<void>).catch(refuse);
                             }
                         } catch {
-                            lockedRef.current = false;
+                            refuse();
                         }
+                    } else {
+                        capture();
                     }
-                    target.setPointerCapture?.(event.pointerId);
                     lastPointRef.current = pointFor(event);
                     remainderRef.current = 0;
                     setLocalScrubbing(true);
