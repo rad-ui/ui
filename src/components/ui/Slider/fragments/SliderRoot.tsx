@@ -254,7 +254,11 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         document.addEventListener('pointercancel', handleGlobalPointerUp);
     };
 
+    const [labelId, setLabelId] = React.useState<string | undefined>(undefined);
+
     const contextValues = {
+        labelId,
+        setLabelId,
         rootClass,
         value,
         setValue: updateValue,
@@ -290,6 +294,9 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
                 data-disabled={disabled}
                 data-orientation={orientation}
                 data-dragging={isDragging ? '' : undefined}
+                // With a Slider.Label the root is a group named by it, so the label and thumbs read together.
+                role={labelId ? 'group' : undefined}
+                aria-labelledby={labelId}
                 {...props}
                 onPointerDown={handlePointerDown}
             >

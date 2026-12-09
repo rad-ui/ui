@@ -163,3 +163,19 @@ export const EdgeAlignedThumbs = {
         </SandboxEditor>;
     }
 };
+
+export const WithLabel = {
+    render: () => (
+        <SandboxEditor>
+            <Slider.Root defaultValue={[200, 800]} min={0} max={1000} formatValue={(value: number) => `$${value}`} style={{ width: 280 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Slider.Label>Price</Slider.Label>
+                    <Slider.Value />
+                </div>
+                <Slider.Track><Slider.Range /></Slider.Track>
+                <Slider.Thumb index={0} aria-label="minimum" />
+                <Slider.Thumb index={1} aria-label="maximum" />
+            </Slider.Root>
+        </SandboxEditor>
+    )
+};

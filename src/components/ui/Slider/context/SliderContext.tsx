@@ -28,6 +28,9 @@ type SliderContextType = {
     thumbCollisionBehavior?: 'none' | 'push' | 'swap';
     form?: string;
     focusThumb?: (index: number) => void;
+    /** Id of a mounted Slider.Label; the root and thumbs point aria-labelledby at it. */
+    labelId?: string;
+    setLabelId?: (id: string | undefined) => void;
 };
 
 export const SliderContext = createContext<SliderContextType>({

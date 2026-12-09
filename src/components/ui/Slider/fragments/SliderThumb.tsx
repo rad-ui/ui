@@ -28,7 +28,10 @@ export type SliderThumbProps = {
 } & ComponentPropsWithoutRef<'div'>;
 
 const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(({ children, asChild = false, index = 0, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, getAriaLabel, getAriaValueText, inputRef, className, style, onKeyDown, onPointerDown, onPointerUp, onFocus, onBlur, ...props }, ref) => {
-    const { rootClass, value, minValue, maxValue, step, setValue, commitValue, name, isDragging, setDragging, disabled, orientation, isRtl: rootIsRtl, thumbAlignment, pageStepMultiplier, minStepsBetweenValues, formatValue, registerThumbRef, thumbCollisionBehavior = 'none', form, focusThumb } = React.useContext(SliderContext);
+    const { rootClass, value, minValue, maxValue, step, setValue, commitValue, name, isDragging, setDragging, disabled, orientation, isRtl: rootIsRtl, thumbAlignment, pageStepMultiplier, minStepsBetweenValues, formatValue, registerThumbRef, thumbCollisionBehavior = 'none', form, focusThumb, labelId } = React.useContext(SliderContext);
+    const generatedId = React.useId();
+    const thumbId = (props as { id?: string }).id ?? generatedId;
+    const ownLabel = ariaLabel ?? getAriaLabel?.(index);
     const contextDir = useDirection();
     const thumbRef = React.useRef<HTMLDivElement>(null);
     
@@ -133,8 +136,10 @@ const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(
                 ? getAriaValueText(formatValue ? formatValue(currentValue) : String(currentValue), currentValue, index)
                 : formatValue ? formatValue(currentValue) : undefined}
             aria-orientation={orientation}
-            aria-label={ariaLabel ?? getAriaLabel?.(index)}
-            aria-labelledby={ariaLabelledby}
+            id={labelId && ownLabel && !ariaLabelledby ? thumbId : (props as { id?: string }).id}
+            aria-label={ownLabel}
+            // A Slider.Label names every thumb; a thumb's own label (e.g. "minimum") is read after it.
+            aria-labelledby={ariaLabelledby ?? (labelId ? (ownLabel ? `${labelId} ${thumbId}` : labelId) : undefined)}
             aria-disabled={disabled || undefined}
             {...stateData(state)}
             data-disabled={disabled}
