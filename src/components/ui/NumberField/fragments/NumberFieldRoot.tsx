@@ -173,7 +173,10 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
     const canIncrement = !disabled && !readOnly && (max === undefined || inputValue === '' || inputValue < max);
     const canDecrement = !disabled && !readOnly && (min === undefined || inputValue === '' || inputValue > min);
 
+    const [scrubbing, setScrubbing] = React.useState(false);
     const contextValues: NumberFieldContextType = {
+        scrubbing,
+        setScrubbing,
         inputValue,
         handleOnChange,
         handleStep,
@@ -221,6 +224,7 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
             data-readonly={readOnly ? '' : undefined}
             data-required={required ? '' : undefined}
             data-invalid={invalid ? '' : undefined}
+            data-scrubbing={scrubbing ? '' : undefined}
         >
             <NumberFieldContext.Provider value={contextValues}>
                 {children}
