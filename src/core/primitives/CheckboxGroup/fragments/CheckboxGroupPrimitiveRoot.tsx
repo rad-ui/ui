@@ -21,7 +21,7 @@ export type CheckboxGroupPrimitiveRootProps = {
     allValues?: string[];
 } & ComponentPropsWithoutRef<'div'>;
 
-const CheckboxGroupPrimitiveRoot = forwardRef<CheckboxGroupPrimitiveRootElement, CheckboxGroupPrimitiveRootProps>(({ dir: dirProp, orientation, loop, defaultValue = [], value, onValueChange, children, name, required, disabled, allValues, className = '', ...props }, ref) => {
+const CheckboxGroupPrimitiveRoot = forwardRef<CheckboxGroupPrimitiveRootElement, CheckboxGroupPrimitiveRootProps>(({ dir: dirProp, orientation, loop, defaultValue = [], value, onValueChange, children, name, required, disabled, allValues, className = '', 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, ...props }, ref) => {
     const dir = useDirection(dirProp);
     const [checkedValues, setCheckedValues] = useControllableState(
         value,
@@ -41,7 +41,14 @@ const CheckboxGroupPrimitiveRoot = forwardRef<CheckboxGroupPrimitiveRootElement,
                 <CheckboxGroupPrimitiveContext.Provider value={{ checkedValues, setCheckedValues, name, required, disabled, allValues }}>
                     {/* Always a wrapper: merged onto a single child, the group role and id would
                         land on that child (often a <label>, which then stops naming its control). */}
-                    <RovingFocusGroup.Group asChild={false}>
+                    <RovingFocusGroup.Group
+                        asChild={false}
+                        // The naming and state attributes belong on the element with the group role.
+                        aria-label={ariaLabel}
+                        aria-labelledby={ariaLabelledBy}
+                        aria-describedby={ariaDescribedBy}
+                        aria-invalid={ariaInvalid}
+                    >
                         {children}
                     </RovingFocusGroup.Group>
                 </CheckboxGroupPrimitiveContext.Provider>
