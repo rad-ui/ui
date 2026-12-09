@@ -24,6 +24,8 @@ export type PopupHandle<P = unknown> = {
     openTrigger: (id: string) => boolean;
     /** Internal: triggers register so `openTrigger` can find them. */
     registerTrigger: (trigger: RegisteredTrigger<P>) => () => void;
+    /** Internal: whether the node is inside one of the connected triggers. */
+    ownsTarget?: (target: EventTarget | null) => boolean;
 };
 
 export const createPopupHandle = <P = unknown>(): PopupHandle<P> => {
@@ -53,7 +55,10 @@ export const createPopupHandle = <P = unknown>(): PopupHandle<P> => {
         registerTrigger: (trigger) => {
             triggers.add(trigger);
             return () => { triggers.delete(trigger); };
-        }
+        },
+        ownsTarget: (target) => (
+            target instanceof Node && Array.from(triggers).some((trigger) => trigger.element?.contains(target))
+        )
     };
 };
 

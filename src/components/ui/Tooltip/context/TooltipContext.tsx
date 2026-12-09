@@ -16,6 +16,8 @@ type TooltipContextType = {
     setPositioning?: (positioning: ContentPositioning) => void;
     disabled?: boolean;
     triggerDisabledRef?: React.MutableRefObject<boolean>;
+    /** The detached trigger the tooltip is open for, from its handle. */
+    activeTrigger?: Element | null;
 };
 const TooltipContext = createContext<null | TooltipContextType>(null);
 

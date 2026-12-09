@@ -191,6 +191,8 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
             }
 
             if (!nextOpen && reason === 'focus-out' && event instanceof FocusEvent) {
+                // Focus moving to another trigger of the same handle is a switch, not a close.
+                if (handle?.ownsTarget?.(event.relatedTarget)) return;
                 const outsideEvent = createOutsideInteractionEvent(event);
                 contentEventHandlersRef.current.onFocusOutside?.(outsideEvent);
                 contentEventHandlersRef.current.onInteractOutside?.(outsideEvent);
@@ -263,6 +265,9 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const dismiss = Floater.useDismiss(floatingContext, {
         outsidePressEvent: 'pointerdown',
         outsidePress: (event) => {
+            // A press on another trigger of the same handle moves the popover there
+            // (its click switches the payload); closing first would drop the swap.
+            if (handle?.ownsTarget?.(event.target)) return false;
             const outsideEvent = createOutsideInteractionEvent(event as PointerEvent);
             contentEventHandlersRef.current.onPointerDownOutside?.(outsideEvent);
             contentEventHandlersRef.current.onInteractOutside?.(outsideEvent);

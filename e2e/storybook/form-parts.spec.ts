@@ -108,3 +108,30 @@ test('Dialog.Viewport scrolls a tall dialog as a whole', async({ page }) => {
     await preview.getByRole('button', { name: 'I agree' }).click();
     await expect(dialog).toHaveCount(0);
 });
+
+test('Popover.Viewport crossfades when the card moves to another trigger', async({ page }) => {
+    await gotoManagerStory(page, 'components-popover--viewport-between-triggers');
+    const preview = storyPreviewFrame(page);
+    await preview.getByRole('button', { name: 'Ada' }).click();
+    const viewport = preview.locator('[data-slot="popover-viewport"]');
+    await expect(viewport.locator('[data-current]')).toContainText('Likes engines');
+    // Record every snapshot the viewport shows, then press the next trigger for real.
+    await viewport.evaluate((el) => {
+        const seen: Array<{ previous: string | null; direction: string | null }> = [];
+        (window as unknown as { seen: typeof seen }).seen = seen;
+        new MutationObserver(() => {
+            const previous = el.ownerDocument.querySelector('[data-slot="popover-viewport"] > [data-previous]');
+            if (previous?.textContent) {
+                seen.push({ previous: previous.textContent, direction: previous.parentElement?.getAttribute('data-activation-direction') ?? null });
+            }
+        }).observe(el.ownerDocument.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    });
+    await preview.getByRole('button', { name: 'Grace' }).click();
+    await expect(viewport.locator('[data-current]')).toContainText('Finds the moth');
+    const during = await viewport.evaluate(() => (window as unknown as { seen: Array<{ previous: string | null; direction: string | null }> }).seen[0] ?? null);
+    expect(during?.previous).toContain('Likes engines');
+    expect(during?.direction).toBe('right');
+    await expect(viewport.locator('[data-current]')).toContainText('Finds the moth');
+    await expect(viewport.locator('[data-previous]')).toHaveCount(0);
+    await expect(viewport).not.toHaveAttribute('data-transitioning', '');
+});

@@ -7,6 +7,7 @@ import PopoverAnchor from './fragments/PopoverAnchor';
 import PopoverPortal from './fragments/PopoverPortal';
 import PopoverBackdrop from './fragments/PopoverBackdrop';
 import PopoverContent from './fragments/PopoverContent';
+import PopoverViewport from './fragments/PopoverViewport';
 import PopoverClose from './fragments/PopoverClose';
 import PopoverArrow from './fragments/PopoverArrow';
 import { createPopupHandle } from '~/core/utils/popupHandle';
@@ -23,6 +24,7 @@ type PopoverComponent = React.ForwardRefExoticComponent<PopoverProps & React.Ref
     Portal: typeof PopoverPortal;
     Backdrop: typeof PopoverBackdrop;
     Content: typeof PopoverContent;
+    Viewport: typeof PopoverViewport;
     Close: typeof PopoverClose;
     Arrow: typeof PopoverArrow;
     /** Creates a handle that connects triggers rendered outside Popover.Root. */
@@ -44,6 +46,7 @@ Popover.Anchor = PopoverAnchor;
 Popover.Portal = PopoverPortal;
 Popover.Backdrop = PopoverBackdrop;
 Popover.Content = PopoverContent;
+Popover.Viewport = PopoverViewport;
 Popover.Close = PopoverClose;
 Popover.Arrow = PopoverArrow;
 Popover.createHandle = createPopupHandle;
@@ -70,6 +73,7 @@ export {
     PopoverPortal as Portal,
     PopoverBackdrop as Backdrop,
     PopoverContent as Content,
+    PopoverViewport as Viewport,
     PopoverClose as Close,
     PopoverArrow as Arrow,
     PopoverTitle as Title,
@@ -78,3 +82,4 @@ export {
 };
 
 export default Popover;
+export type { PopoverViewportProps } from './fragments/PopoverViewport';

@@ -24,6 +24,8 @@ type HoverCardContextType = {
     setPositioning?: (positioning: ContentPositioning) => void;
     /** Where the card ended up, after flipping. */
     resolvedPlacement?: string;
+    /** The detached trigger the card is open for, from its handle. */
+    activeTrigger?: Element | null;
 
 };
 

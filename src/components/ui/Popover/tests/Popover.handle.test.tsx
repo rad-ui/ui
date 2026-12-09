@@ -45,6 +45,33 @@ describe('Popover detached triggers', () => {
         expect(screen.getByText('Profile of Grace')).toBeInTheDocument();
     });
 
+    test('pressing another trigger while open moves the popover there without closing it', async() => {
+        const user = userEvent.setup();
+        const onOpenChange = jest.fn();
+        const handle = Popover.createHandle<string>();
+        render(
+            <>
+                {['Ada', 'Grace'].map((name) => (
+                    <Popover.Trigger key={name} handle={handle} payload={name}>{name}</Popover.Trigger>
+                ))}
+                <Popover.Root handle={handle} onOpenChange={(open: boolean, details: { reason: string }) => onOpenChange(open, details.reason)}>
+                    {({ payload }) => (
+                        <Popover.Portal>
+                            <Popover.Content>Profile of {String(payload)}</Popover.Content>
+                        </Popover.Portal>
+                    )}
+                </Popover.Root>
+            </>
+        );
+        await user.click(screen.getByRole('button', { name: 'Ada' }));
+        onOpenChange.mockClear();
+        await user.click(screen.getByRole('button', { name: 'Grace' }));
+        expect(screen.getByText('Profile of Grace')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Grace' })).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByRole('button', { name: 'Ada' })).toHaveAttribute('aria-expanded', 'false');
+        expect(onOpenChange).not.toHaveBeenCalledWith(false, expect.anything());
+    });
+
     test('Escape closes it', async() => {
         const user = userEvent.setup();
         render(<People />);

@@ -5,6 +5,7 @@ import HoverCardTrigger from './fragments/HoverCardTrigger';
 import HoverCardPortal from './fragments/HoverCardPortal';
 import HoverCardBackdrop from './fragments/HoverCardBackdrop';
 import HoverCardContent from './fragments/HoverCardContent';
+import HoverCardViewport from './fragments/HoverCardViewport';
 import HoverCardArrow from './fragments/HoverCardArrow';
 import { createPopupHandle } from '~/core/utils/popupHandle';
 
@@ -18,6 +19,7 @@ type HoverCardComponent = React.ForwardRefExoticComponent<HoverCardProps & React
     Portal: typeof HoverCardPortal;
     Backdrop: typeof HoverCardBackdrop;
     Content: typeof HoverCardContent;
+    Viewport: typeof HoverCardViewport;
     Arrow: typeof HoverCardArrow;
     /** Creates a handle that connects triggers rendered outside HoverCard.Root. */
     createHandle: typeof createPopupHandle;
@@ -36,6 +38,7 @@ HoverCard.Trigger = HoverCardTrigger;
 HoverCard.Portal = HoverCardPortal;
 HoverCard.Backdrop = HoverCardBackdrop;
 HoverCard.Content = HoverCardContent;
+HoverCard.Viewport = HoverCardViewport;
 HoverCard.Arrow = HoverCardArrow;
 HoverCard.createHandle = createPopupHandle;
 
@@ -53,8 +56,10 @@ export {
     HoverCardPortal as Portal,
     HoverCardBackdrop as Backdrop,
     HoverCardContent as Content,
+    HoverCardViewport as Viewport,
     HoverCardArrow as Arrow,
     createPopupHandle as createHandle
 };
 
 export default HoverCard;
+export type { HoverCardViewportProps } from './fragments/HoverCardViewport';

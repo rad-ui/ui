@@ -120,3 +120,38 @@
         opacity: 0;
     }
 }
+
+// Content swaps between detached triggers: the old content fades out in place while
+// the new content fades in, nudged from the side the popup moved from.
+.rad-ui-popover-viewport {
+    position: relative;
+
+    > [data-previous] {
+        inset: 0;
+        transition: opacity var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+
+        &[data-ending-style] {
+            opacity: 0;
+        }
+    }
+
+    > [data-current] {
+        transition:
+            opacity var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard),
+            translate var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+
+        &[data-starting-style] {
+            opacity: 0;
+        }
+    }
+
+    &[data-activation-direction~="right"] > [data-current][data-starting-style] { translate: 0.5rem 0; }
+    &[data-activation-direction~="left"] > [data-current][data-starting-style] { translate: -0.5rem 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+        > [data-previous],
+        > [data-current] {
+            transition: none;
+        }
+    }
+}
