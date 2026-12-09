@@ -8,7 +8,10 @@ export type PopupHandleState<P> = {
     trigger: HTMLElement | null;
 };
 
-type RegisteredTrigger<P> = { element: HTMLElement | null; payload: P | undefined };
+/** Hover opening for one detached trigger (Popover). */
+export type HandleTriggerHover = { openOnHover?: boolean; delay?: number; closeDelay?: number };
+
+type RegisteredTrigger<P> = { element: HTMLElement | null; payload: P | undefined; hover?: HandleTriggerHover };
 
 /**
  * Connects triggers rendered anywhere to one popup (Dialog, Popover). Pass it
@@ -26,6 +29,8 @@ export type PopupHandle<P = unknown> = {
     registerTrigger: (trigger: RegisteredTrigger<P>) => () => void;
     /** Internal: whether the node is inside one of the connected triggers. */
     ownsTarget?: (target: EventTarget | null) => boolean;
+    /** Internal: the hover options of the connected trigger with this element. */
+    getTriggerHover?: (element: Element | null) => HandleTriggerHover | undefined;
 };
 
 export const createPopupHandle = <P = unknown>(): PopupHandle<P> => {
@@ -56,6 +61,9 @@ export const createPopupHandle = <P = unknown>(): PopupHandle<P> => {
             triggers.add(trigger);
             return () => { triggers.delete(trigger); };
         },
+        getTriggerHover: (element) => (
+            element ? Array.from(triggers).find((trigger) => trigger.element === element)?.hover : undefined
+        ),
         ownsTarget: (target) => (
             target instanceof Node && Array.from(triggers).some((trigger) => trigger.element?.contains(target))
         )
@@ -66,10 +74,12 @@ export const createPopupHandle = <P = unknown>(): PopupHandle<P> => {
 export const useHandleTriggerRegistration = <P>(
     handle: PopupHandle<P> | undefined,
     elementRef: React.RefObject<HTMLElement | null>,
-    payload: P | undefined
+    payload: P | undefined,
+    hover?: HandleTriggerHover
 ) => {
-    const entry = React.useRef<RegisteredTrigger<P>>({ element: null, payload });
+    const entry = React.useRef<RegisteredTrigger<P>>({ element: null, payload, hover });
     entry.current.payload = payload;
+    entry.current.hover = hover;
     useLayoutEffect(() => {
         if (!handle?.registerTrigger) return;
         entry.current.element = elementRef.current;

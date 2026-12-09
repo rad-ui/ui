@@ -135,3 +135,32 @@ test('Popover.Viewport crossfades when the card moves to another trigger', async
     await expect(viewport.locator('[data-previous]')).toHaveCount(0);
     await expect(viewport).not.toHaveAttribute('data-transitioning', '');
 });
+
+test('detached Popover triggers open on hover and hand the card over without closing', async({ page }) => {
+    await gotoManagerStory(page, 'components-popover--viewport-between-triggers');
+    const preview = storyPreviewFrame(page);
+    await preview.getByRole('button', { name: 'Ada' }).hover();
+    const viewport = preview.locator('[data-slot="popover-viewport"]');
+    await expect(viewport.locator('[data-current]')).toContainText('Likes engines');
+    // Watch for the card closing at any point while the pointer moves across.
+    await viewport.evaluate((el) => {
+        const w = window as unknown as { closed: boolean; swapped: boolean };
+        w.closed = false;
+        w.swapped = false;
+        new MutationObserver(() => {
+            if (!el.ownerDocument.querySelector('[data-slot="popover-viewport"]')) w.closed = true;
+            if (el.ownerDocument.querySelector('[data-slot="popover-viewport"] > [data-previous]')) w.swapped = true;
+        }).observe(el.ownerDocument.body, { subtree: true, childList: true, attributes: true });
+    });
+    await preview.getByRole('button', { name: 'Grace' }).hover({ steps: 5 } as never);
+    await expect(viewport.locator('[data-current]')).toContainText('Finds the moth');
+    const flags = await viewport.evaluate(() => {
+        const w = window as unknown as { closed: boolean; swapped: boolean };
+        return { closed: w.closed, swapped: w.swapped };
+    });
+    expect(flags).toEqual({ closed: false, swapped: true });
+    await expect(preview.getByRole('button', { name: 'Grace' })).toHaveAttribute('aria-expanded', 'true');
+    // Leaving for empty space closes it.
+    await page.mouse.move(1200, 650);
+    await expect(viewport).toHaveCount(0);
+});

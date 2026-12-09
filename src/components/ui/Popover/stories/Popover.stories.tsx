@@ -136,7 +136,7 @@ const ViewportExample = () => {
         <SandboxEditor>
             <div className="flex gap-2">
                 {Object.keys(PEOPLE).map((name) => (
-                    <Popover.Trigger key={name} handle={handle} payload={name} asChild>
+                    <Popover.Trigger key={name} handle={handle} payload={name} openOnHover delay={150} closeDelay={300} asChild>
                         <Button>{name}</Button>
                     </Popover.Trigger>
                 ))}
@@ -159,7 +159,7 @@ const ViewportExample = () => {
     );
 };
 
-/** Open one name, then click the next: the card moves and its content crossfades instead of jumping. */
+/** Hover (or click) one name, then the next: the card moves and its content crossfades instead of jumping. */
 export const ViewportBetweenTriggers = {
     render: () => <ViewportExample />
 };

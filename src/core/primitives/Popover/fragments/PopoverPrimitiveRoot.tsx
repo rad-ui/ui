@@ -128,8 +128,14 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const setTriggerHover = React.useCallback((next: PopoverTriggerHover) => {
         setTriggerHoverState(prev => (prev.openOnHover === next.openOnHover && prev.delay === next.delay && prev.closeDelay === next.closeDelay ? prev : next));
     }, []);
-    const hoverEnabled = triggerHover.openOnHover ?? openOnHover;
-    const hoverDelay = { open: triggerHover.delay ?? hoverOpenDelay, close: triggerHover.closeDelay ?? hoverCloseDelay };
+    // A handle lets triggers outside this Root open it; keep both in sync.
+    const subscribeHandle = React.useCallback((listener: () => void) => handle?.subscribe(listener) ?? (() => {}), [handle]);
+    const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());
+    // A detached trigger's own hover options apply while it is the active one.
+    const activeHandleHover = handle?.getTriggerHover?.(handleState?.trigger ?? null);
+    const effectiveTriggerHover = handle ? activeHandleHover ?? {} : triggerHover;
+    const hoverEnabled = effectiveTriggerHover.openOnHover ?? openOnHover;
+    const hoverDelay = { open: effectiveTriggerHover.delay ?? hoverOpenDelay, close: effectiveTriggerHover.closeDelay ?? hoverCloseDelay };
     const stickyAlways = positioning.sticky === true || positioning.sticky === 'always';
     const contentEventHandlersRef = React.useRef<ContentEventHandlers>({});
     const nodeId = Floater.useFloatingNodeId();
@@ -153,9 +159,6 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
         altBoundary: collisionBoundary.length > 0
     }), [collisionBoundary, positioning.collisionPadding]);
 
-    // A handle lets triggers outside this Root open it; keep both in sync.
-    const subscribeHandle = React.useCallback((listener: () => void) => handle?.subscribe(listener) ?? (() => {}), [handle]);
-    const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());
     const handleOpen = handleState?.open;
     const isOpenRef = React.useRef(isOpen);
     isOpenRef.current = isOpen;

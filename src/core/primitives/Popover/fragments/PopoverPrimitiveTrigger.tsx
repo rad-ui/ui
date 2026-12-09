@@ -24,6 +24,9 @@ export type PopoverPrimitiveTriggerProps = React.ComponentPropsWithoutRef<typeof
     closeDelay?: number;
 };
 
+// Same as the Root's `hoverOpenDelay` default.
+const DEFAULT_HOVER_OPEN_DELAY = 300;
+
 const PopoverPrimitiveTrigger = forwardRef<HTMLButtonElement, PopoverPrimitiveTriggerProps>(({
     children,
     asChild = false,
@@ -44,7 +47,17 @@ const PopoverPrimitiveTrigger = forwardRef<HTMLButtonElement, PopoverPrimitiveTr
     const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());
     const triggerRef = React.useRef<HTMLButtonElement | null>(null);
     // Lets the Root's `triggerId` find this trigger.
-    useHandleTriggerRegistration(handle, triggerRef, payload);
+    const hover = React.useMemo(() => (openOnHover ? { openOnHover, delay, closeDelay } : undefined), [openOnHover, delay, closeDelay]);
+    useHandleTriggerRegistration(handle, triggerRef, payload, hover);
+
+    // A detached trigger opens on hover itself; once open, it is the popover's anchor
+    // and the Root's hover handling closes it when the pointer leaves for good.
+    const hoverTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const clearHoverTimer = () => {
+        if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+    };
+    React.useEffect(() => clearHoverTimer, []);
 
     const mergedRef = Floater.useMergeRefs([
         ref,
@@ -67,8 +80,23 @@ const PopoverPrimitiveTrigger = forwardRef<HTMLButtonElement, PopoverPrimitiveTr
                 {...stateData(open ? 'open' : 'closed')}
                 data-disabled={disabled ? '' : undefined}
                 {...props}
+                onMouseEnter={(event: React.MouseEvent<HTMLButtonElement>) => {
+                    props.onMouseEnter?.(event);
+                    if (!openOnHover || disabled || open) return;
+                    const element = event.currentTarget;
+                    clearHoverTimer();
+                    hoverTimerRef.current = setTimeout(() => {
+                        hoverTimerRef.current = null;
+                        handle.open(payload, element);
+                    }, delay ?? DEFAULT_HOVER_OPEN_DELAY);
+                }}
+                onMouseLeave={(event: React.MouseEvent<HTMLButtonElement>) => {
+                    props.onMouseLeave?.(event);
+                    clearHoverTimer();
+                }}
                 onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
                     onClick?.(event);
+                    clearHoverTimer();
                     if (event.defaultPrevented || disabled) return;
                     if (open) handle.close();
                     else handle.open(payload, event.currentTarget);
