@@ -12,6 +12,8 @@ import SelectSeparator from './fragments/SelectSeparator';
 import SelectValue from './fragments/SelectValue';
 import SelectLabel from './fragments/SelectLabel';
 import SelectIcon from './fragments/SelectIcon';
+import SelectItemText from './fragments/SelectItemText';
+import SelectItemIndicator from './fragments/SelectItemIndicator';
 import { SelectScrollUpArrow, SelectScrollDownArrow } from './fragments/SelectScrollArrow';
 
 const SelectBase = React.forwardRef<unknown, Record<string, never>>((_props, _ref) => {
@@ -34,6 +36,8 @@ interface SelectComponent extends React.ForwardRefExoticComponent<React.RefAttri
     Label: typeof SelectLabel;
     Icon: typeof SelectIcon;
     Indicator: typeof SelectIndicator;
+    ItemText: typeof SelectItemText;
+    ItemIndicator: typeof SelectItemIndicator;
     ScrollUpArrow: typeof SelectScrollUpArrow;
     ScrollDownArrow: typeof SelectScrollDownArrow;
 }
@@ -52,6 +56,8 @@ Select.Value = SelectValue;
 Select.Label = SelectLabel;
 Select.Icon = SelectIcon;
 Select.Indicator = SelectIndicator;
+Select.ItemText = SelectItemText;
+Select.ItemIndicator = SelectItemIndicator;
 Select.ScrollUpArrow = SelectScrollUpArrow;
 Select.ScrollDownArrow = SelectScrollDownArrow;
 
@@ -64,6 +70,8 @@ export type { SelectLabelProps } from './fragments/SelectLabel';
 export type { SelectIconProps } from './fragments/SelectIcon';
 export type { SelectItemProps } from './fragments/SelectItem';
 export type { SelectTriggerProps } from './fragments/SelectTrigger';
+export type { SelectItemTextProps } from './fragments/SelectItemText';
+export type { SelectItemIndicatorProps } from './fragments/SelectItemIndicator';
 export type { SelectPortalProps } from './fragments/SelectPortal';
 export type { SelectGroupProps } from './fragments/SelectGroup';
 export type { SelectIndicatorProps } from './fragments/SelectIndicator';
@@ -83,6 +91,8 @@ export {
     SelectLabel as Label,
     SelectIcon as Icon,
     SelectIndicator as Indicator,
+    SelectItemText as ItemText,
+    SelectItemIndicator as ItemIndicator,
     SelectScrollUpArrow as ScrollUpArrow,
     SelectScrollDownArrow as ScrollDownArrow
 };
