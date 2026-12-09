@@ -7,7 +7,7 @@ import path from 'path';
 // - a short, reviewed list of event-style callbacks below.
 // A new name outside these fails here: rename it, or add it with a reason.
 
-const DOM_EVENT = /^on(Click|DoubleClick|Focus|Blur|Key(Down|Up)(Capture)?|Mouse[A-Z]\w*|Pointer[A-Z]\w*|Touch[A-Z]\w*|Change|Input|Submit|Scroll|Load|Error|Wheel|ContextMenu|Invalid|Reset|Select|AnimationEnd|TransitionEnd)$/;
+const DOM_EVENT = /^on(Click(Capture)?|DoubleClick|Focus|Blur|Key(Down|Up)(Capture)?|Mouse[A-Z]\w*|Pointer[A-Z]\w*|Touch[A-Z]\w*|Change|Input|Submit|Scroll|Load|Error|Wheel|ContextMenu|Invalid|Reset|Select|AnimationEnd|TransitionEnd)$/;
 const STATE_CHANGE = /^on[A-Z]\w*(Change|ChangeComplete|Commit)$/;
 const REVIEWED: Record<string, string> = {
     onDismiss: 'toast option: the toast was dismissed',

@@ -11,6 +11,7 @@ import MenuPrimitiveItemIndicator from './fragments/MenuPrimitiveItemIndicator';
 import MenuPrimitiveGroup from './fragments/MenuPrimitiveGroup';
 import MenuPrimitiveGroupLabel from './fragments/MenuPrimitiveGroupLabel';
 import MenuPrimitiveArrow from './fragments/MenuPrimitiveArrow';
+import MenuPrimitiveLinkItem, { MenuPrimitiveLinkItemProps } from './fragments/MenuPrimitiveLinkItem';
 import { createPopupHandle } from '~/core/utils/popupHandle';
 
 const MenuPrimitive = () => {
@@ -20,6 +21,7 @@ const MenuPrimitive = () => {
 
 MenuPrimitive.Root = MenuPrimitiveRoot;
 MenuPrimitive.Item = MenuPrimitiveItem;
+MenuPrimitive.LinkItem = MenuPrimitiveLinkItem;
 MenuPrimitive.Trigger = MenuPrimitiveTrigger;
 MenuPrimitive.Content = MenuPrimitiveContent;
 MenuPrimitive.Sub = MenuPrimitiveSub;
@@ -42,6 +44,7 @@ export namespace MenuPrimitiveProps {
     export type CheckboxItem = MenuPrimitiveCheckboxItemProps;
     export type RadioGroup = MenuPrimitiveRadioGroupProps;
     export type RadioItem = MenuPrimitiveRadioItemProps;
+    export type LinkItem = MenuPrimitiveLinkItemProps;
 }
 
 export default MenuPrimitive;
