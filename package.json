@@ -495,7 +495,7 @@
     "@rollup/plugin-typescript": "11.1.6",
     "@storybook/addon-a11y": "10.3.6",
     "@storybook/addon-links": "10.3.6",
-    "@storybook/react-webpack5": "10.3.6",
+    "@storybook/react-webpack5": "11.0.5",
     "@storybook/testing-library": "0.2.2",
     "@tailwindcss/postcss": "^4.1.11",
     "@testing-library/jest-dom": "6.6.3",
