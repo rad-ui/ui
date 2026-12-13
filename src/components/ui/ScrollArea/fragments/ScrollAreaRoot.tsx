@@ -174,7 +174,8 @@ const ScrollAreaRoot = forwardRef<ScrollAreaRootElement, ScrollAreaRootProps>(({
             ['x-start', xStart, threshold('xStart')],
             ['x-end', xEnd, threshold('xEnd')]
         ];
-        [internalRootRef.current, viewport].forEach((element) => {
+        const content = viewport.querySelector<HTMLElement>(':scope > [data-slot="scroll-area-content"]');
+        [internalRootRef.current, viewport, content].forEach((element) => {
             if (!element) return;
             edges.forEach(([edge, distance, minimum]) => {
                 // Sub-pixel remainders from zoom never count as overflow.

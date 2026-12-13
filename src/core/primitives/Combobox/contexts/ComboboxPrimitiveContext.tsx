@@ -88,3 +88,12 @@ export const ComboboxPrimitiveContext = createContext<ComboboxPrimitiveContextTy
  */
 export type ComboboxItemContextType = Pick<ComboboxPrimitiveContextType, 'handleSelect' | 'isTypingRef' | 'getItemProps' | 'activeIndexStore' | 'selectedIndex' | 'selectedValue' | 'selectedItemRef' | 'hasSearch' | 'search' | 'hiddenIndices' | 'disabledIndices' | 'setDisabledIndices' | 'labelsRef' | 'displayLabelsRef' | 'valuesRef' | 'bumpLabelsVersion' | 'idPrefix' | 'multiple' | 'selectedValues'>;
 export const ComboboxItemContext = createContext<ComboboxItemContextType | null>(null);
+
+/** One item's own state, for parts rendered inside it (item indicators). */
+export type ComboboxItemStateContextValue = {
+    selected: boolean;
+    active: boolean;
+    disabled: boolean;
+};
+
+export const ComboboxItemStateContext = createContext<ComboboxItemStateContextValue | null>(null);

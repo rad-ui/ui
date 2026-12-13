@@ -3,6 +3,9 @@ import Field from '../Field';
 import TextField from '~/components/ui/TextField/TextField';
 import TextArea from '~/components/ui/TextArea/TextArea';
 import Button from '~/components/ui/Button/Button';
+import RadioGroup from '~/components/ui/RadioGroup/RadioGroup';
+import CheckboxGroup from '~/components/ui/CheckboxGroup/CheckboxGroup';
+import Form from '~/components/ui/Form/Form';
 import SandboxEditor from '~/components/tools/SandboxEditor/SandboxEditor';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 
@@ -122,6 +125,41 @@ export const NativeValidation: Story = {
                 </Field.Root>
                 <Button type="submit">Create account</Button>
             </form>
+        </SandboxEditor>
+    )
+};
+
+export const Groups: Story = {
+    render: () => (
+        <SandboxEditor>
+            <Form className="max-w-sm" onFormSubmit={(values) => console.log(values)}>
+                <Field.Root name="storage" required>
+                    <Field.Label>Storage type</Field.Label>
+                    <RadioGroup.Root>
+                        {[{ value: 'ssd', label: 'SSD', hint: 'Fast, costs more' }, { value: 'hdd', label: 'HDD', hint: 'Slower, cheaper' }].map((option) => (
+                            <Field.Item key={option.value}>
+                                <RadioGroup.Item value={option.value}><RadioGroup.Indicator /></RadioGroup.Item>
+                                <Field.Label>{option.label}</Field.Label>
+                                <Field.Description>{option.hint}</Field.Description>
+                            </Field.Item>
+                        ))}
+                    </RadioGroup.Root>
+                    <Field.Error match="valueMissing">Pick a storage type.</Field.Error>
+                </Field.Root>
+                <Field.Root name="protocols" validate={(value) => ((value as string[]).length ? null : 'Allow at least one protocol.')}>
+                    <Field.Label>Allowed protocols</Field.Label>
+                    <CheckboxGroup.Root>
+                        {['http', 'https', 'ssh'].map((protocol) => (
+                            <Field.Item key={protocol} disabled={protocol === 'http'}>
+                                <CheckboxGroup.Trigger value={protocol}><CheckboxGroup.Indicator /></CheckboxGroup.Trigger>
+                                <Field.Label>{protocol.toUpperCase()}</Field.Label>
+                            </Field.Item>
+                        ))}
+                    </CheckboxGroup.Root>
+                    <Field.Error />
+                </Field.Root>
+                <Button type="submit">Launch server</Button>
+            </Form>
         </SandboxEditor>
     )
 };

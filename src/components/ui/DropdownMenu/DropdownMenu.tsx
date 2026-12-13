@@ -3,7 +3,9 @@ import DropdownMenuRoot from './fragments/DropdownMenuRoot';
 import DropdownMenuTrigger from './fragments/DropdownMenuTrigger';
 import DropdownMenuContent from './fragments/DropdownMenuContent';
 import DropdownMenuPortal from './fragments/DropdownMenuPortal';
+import DropdownMenuBackdrop from './fragments/DropdownMenuBackdrop';
 import DropdownMenuItem from './fragments/DropdownMenuItem';
+import DropdownMenuLinkItem from './fragments/DropdownMenuLinkItem';
 import DropdownMenuSub from './fragments/DropdownMenuSub';
 import DropdownMenuSubTrigger from './fragments/DropdownMenuSubTrigger';
 import DropdownMenuSeparator from './fragments/DropdownMenuSeparator';
@@ -24,7 +26,9 @@ type DropdownMenuComponent = React.ForwardRefExoticComponent<DropdownMenuProps &
     Trigger: typeof DropdownMenuTrigger;
     Content: typeof DropdownMenuContent;
     Portal: typeof DropdownMenuPortal;
+    Backdrop: typeof DropdownMenuBackdrop;
     Item: typeof DropdownMenuItem;
+    LinkItem: typeof DropdownMenuLinkItem;
     Sub: typeof DropdownMenuSub;
     SubTrigger: typeof DropdownMenuSubTrigger;
     Separator : typeof DropdownMenuSeparator;
@@ -50,7 +54,9 @@ DropdownMenu.Root = DropdownMenuRoot;
 DropdownMenu.Trigger = DropdownMenuTrigger;
 DropdownMenu.Content = DropdownMenuContent;
 DropdownMenu.Portal = DropdownMenuPortal;
+DropdownMenu.Backdrop = DropdownMenuBackdrop;
 DropdownMenu.Item = DropdownMenuItem;
+DropdownMenu.LinkItem = DropdownMenuLinkItem;
 DropdownMenu.Sub = DropdownMenuSub;
 DropdownMenu.SubTrigger = DropdownMenuSubTrigger;
 DropdownMenu.Separator = DropdownMenuSeparator;
@@ -67,6 +73,7 @@ export type { DropdownMenuRootProps } from './fragments/DropdownMenuRoot';
 export type { DropdownMenuTriggerProps } from './fragments/DropdownMenuTrigger';
 export type { DropdownMenuContentProps } from './fragments/DropdownMenuContent';
 export type { DropdownMenuPortalProps } from './fragments/DropdownMenuPortal';
+export type { DropdownMenuBackdropProps } from './fragments/DropdownMenuBackdrop';
 export type { DropdownMenuItemProps } from './fragments/DropdownMenuItem';
 export type { DropdownMenuSubProps } from './fragments/DropdownMenuSub';
 export type { DropdownMenuSubTriggerProps } from './fragments/DropdownMenuSubTrigger';
@@ -85,7 +92,9 @@ export {
     DropdownMenuTrigger as Trigger,
     DropdownMenuContent as Content,
     DropdownMenuPortal as Portal,
+    DropdownMenuBackdrop as Backdrop,
     DropdownMenuItem as Item,
+    DropdownMenuLinkItem as LinkItem,
     DropdownMenuSub as Sub,
     DropdownMenuSubTrigger as SubTrigger,
     DropdownMenuSeparator as Separator,
@@ -100,3 +109,4 @@ export {
 };
 
 export default DropdownMenu;
+export type { DropdownMenuLinkItemProps } from './fragments/DropdownMenuLinkItem';

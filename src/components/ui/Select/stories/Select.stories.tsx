@@ -371,3 +371,28 @@ export const AlignItemWithTrigger = () => {
         </SandboxEditor>
     );
 };
+
+export const ItemTextAndIndicator = () => (
+    <SandboxEditor>
+        <Select.Root defaultValue="pro">
+            <Select.Trigger aria-label="Plan" />
+            <Select.Portal>
+                <Select.Content>
+                    {[
+                        { value: 'free', name: 'Free', detail: 'For trying things out' },
+                        { value: 'pro', name: 'Pro', detail: 'For small teams' },
+                        { value: 'team', name: 'Team', detail: 'Roles, audit log, SSO' }
+                    ].map((plan) => (
+                        <Select.Item key={plan.value} value={plan.value}>
+                            <Select.ItemIndicator keepMounted />
+                            <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                <Select.ItemText>{plan.name}</Select.ItemText>
+                                <span style={{ fontSize: 12, opacity: 0.7 }}>{plan.detail}</span>
+                            </span>
+                        </Select.Item>
+                    ))}
+                </Select.Content>
+            </Select.Portal>
+        </Select.Root>
+    </SandboxEditor>
+);

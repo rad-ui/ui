@@ -70,3 +70,54 @@
         opacity: 0;
     }
 }
+
+// Backdrop under the open popup: a light scrim that fades with it. It comes before the
+// popup in the DOM, so at the same stacking level the popup paints above it.
+.rad-ui-hover-card-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: auto;
+    background-color: var(--rad-ui-overlay-scrim);
+    opacity: 1;
+    transition: opacity var(--rad-ui-motion-duration-normal) var(--rad-ui-motion-easing-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+        opacity: 0;
+    }
+}
+
+// Content swaps between detached triggers: the old content fades out in place while
+// the new content fades in, nudged from the side the popup moved from.
+.rad-ui-hover-card-viewport {
+    position: relative;
+
+    > [data-previous] {
+        inset: 0;
+        transition: opacity var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+
+        &[data-ending-style] {
+            opacity: 0;
+        }
+    }
+
+    > [data-current] {
+        transition:
+            opacity var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard),
+            translate var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+
+        &[data-starting-style] {
+            opacity: 0;
+        }
+    }
+
+    &[data-activation-direction~="right"] > [data-current][data-starting-style] { translate: 0.5rem 0; }
+    &[data-activation-direction~="left"] > [data-current][data-starting-style] { translate: -0.5rem 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+        > [data-previous],
+        > [data-current] {
+            transition: none;
+        }
+    }
+}

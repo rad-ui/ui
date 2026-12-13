@@ -132,6 +132,8 @@ const FieldRoot = forwardRef<FieldRootElement, FieldRootProps>(({
     ].map((entry) => entry.id).join(' ') || undefined;
 
     const controlRef = React.useRef<HTMLElement | null>(null);
+    const controlValueRef = React.useRef<(() => unknown) | null>(null);
+    const [labelId, setLabelId] = React.useState<string | undefined>(undefined);
     const validateRef = React.useRef(validateProp);
     validateRef.current = validateProp;
     const [validity, setValidity] = React.useState<FieldValidityData>({ state: null, errors: [], value: undefined });
@@ -147,7 +149,7 @@ const FieldRoot = forwardRef<FieldRootElement, FieldRootProps>(({
         if (show) setValidityShown(true);
         if (!control || typeof control.setCustomValidity !== 'function' || !control.validity) return true;
 
-        const value = isCheckable(control) ? control.checked : control.value;
+        const value = controlValueRef.current ? controlValueRef.current() : isCheckable(control) ? control.checked : control.value;
         const runId = ++runIdRef.current;
         pendingRef.current = null;
         control.setCustomValidity('');
@@ -269,10 +271,14 @@ const FieldRoot = forwardRef<FieldRootElement, FieldRootProps>(({
         validateDebounced,
         validating,
         controlRef,
+        controlValueRef,
+        labelId,
+        setLabelId,
+        item: false,
         errorMessages,
         clearFormError,
         stateAttributes
-    }), [rootClass, controlId, describedBy, registerDescription, name, invalid, disabled, required, touched, dirty, focused, filled, validity, validityShown, validationMode, validate, validateDebounced, validating, errorMessages, clearFormError, stateAttributes]);
+    }), [labelId, rootClass, controlId, describedBy, registerDescription, name, invalid, disabled, required, touched, dirty, focused, filled, validity, validityShown, validationMode, validate, validateDebounced, validating, errorMessages, clearFormError, stateAttributes]);
 
     return (
         <FieldContext.Provider value={contextValue}>

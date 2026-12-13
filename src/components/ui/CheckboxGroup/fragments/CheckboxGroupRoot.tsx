@@ -3,6 +3,8 @@ import CheckboxGroupPrimitive from '~/core/primitives/CheckboxGroup/CheckboxGrou
 import CheckboxGroupRootContext from '../context/CheckboxGroupRootContext';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import clsx from 'clsx';
+import { useFieldGroup } from '~/components/ui/Field/contexts/FieldContext';
+import { useMergeRefs } from '@floating-ui/react';
 import { createDataAttributes, composeAttributes, createDataAccentColorAttribute } from '~/core/hooks/createDataAttribute';
 
 const COMPONENT_NAME = 'CheckboxGroup';
@@ -15,7 +17,16 @@ export type CheckboxGroupRootProps = {
     size?: string;
 } & ComponentPropsWithoutRef<typeof CheckboxGroupPrimitive.Root>;
 
-const CheckboxGroupRoot = forwardRef<CheckboxGroupRootElement, CheckboxGroupRootProps>(({ children, customRootClass = '', className = '', color = '', variant = '', size = '', ...props }, ref) => {
+const CheckboxGroupRoot = forwardRef<CheckboxGroupRootElement, CheckboxGroupRootProps>(({ children, customRootClass = '', className = '', color = '', variant = '', size = '', onValueChange, ...rootProps }, ref) => {
+    // Mirror the checked values (kept by the primitive) so a surrounding Field can track and validate them.
+    const [uncontrolledValue, setUncontrolledValue] = React.useState<string[]>(rootProps.defaultValue ?? []);
+    const currentValue = rootProps.value ?? uncontrolledValue;
+    const handleValueChange = React.useCallback((next: string[]) => {
+        setUncontrolledValue(next);
+        onValueChange?.(next);
+    }, [onValueChange]);
+    const { groupProps: props, rootRef, validationInput } = useFieldGroup(rootProps, currentValue);
+    const mergedRef = useMergeRefs([ref, rootRef]);
     const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
 
     const dataAttributes = createDataAttributes('checkbox-group', { variant, size });
@@ -26,9 +37,9 @@ const CheckboxGroupRoot = forwardRef<CheckboxGroupRootElement, CheckboxGroupRoot
 
     return (
         <CheckboxGroupRootContext.Provider value={{ rootClass }}>
-            <CheckboxGroupPrimitive.Root ref={ref} className={clsx(rootClass && `${rootClass}-root`, rootClass, className)} {...props} {...composedAttributes}>
-
+            <CheckboxGroupPrimitive.Root ref={mergedRef} className={clsx(rootClass && `${rootClass}-root`, rootClass, className)} {...props} {...composedAttributes} onValueChange={handleValueChange}>
                 {children}
+                {validationInput}
             </CheckboxGroupPrimitive.Root>
         </CheckboxGroupRootContext.Provider>
 

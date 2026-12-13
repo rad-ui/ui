@@ -2,12 +2,12 @@
 
 import React, { useContext } from 'react';
 import { useIsActiveIndex } from '~/core/utils/activeIndexStore';
-import { ComboboxItemContext } from '../contexts/ComboboxPrimitiveContext';
+import { ComboboxItemContext, ComboboxItemStateContext } from '../contexts/ComboboxPrimitiveContext';
 import Primitive from '../../Primitive';
 import Floater from '../../Floater';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
-import { getNodeText, markAsComboboxItemPart } from '../utils/itemLabels';
+import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;
@@ -52,12 +52,14 @@ const ComboboxPrimitiveItem = React.forwardRef<
     } = context;
     const itemRef = React.useRef<HTMLButtonElement>(null);
     // Prefer the visible text so the trigger, typeahead, and search all match what users see.
-    const itemLabel = label || getNodeText(children).trim() || value;
+    const itemLabel = label || getItemText(children).trim() || value;
     const { ref, index } = Floater.useListItem({ label: itemLabel });
 
     const isHidden = hiddenIndices.includes(index);
     const isActive = useIsActiveIndex(activeIndexStore, index);
     const isSelected = multiple ? selectedValues.includes(value) : selectedIndex === index || selectedValue === value;
+
+    const itemState = React.useMemo(() => ({ selected: isSelected, active: isActive, disabled: Boolean(disabled) }), [isSelected, isActive, disabled]);
 
     // Ids are namespaced per root so several comboboxes with the same option values never
     // produce duplicate ids (which would break aria-activedescendant).
@@ -158,7 +160,9 @@ const ComboboxPrimitiveItem = React.forwardRef<
             {...props}
             tabIndex={itemTabIndex}
         >
-            {children}
+            <ComboboxItemStateContext.Provider value={itemState}>
+                {children}
+            </ComboboxItemStateContext.Provider>
         </Primitive.div>
     );
 });

@@ -8,6 +8,7 @@ import SliderRange from './fragments/SliderRange';
 import SliderMarks from './fragments/SliderMarks';
 import SliderRangeSlider from './fragments/SliderRangeSlider';
 import SliderValue from './fragments/SliderValue';
+import SliderLabel from './fragments/SliderLabel';
 
 export type SliderElement = ElementRef<'div'>;
 
@@ -45,6 +46,7 @@ type SliderComponent = ForwardRefExoticComponent<SliderProps & RefAttributes<Sli
     Marks: typeof SliderMarks;
     RangeSlider: typeof SliderRangeSlider;
     Value: typeof SliderValue;
+    Label: typeof SliderLabel;
 };
 
 const Slider = forwardRef<SliderElement, SliderProps>((props, ref) => {
@@ -113,6 +115,7 @@ Slider.Thumb = SliderThumb;
 Slider.Marks = SliderMarks;
 Slider.RangeSlider = SliderRangeSlider;
 Slider.Value = SliderValue;
+Slider.Label = SliderLabel;
 
 export type { SliderRootProps } from './fragments/SliderRoot';
 export type { SliderTrackProps } from './fragments/SliderTrack';
@@ -121,6 +124,7 @@ export type { SliderThumbProps } from './fragments/SliderThumb';
 export type { SliderMarksProps } from './fragments/SliderMarks';
 export type { SliderRangeSliderProps } from './fragments/SliderRangeSlider';
 export type { SliderValueProps } from './fragments/SliderValue';
+export type { SliderLabelProps } from './fragments/SliderLabel';
 // Named part exports let React Server Components use `import * as Slider from '@radui/ui/Slider'`;
 // property access on the default export is undefined across the client boundary.
 export {
@@ -130,7 +134,8 @@ export {
     SliderThumb as Thumb,
     SliderMarks as Marks,
     SliderRangeSlider as RangeSlider,
-    SliderValue as Value
+    SliderValue as Value,
+    SliderLabel as Label
 };
 
 export default Slider;

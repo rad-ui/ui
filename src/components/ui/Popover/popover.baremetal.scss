@@ -1,3 +1,16 @@
 .rad-ui-popover-content {
   box-sizing: border-box;
 }
+
+.rad-ui-popover-backdrop {
+  position: fixed;
+  inset: 0;
+}
+
+.rad-ui-popover-viewport {
+  position: relative;
+
+  > [data-previous] {
+    inset: 0;
+  }
+}

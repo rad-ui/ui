@@ -7,6 +7,7 @@ import AutocompleteContent from './fragments/AutocompleteContent';
 import AutocompleteItem from './fragments/AutocompleteItem';
 import AutocompleteGroup from './fragments/AutocompleteGroup';
 import AutocompletePortal from './fragments/AutocompletePortal';
+import AutocompleteBackdrop from './fragments/AutocompleteBackdrop';
 import AutocompleteEmpty from './fragments/AutocompleteEmpty';
 import AutocompleteStatus from './fragments/AutocompleteStatus';
 import AutocompleteClear from './fragments/AutocompleteClear';
@@ -27,6 +28,7 @@ interface AutocompleteComponent extends React.ForwardRefExoticComponent<React.Re
     Item: typeof AutocompleteItem;
     Group: typeof AutocompleteGroup;
     Portal: typeof AutocompletePortal;
+    Backdrop: typeof AutocompleteBackdrop;
     Empty: typeof AutocompleteEmpty;
     Status: typeof AutocompleteStatus;
     Clear: typeof AutocompleteClear;
@@ -41,6 +43,7 @@ Autocomplete.Content = AutocompleteContent;
 Autocomplete.Item = AutocompleteItem;
 Autocomplete.Group = AutocompleteGroup;
 Autocomplete.Portal = AutocompletePortal;
+Autocomplete.Backdrop = AutocompleteBackdrop;
 Autocomplete.Empty = AutocompleteEmpty;
 Autocomplete.Status = AutocompleteStatus;
 Autocomplete.Clear = AutocompleteClear;
@@ -61,9 +64,11 @@ export {
     AutocompleteItem as Item,
     AutocompleteGroup as Group,
     AutocompletePortal as Portal,
+    AutocompleteBackdrop as Backdrop,
     AutocompleteEmpty as Empty,
     AutocompleteStatus as Status,
     AutocompleteClear as Clear
 };
 
 export default Autocomplete;
+export type { AutocompleteBackdropProps } from './fragments/AutocompleteBackdrop';

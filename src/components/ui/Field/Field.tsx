@@ -7,6 +7,7 @@ import FieldControl from './fragments/FieldControl';
 import FieldDescription from './fragments/FieldDescription';
 import FieldError from './fragments/FieldError';
 import FieldValidity from './fragments/FieldValidity';
+import FieldItem from './fragments/FieldItem';
 
 export const COMPONENT_NAME = 'Field';
 
@@ -21,6 +22,7 @@ type FieldComponent = React.ForwardRefExoticComponent<
     Description: typeof FieldDescription;
     Error: typeof FieldError;
     Validity: typeof FieldValidity;
+    Item: typeof FieldItem;
 };
 
 const Field = forwardRef<FieldRootElement, FieldProps>((props, ref) => (
@@ -34,12 +36,14 @@ Field.Control = FieldControl;
 Field.Description = FieldDescription;
 Field.Error = FieldError;
 Field.Validity = FieldValidity;
+Field.Item = FieldItem;
 
 export type { FieldRootProps } from './fragments/FieldRoot';
 export type { FieldLabelProps } from './fragments/FieldLabel';
 export type { FieldControlProps } from './fragments/FieldControl';
 export type { FieldDescriptionProps } from './fragments/FieldDescription';
 export type { FieldErrorProps } from './fragments/FieldError';
+export type { FieldItemProps } from './fragments/FieldItem';
 export type { FieldValidityProps, FieldValidityRenderProps } from './fragments/FieldValidity';
 export type { FieldValidityKey, FieldValidityState, FieldValidationMode } from './contexts/FieldContext';
 // Named part exports let React Server Components use `import * as Field from '@radui/ui/Field'`;
@@ -50,7 +54,8 @@ export {
     FieldControl as Control,
     FieldDescription as Description,
     FieldError as Error,
-    FieldValidity as Validity
+    FieldValidity as Validity,
+    FieldItem as Item
 };
 
 export default Field;

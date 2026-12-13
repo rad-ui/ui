@@ -3,7 +3,9 @@ import ContextMenuRoot from './fragments/ContextMenuRoot';
 import ContextMenuTrigger from './fragments/ContextMenuTrigger';
 import ContextMenuContent from './fragments/ContextMenuContent';
 import ContextMenuPortal from './fragments/ContextMenuPortal';
+import ContextMenuBackdrop from './fragments/ContextMenuBackdrop';
 import ContextMenuItem from './fragments/ContextMenuItem';
+import ContextMenuLinkItem from './fragments/ContextMenuLinkItem';
 import ContextMenuSub from './fragments/ContextMenuSub';
 import ContextMenuSubTrigger from './fragments/ContextMenuSubTrigger';
 import ContextMenuSeparator from './fragments/ContextMenuSeparator';
@@ -23,7 +25,9 @@ type ContextMenuComponent = React.ForwardRefExoticComponent<ContextMenuProps & R
     Trigger: typeof ContextMenuTrigger;
     Content: typeof ContextMenuContent;
     Portal: typeof ContextMenuPortal;
+    Backdrop: typeof ContextMenuBackdrop;
     Item: typeof ContextMenuItem;
+    LinkItem: typeof ContextMenuLinkItem;
     Sub: typeof ContextMenuSub;
     SubTrigger: typeof ContextMenuSubTrigger;
     Separator: typeof ContextMenuSeparator;
@@ -47,7 +51,9 @@ ContextMenu.Root = ContextMenuRoot;
 ContextMenu.Trigger = ContextMenuTrigger;
 ContextMenu.Content = ContextMenuContent;
 ContextMenu.Portal = ContextMenuPortal;
+ContextMenu.Backdrop = ContextMenuBackdrop;
 ContextMenu.Item = ContextMenuItem;
+ContextMenu.LinkItem = ContextMenuLinkItem;
 ContextMenu.Sub = ContextMenuSub;
 ContextMenu.SubTrigger = ContextMenuSubTrigger;
 ContextMenu.Separator = ContextMenuSeparator;
@@ -63,6 +69,7 @@ export type { ContextMenuRootProps } from './fragments/ContextMenuRoot';
 export type { ContextMenuTriggerProps } from './fragments/ContextMenuTrigger';
 export type { ContextMenuContentProps } from './fragments/ContextMenuContent';
 export type { ContextMenuPortalProps } from './fragments/ContextMenuPortal';
+export type { ContextMenuBackdropProps } from './fragments/ContextMenuBackdrop';
 export type { ContextMenuItemProps } from './fragments/ContextMenuItem';
 export type { ContextMenuSubProps } from './fragments/ContextMenuSub';
 export type { ContextMenuSubTriggerProps } from './fragments/ContextMenuSubTrigger';
@@ -81,7 +88,9 @@ export {
     ContextMenuTrigger as Trigger,
     ContextMenuContent as Content,
     ContextMenuPortal as Portal,
+    ContextMenuBackdrop as Backdrop,
     ContextMenuItem as Item,
+    ContextMenuLinkItem as LinkItem,
     ContextMenuSub as Sub,
     ContextMenuSubTrigger as SubTrigger,
     ContextMenuSeparator as Separator,
@@ -95,3 +104,4 @@ export {
 };
 
 export default ContextMenu;
+export type { ContextMenuLinkItemProps } from './fragments/ContextMenuLinkItem';

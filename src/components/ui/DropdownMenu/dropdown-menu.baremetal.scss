@@ -6,3 +6,4 @@
 #{baremetal.$theme-root} :where(.rad-ui-dropdown-menu-item) { @include baremetal.option-item; }
 #{baremetal.$theme-root} :where(.rad-ui-dropdown-menu-separator) { @include baremetal.divider; }
 #{baremetal.$theme-root} :where(.rad-ui-dropdown-menu-label) { border-color: var(--rad-ui-baremetal-black) !important; background: var(--rad-ui-baremetal-white) !important; }
+#{baremetal.$theme-root} :where(.rad-ui-dropdown-menu-backdrop) { position: fixed; inset: 0; }

@@ -11,3 +11,4 @@
 #{baremetal.$theme-root} :where(.rad-ui-combobox-chip-remove) { @include baremetal.button-like; }
 #{baremetal.$theme-root} :where(.rad-ui-combobox-empty) { @include baremetal.body-text; padding: 0.5rem; }
 #{baremetal.$theme-root} :where(.rad-ui-combobox-separator) { @include baremetal.divider; }
+#{baremetal.$theme-root} :where(.rad-ui-combobox-backdrop) { position: fixed; inset: 0; }

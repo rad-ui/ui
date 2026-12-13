@@ -68,8 +68,15 @@ export type FieldContextValue = {
     errorMessages: string[];
     /** Clears this field's Form error once the user edits it. */
     clearFormError?: (name: string) => void;
-    /** The control element, registered by Field.Control. */
+    /** The control element, registered by Field.Control (or a group's validation input). */
     controlRef: React.MutableRefObject<HTMLElement | null>;
+    /** Reads the value `validate` gets, for controls whose element value isn't it (checkbox and radio groups). */
+    controlValueRef: React.MutableRefObject<(() => unknown) | null>;
+    /** Id of the root-level Field.Label, so a group control can point aria-labelledby at it. */
+    labelId: string | undefined;
+    setLabelId: (id: string | undefined) => void;
+    /** True inside Field.Item: the context describes one item of a checkbox or radio group. */
+    item: boolean;
     /** Shared data-* state, spread on every part so each can be styled on its own. */
     stateAttributes: Record<string, string>;
 };
@@ -121,6 +128,142 @@ export const useFieldInteraction = (value: unknown, filled: boolean) => {
     }, [setFocused, setTouched]);
 
     return { stateAttributes: field?.stateAttributes ?? null, onFocus, onBlur };
+};
+
+/**
+ * For a checkbox or radio group item (RadioGroup.Item, CheckboxGroup.Trigger) inside
+ * Field.Item: takes the item's id (so the item's Field.Label points at it), its
+ * descriptions and its disabled state. Outside a Field.Item it returns the props unchanged.
+ */
+export const useFieldItemControlProps = <P extends { id?: string; disabled?: boolean; 'aria-describedby'?: string }>(props: P): P => {
+    const field = React.useContext(FieldContext);
+    if (!field?.item) return props;
+    return {
+        ...props,
+        id: props.id ?? field.controlId,
+        disabled: props.disabled ?? (field.disabled || undefined),
+        'aria-describedby': [props['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined
+    };
+};
+
+const hiddenValidationInputStyle: React.CSSProperties = {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    margin: 0,
+    padding: 0,
+    border: 0,
+    opacity: 0,
+    pointerEvents: 'none'
+};
+
+type FieldGroupProps = {
+    name?: string;
+    disabled?: boolean;
+    required?: boolean;
+    'aria-describedby'?: string;
+    'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling';
+    'aria-labelledby'?: string;
+    'aria-label'?: string;
+    onFocus?: React.FocusEventHandler<HTMLElement>;
+    onBlur?: React.FocusEventHandler<HTMLElement>;
+};
+
+/**
+ * Connects a checkbox or radio group root to the surrounding Field: the group takes
+ * the field's name, disabled, required, label, descriptions and invalid state; edits,
+ * focus and blur drive the field's state and validation like Field.Control does.
+ *
+ * Returns the props to spread on the group root, a change handler to call with the
+ * new value, and `validationInput`, a hidden input to render inside the root so
+ * `required` and `validate` run through the browser's constraint validation.
+ * Outside a Field it returns the props unchanged and renders no input.
+ */
+export const useFieldGroup = <P extends FieldGroupProps>(props: P, value: string | string[]) => {
+    const field = React.useContext(FieldContext);
+    const filled = Array.isArray(value) ? value.length > 0 : value !== '' && value != null;
+    const interaction = useFieldInteraction(value, filled);
+    const valueRef = React.useRef(value);
+    valueRef.current = value;
+    const rootRef = React.useRef<HTMLElement | null>(null);
+
+    const controlValueRef = field?.controlValueRef;
+    const validate = field?.validate;
+    useLayoutEffect(() => {
+        if (!controlValueRef) return;
+        controlValueRef.current = () => valueRef.current;
+        return () => { controlValueRef.current = null; };
+    }, [controlValueRef]);
+
+    // Check silently on mount, like Field.Control, so a `validate` error blocks native submission.
+    React.useEffect(() => { validate?.(false); }, [validate]);
+
+    // Re-check after every change of value, showing the result per the field's validation mode.
+    const lastValueRef = React.useRef(value);
+    const validityShown = field?.validityShown;
+    const validationMode = field?.validationMode;
+    const validateDebounced = field?.validateDebounced;
+    const clearFormError = field?.clearFormError;
+    const fieldName = props.name ?? field?.name;
+    React.useEffect(() => {
+        if (lastValueRef.current === value) return;
+        lastValueRef.current = value;
+        if (fieldName) clearFormError?.(fieldName);
+        validateDebounced?.(validationMode === 'onChange' || Boolean(validityShown));
+    }, [value, fieldName, clearFormError, validateDebounced, validationMode, validityShown]);
+
+    if (!field) return { groupProps: props, rootRef, validationInput: null };
+
+    const disabled = props.disabled ?? field.disabled;
+    const required = props.required ?? field.required;
+    const groupProps: P = {
+        ...props,
+        name: fieldName,
+        disabled: disabled || undefined,
+        required: required || undefined,
+        'aria-describedby': [props['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || undefined,
+        'aria-invalid': props['aria-invalid'] ?? (field.invalid || undefined),
+        'aria-labelledby': props['aria-labelledby'] ?? (props['aria-label'] ? undefined : field.labelId),
+        onFocus: (event: React.FocusEvent<HTMLElement>) => {
+            props.onFocus?.(event);
+            interaction.onFocus();
+        },
+        onBlur: (event: React.FocusEvent<HTMLElement>) => {
+            props.onBlur?.(event);
+            // Moving between items stays inside the group: not a blur of the field.
+            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+            interaction.onBlur();
+            field.validate(field.validationMode === 'onBlur' || field.validityShown);
+        }
+    };
+
+    const stringValue = Array.isArray(value) ? value.join(',') : (value ?? '');
+    const validationInput = (
+        <input
+            ref={(node) => { field.controlRef.current = node; }}
+            aria-hidden="true"
+            tabIndex={-1}
+            value={stringValue}
+            required={required || undefined}
+            disabled={disabled || undefined}
+            onChange={() => {}}
+            // A Form focuses the first invalid control: send focus to the checked item, or the first one.
+            onFocus={() => {
+                const root = rootRef.current;
+                const target = root?.querySelector<HTMLElement>('[aria-checked="true"]:not([disabled]), [data-state="checked"]:not([disabled])') ??
+                    root?.querySelector<HTMLElement>('button:not([disabled]), [role="radio"]:not([aria-disabled="true"]), [role="checkbox"]:not([aria-disabled="true"])');
+                target?.focus();
+            }}
+            onInvalid={() => {
+                field.setTouched(true);
+                field.validate(true);
+            }}
+            style={hiddenValidationInputStyle}
+            data-slot="field-group-validation"
+        />
+    );
+
+    return { groupProps, rootRef, validationInput };
 };
 
 export const useFieldDescription = (id: string, kind: FieldDescriptionKind) => {

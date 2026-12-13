@@ -242,7 +242,7 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
 
         const content = typeof children === 'function' ? (children as (state: { payload: unknown }) => React.ReactNode)({ payload: handleState?.payload }) : children;
         return (
-            <TooltipContext.Provider value={{ isOpen, setIsOpen, data, interactions, context, arrowRef, rootClass, isInstantPhase, onOpenChangeComplete, setPositioning, disabled, triggerDisabledRef }}>
+            <TooltipContext.Provider value={{ isOpen, setIsOpen, data, interactions, context, arrowRef, rootClass, isInstantPhase, onOpenChangeComplete, setPositioning, disabled, triggerDisabledRef, activeTrigger: handleTrigger }}>
                 {needsHostElement(ref, props)
                     ? <div ref={ref} data-slot="tooltip-root" {...props}>{content}</div>
                     : content}

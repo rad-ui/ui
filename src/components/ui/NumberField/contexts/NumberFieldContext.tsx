@@ -41,6 +41,9 @@ export type NumberFieldContextType = {
   inputRef?: React.Ref<HTMLInputElement>;
   /** Inside Field.Root: the field's data-* state, for the input. */
   fieldStateAttributes?: Record<string, string> | null;
+  /** True while a ScrubArea is being dragged. */
+  scrubbing?: boolean;
+  setScrubbing?: (scrubbing: boolean) => void;
 };
 
 const NumberFieldContext = React.createContext<NumberFieldContextType | null>(null);

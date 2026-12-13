@@ -124,6 +124,46 @@ export const DetachedTriggers = {
     render: () => <DetachedTriggersExample />
 };
 
+const PEOPLE: Record<string, string> = {
+    Ada: 'Writes the first programs. Likes engines.',
+    Grace: 'Builds compilers. Finds the moth.',
+    Linus: 'Starts a kernel as a hobby.'
+};
+
+const ViewportExample = () => {
+    const handle = React.useMemo(() => Popover.createHandle<string>(), []);
+    return (
+        <SandboxEditor>
+            <div className="flex gap-2">
+                {Object.keys(PEOPLE).map((name) => (
+                    <Popover.Trigger key={name} handle={handle} payload={name} openOnHover delay={150} closeDelay={300} asChild>
+                        <Button>{name}</Button>
+                    </Popover.Trigger>
+                ))}
+            </div>
+            <Popover.Root handle={handle}>
+                {({ payload }) => (
+                    <Popover.Portal>
+                        <Popover.Content sideOffset={8}>
+                            <Popover.Viewport>
+                                <div style={{ display: 'grid', gap: '0.25rem', width: '14rem' }}>
+                                    <Text className="font-semibold">{String(payload)}</Text>
+                                    <Text>{PEOPLE[String(payload)]}</Text>
+                                </div>
+                            </Popover.Viewport>
+                        </Popover.Content>
+                    </Popover.Portal>
+                )}
+            </Popover.Root>
+        </SandboxEditor>
+    );
+};
+
+/** Hover (or click) one name, then the next: the card moves and its content crossfades instead of jumping. */
+export const ViewportBetweenTriggers = {
+    render: () => <ViewportExample />
+};
+
 const FocusTargetsExample = () => {
     const nameRef = React.useRef<HTMLInputElement>(null);
     const saveRef = React.useRef<HTMLButtonElement>(null);
@@ -183,4 +223,22 @@ const TrapFocusExample = () => (
 /** `modal="trap-focus"` keeps Tab inside the popover while the page stays clickable. */
 export const TrapFocus = {
     render: () => <TrapFocusExample />
+};
+
+/** `Popover.Backdrop` dims the page under the open popover and fades with it; pressing it closes the popover. */
+export const WithBackdrop = {
+    render: () => (
+        <SandboxEditor>
+            <Popover.Root>
+                <Popover.Trigger asChild><Button>Filters</Button></Popover.Trigger>
+                <Popover.Portal>
+                    <Popover.Backdrop />
+                    <Popover.Content>
+                        <Heading as="h3">Filters</Heading>
+                        <Text>Pick what to show.</Text>
+                    </Popover.Content>
+                </Popover.Portal>
+            </Popover.Root>
+        </SandboxEditor>
+    )
 };

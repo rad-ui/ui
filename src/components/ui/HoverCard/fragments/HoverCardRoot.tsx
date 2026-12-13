@@ -213,6 +213,7 @@ const HoverCardRoot = forwardRef<HoverCardRootElement, HoverCardRootProps>(({ ch
     }, [handle]);
 
     const sendValues = {
+        activeTrigger: handleTrigger,
         onOpenChangeComplete,
         setPositioning,
         resolvedPlacement,

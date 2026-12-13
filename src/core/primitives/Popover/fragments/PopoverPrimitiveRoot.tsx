@@ -107,10 +107,13 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const [isOpen, setIsOpen] = useControllableState(controlledOpen, defaultOpen, noop);
     const onOpenChangeRef = React.useRef(onOpenChange);
     onOpenChangeRef.current = onOpenChange;
+    // Whether the last open came from hovering a trigger; a backdrop then lets the pointer through.
+    const [openedByHover, setOpenedByHover] = React.useState(false);
     const requestOpenChange = React.useCallback((nextOpen: boolean, reason: OpenChangeReason, event?: Event) => {
         const details = createOpenChangeDetails(reason, event);
         callOpenChange(onOpenChangeRef.current, nextOpen, details);
         if (details.isCanceled) return;
+        if (nextOpen) setOpenedByHover(reason === 'trigger-hover');
         setIsOpen(nextOpen);
         if (!nextOpen) handle?.close();
     }, [setIsOpen, handle]);
@@ -125,8 +128,14 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const setTriggerHover = React.useCallback((next: PopoverTriggerHover) => {
         setTriggerHoverState(prev => (prev.openOnHover === next.openOnHover && prev.delay === next.delay && prev.closeDelay === next.closeDelay ? prev : next));
     }, []);
-    const hoverEnabled = triggerHover.openOnHover ?? openOnHover;
-    const hoverDelay = { open: triggerHover.delay ?? hoverOpenDelay, close: triggerHover.closeDelay ?? hoverCloseDelay };
+    // A handle lets triggers outside this Root open it; keep both in sync.
+    const subscribeHandle = React.useCallback((listener: () => void) => handle?.subscribe(listener) ?? (() => {}), [handle]);
+    const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());
+    // A detached trigger's own hover options apply while it is the active one.
+    const activeHandleHover = handle?.getTriggerHover?.(handleState?.trigger ?? null);
+    const effectiveTriggerHover = handle ? activeHandleHover ?? {} : triggerHover;
+    const hoverEnabled = effectiveTriggerHover.openOnHover ?? openOnHover;
+    const hoverDelay = { open: effectiveTriggerHover.delay ?? hoverOpenDelay, close: effectiveTriggerHover.closeDelay ?? hoverCloseDelay };
     const stickyAlways = positioning.sticky === true || positioning.sticky === 'always';
     const contentEventHandlersRef = React.useRef<ContentEventHandlers>({});
     const nodeId = Floater.useFloatingNodeId();
@@ -150,9 +159,6 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
         altBoundary: collisionBoundary.length > 0
     }), [collisionBoundary, positioning.collisionPadding]);
 
-    // A handle lets triggers outside this Root open it; keep both in sync.
-    const subscribeHandle = React.useCallback((listener: () => void) => handle?.subscribe(listener) ?? (() => {}), [handle]);
-    const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());
     const handleOpen = handleState?.open;
     const isOpenRef = React.useRef(isOpen);
     isOpenRef.current = isOpen;
@@ -188,6 +194,8 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
             }
 
             if (!nextOpen && reason === 'focus-out' && event instanceof FocusEvent) {
+                // Focus moving to another trigger of the same handle is a switch, not a close.
+                if (handle?.ownsTarget?.(event.relatedTarget)) return;
                 const outsideEvent = createOutsideInteractionEvent(event);
                 contentEventHandlersRef.current.onFocusOutside?.(outsideEvent);
                 contentEventHandlersRef.current.onInteractOutside?.(outsideEvent);
@@ -260,6 +268,9 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
     const dismiss = Floater.useDismiss(floatingContext, {
         outsidePressEvent: 'pointerdown',
         outsidePress: (event) => {
+            // A press on another trigger of the same handle moves the popover there
+            // (its click switches the payload); closing first would drop the swap.
+            if (handle?.ownsTarget?.(event.target)) return false;
             const outsideEvent = createOutsideInteractionEvent(event as PointerEvent);
             contentEventHandlersRef.current.onPointerDownOutside?.(outsideEvent);
             contentEventHandlersRef.current.onInteractOutside?.(outsideEvent);
@@ -310,8 +321,10 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
         isPositioned,
         floatingStyles,
         floatingContext,
-        onOpenChangeComplete
+        onOpenChangeComplete,
+        openedByHover
     }), [
+        openedByHover,
         anchorNode,
         contentId,
         floatingContext,

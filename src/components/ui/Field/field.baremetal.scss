@@ -16,3 +16,11 @@
 
 #{baremetal.$theme-root} :where(.rad-ui-field-description),
 #{baremetal.$theme-root} :where(.rad-ui-field-error) { margin: 0; }
+
+#{baremetal.$theme-root} :where(.rad-ui-field-item) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+}
+#{baremetal.$theme-root} :where(.rad-ui-field-item > .rad-ui-field-description) { grid-column: 2; }

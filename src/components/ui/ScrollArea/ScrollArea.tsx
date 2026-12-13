@@ -3,6 +3,7 @@
 import React from 'react';
 import ScrollAreaRoot from './fragments/ScrollAreaRoot';
 import ScrollAreaViewport from './fragments/ScrollAreaViewport';
+import ScrollAreaContent from './fragments/ScrollAreaContent';
 import ScrollAreaScrollbar from './fragments/ScrollAreaScrollbar';
 import ScrollAreaThumb from './fragments/ScrollAreaThumb';
 import ScrollAreaCorner from './fragments/ScrollAreaCorner';
@@ -17,6 +18,7 @@ const ScrollArea = React.forwardRef<ScrollAreaElement, ScrollAreaProps>((_props,
 }) as React.ForwardRefExoticComponent<ScrollAreaProps> & {
     Root: typeof ScrollAreaRoot;
     Viewport: typeof ScrollAreaViewport;
+    Content: typeof ScrollAreaContent;
     Scrollbar: typeof ScrollAreaScrollbar;
     Thumb: typeof ScrollAreaThumb;
     Corner: typeof ScrollAreaCorner;
@@ -25,6 +27,7 @@ const ScrollArea = React.forwardRef<ScrollAreaElement, ScrollAreaProps>((_props,
 // Export fragments via direct assignment pattern
 ScrollArea.Root = ScrollAreaRoot;
 ScrollArea.Viewport = ScrollAreaViewport;
+ScrollArea.Content = ScrollAreaContent;
 ScrollArea.Scrollbar = ScrollAreaScrollbar;
 ScrollArea.Thumb = ScrollAreaThumb;
 ScrollArea.Corner = ScrollAreaCorner;
@@ -34,6 +37,7 @@ ScrollArea.displayName = 'ScrollArea';
 export type { ScrollAreaRootProps } from './fragments/ScrollAreaRoot';
 export type { ScrollAreaScrollbarType } from './context/ScrollAreaContext';
 export type { ScrollAreaViewportProps } from './fragments/ScrollAreaViewport';
+export type { ScrollAreaContentProps } from './fragments/ScrollAreaContent';
 export type { ScrollAreaScrollbarProps } from './fragments/ScrollAreaScrollbar';
 export type { ScrollAreaThumbProps } from './fragments/ScrollAreaThumb';
 export type { ScrollAreaCornerProps } from './fragments/ScrollAreaCorner';
@@ -42,6 +46,7 @@ export type { ScrollAreaCornerProps } from './fragments/ScrollAreaCorner';
 export {
     ScrollAreaRoot as Root,
     ScrollAreaViewport as Viewport,
+    ScrollAreaContent as Content,
     ScrollAreaScrollbar as Scrollbar,
     ScrollAreaThumb as Thumb,
     ScrollAreaCorner as Corner

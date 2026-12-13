@@ -5,6 +5,7 @@ import AlertDialogContent from './fragments/AlertDialogContent';
 import AlertDialogTrigger from './fragments/AlertDialogTrigger';
 import AlertDialogPortal from './fragments/AlertDialogPortal';
 import AlertDialogOverlay from './fragments/AlertDialogOverlay';
+import AlertDialogViewport from './fragments/AlertDialogViewport';
 import AlertDialogCancel from './fragments/AlertDialogCancel';
 import AlertDialogAction from './fragments/AlertDialogAction';
 import AlertDialogFooter from './fragments/AlertDialogFooter';
@@ -25,6 +26,7 @@ AlertDialog.Root = AlertDialogRoot;
 AlertDialog.Trigger = AlertDialogTrigger;
 
 AlertDialog.Overlay = AlertDialogOverlay;
+AlertDialog.Viewport = AlertDialogViewport;
 AlertDialog.Portal = AlertDialogPortal;
 AlertDialog.Content = AlertDialogContent;
 AlertDialog.Title = AlertDialogTitle;
@@ -40,6 +42,7 @@ export {
     AlertDialogRoot as Root,
     AlertDialogTrigger as Trigger,
     AlertDialogOverlay as Overlay,
+    AlertDialogViewport as Viewport,
     AlertDialogPortal as Portal,
     AlertDialogContent as Content,
     AlertDialogTitle as Title,
@@ -51,3 +54,4 @@ export {
 };
 
 export default AlertDialog;
+export type { AlertDialogViewportProps } from './fragments/AlertDialogViewport';

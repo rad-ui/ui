@@ -84,3 +84,19 @@ export const Formatted = () => (
         </div>
     </SandboxEditor>
 );
+
+export const GroupAndScrubCursor = () => (
+    <SandboxEditor>
+        <NumberField.Root defaultValue={120} min={0} max={1000}>
+            <NumberField.ScrubArea style={{ cursor: 'ew-resize', userSelect: 'none' }}>
+                Width
+                <NumberField.ScrubAreaCursor style={{ fontSize: 18 }}>↔</NumberField.ScrubAreaCursor>
+            </NumberField.ScrubArea>
+            <NumberField.Group style={{ display: 'inline-flex', border: '1px solid currentColor', borderRadius: 6 }}>
+                <NumberField.Decrement>-</NumberField.Decrement>
+                <NumberField.Input aria-label="Width" />
+                <NumberField.Increment>+</NumberField.Increment>
+            </NumberField.Group>
+        </NumberField.Root>
+    </SandboxEditor>
+);

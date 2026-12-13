@@ -5,6 +5,8 @@ import clsx from 'clsx';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 
 import { RadioGroupContext } from '../context/RadioGroupContext';
+import { useFieldGroup } from '~/components/ui/Field/contexts/FieldContext';
+import { useMergeRefs } from '@floating-ui/react';
 
 import { createDataAttributes, composeAttributes, createDataAccentColorAttribute } from '~/core/hooks/createDataAttribute';
 
@@ -23,7 +25,16 @@ export type RadioGroupRootProps = {
 } & RadioGroupPrimitiveProps.Root;
 
 const RadioGroupRoot = React.forwardRef<RadioGroupRootElement, RadioGroupRootProps>(
-    ({ children, className = '', customRootClass = '', variant = '', size = '', color = '', ...props }, ref) => {
+    ({ children, className = '', customRootClass = '', variant = '', size = '', color = '', onValueChange, ...rootProps }, ref) => {
+        // Mirror the value (kept by the primitive) so a surrounding Field can track and validate it.
+        const [uncontrolledValue, setUncontrolledValue] = React.useState(rootProps.defaultValue ?? '');
+        const currentValue = rootProps.value ?? uncontrolledValue;
+        const handleValueChange = React.useCallback((next: string) => {
+            setUncontrolledValue(next);
+            onValueChange?.(next);
+        }, [onValueChange]);
+        const { groupProps: props, rootRef, validationInput } = useFieldGroup(rootProps, currentValue);
+        const mergedRef = useMergeRefs([ref, rootRef]);
         const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
         const dataAttributes = createDataAttributes('radio-group', { variant, size });
 
@@ -33,7 +44,7 @@ const RadioGroupRoot = React.forwardRef<RadioGroupRootElement, RadioGroupRootPro
         });
 
         return <RadioGroupContext.Provider value={{ rootClass }}>
-            <RadioGroupPrimitive.Root ref={ref} className={clsx(rootClass && `${rootClass}-root`, className)} {...composedAttributes} {...props}> {children} </RadioGroupPrimitive.Root>
+            <RadioGroupPrimitive.Root ref={mergedRef} className={clsx(rootClass && `${rootClass}-root`, className)} {...composedAttributes} {...props} onValueChange={handleValueChange}> {children}{validationInput}</RadioGroupPrimitive.Root>
         </RadioGroupContext.Provider>;
     }
 );

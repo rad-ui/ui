@@ -211,3 +211,15 @@
     font-size: var(--rad-ui-font-size-2);
     font-variant-numeric: tabular-nums;
 }
+
+.rad-ui-slider-label {
+    color: var(--rad-ui-text-primary);
+    font-family: var(--rad-ui-font-sans);
+    font-size: var(--rad-ui-font-size-2);
+    font-weight: 500;
+    cursor: default;
+
+    &[data-disabled] {
+        opacity: 0.5;
+    }
+}
