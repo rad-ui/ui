@@ -11,6 +11,10 @@ import DrawerDescription from './fragments/DrawerDescription';
 import DrawerClose from './fragments/DrawerClose';
 import DrawerHandle from './fragments/DrawerHandle';
 import DrawerSwipeZone from './fragments/DrawerSwipeZone';
+import DrawerProvider from './fragments/DrawerProvider';
+import DrawerVirtualKeyboardProvider from './fragments/DrawerVirtualKeyboardProvider';
+import DrawerIndent from './fragments/DrawerIndent';
+import DrawerIndentBackground from './fragments/DrawerIndentBackground';
 
 type DrawerElement = React.ElementRef<'div'>;
 type DrawerProps = React.ComponentPropsWithoutRef<'div'>;
@@ -33,6 +37,10 @@ interface DrawerComponent extends React.ForwardRefExoticComponent<DrawerProps & 
     Close: typeof DrawerClose;
     Handle: typeof DrawerHandle;
     SwipeZone: typeof DrawerSwipeZone;
+    Provider: typeof DrawerProvider;
+    VirtualKeyboardProvider: typeof DrawerVirtualKeyboardProvider;
+    Indent: typeof DrawerIndent;
+    IndentBackground: typeof DrawerIndentBackground;
 }
 
 const Drawer = DrawerBase as DrawerComponent;
@@ -47,6 +55,10 @@ Drawer.Description = DrawerDescription;
 Drawer.Close = DrawerClose;
 Drawer.Handle = DrawerHandle;
 Drawer.SwipeZone = DrawerSwipeZone;
+Drawer.Provider = DrawerProvider;
+Drawer.VirtualKeyboardProvider = DrawerVirtualKeyboardProvider;
+Drawer.Indent = DrawerIndent;
+Drawer.IndentBackground = DrawerIndentBackground;
 
 export type { DrawerRootProps } from './fragments/DrawerRoot';
 export type { DrawerTriggerProps } from './fragments/DrawerTrigger';
@@ -58,6 +70,10 @@ export type { DrawerDescriptionProps } from './fragments/DrawerDescription';
 export type { DrawerCloseProps } from './fragments/DrawerClose';
 export type { DrawerHandleProps } from './fragments/DrawerHandle';
 export type { DrawerSwipeZoneProps } from './fragments/DrawerSwipeZone';
+export type { DrawerProviderProps } from './fragments/DrawerProvider';
+export type { DrawerVirtualKeyboardProviderProps } from './fragments/DrawerVirtualKeyboardProvider';
+export type { DrawerIndentProps } from './fragments/DrawerIndent';
+export type { DrawerIndentBackgroundProps } from './fragments/DrawerIndentBackground';
 export type { DrawerSnapPoint, DrawerRootActions } from './context/DrawerContext';
 
 // Named part exports let React Server Components use `import * as Drawer from '@radui/ui/Drawer'`;
@@ -72,7 +88,11 @@ export {
     DrawerDescription as Description,
     DrawerClose as Close,
     DrawerHandle as Handle,
-    DrawerSwipeZone as SwipeZone
+    DrawerSwipeZone as SwipeZone,
+    DrawerProvider as Provider,
+    DrawerVirtualKeyboardProvider as VirtualKeyboardProvider,
+    DrawerIndent as Indent,
+    DrawerIndentBackground as IndentBackground
 };
 
 export default Drawer;

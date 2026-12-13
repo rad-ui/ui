@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import HoverCard from '../HoverCard';
+import Button from '~/components/ui/Button/Button';
 import SandboxEditor from '~/components/tools/SandboxEditor/SandboxEditor';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 
@@ -160,4 +161,52 @@ export const ScrollCollisionVisualTest = () => {
             <div className="h-[520px]" />
         </div>
     );
+};
+
+const DetachedTriggersExample = () => {
+    const handle = React.useMemo(() => HoverCard.createHandle<string>(), []);
+    return (
+        <div>
+            <p>
+                Built by{' '}
+                {['ada', 'grace', 'linus'].map((user, index) => (
+                    <React.Fragment key={user}>
+                        {index > 0 && ', '}
+                        <HoverCard.Trigger handle={handle} payload={user}>
+                            <a href={`#${user}`}>@{user}</a>
+                        </HoverCard.Trigger>
+                    </React.Fragment>
+                ))}
+            </p>
+            <HoverCard.Root handle={handle}>
+                {({ payload }) => (
+                    <HoverCard.Portal>
+                        <HoverCard.Content>Profile of @{String(payload)}</HoverCard.Content>
+                    </HoverCard.Portal>
+                )}
+            </HoverCard.Root>
+        </div>
+    );
+};
+
+export const DetachedTriggers: Story = {
+    render: () => <DetachedTriggersExample />
+};
+
+/** With asChild the trigger is your own element, so a Button keeps its look. */
+export const AsChildButton: Story = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+            <HoverCard.Root>
+                <HoverCard.Trigger>@pranay</HoverCard.Trigger>
+                <HoverCard.Portal><HoverCard.Content>Profile card</HoverCard.Content></HoverCard.Portal>
+            </HoverCard.Root>
+            <HoverCard.Root>
+                <HoverCard.Trigger asChild>
+                    <Button>Approve</Button>
+                </HoverCard.Trigger>
+                <HoverCard.Portal><HoverCard.Content>Approves all 3 posts</HoverCard.Content></HoverCard.Portal>
+            </HoverCard.Root>
+        </div>
+    )
 };

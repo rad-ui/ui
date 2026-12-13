@@ -1,5 +1,7 @@
 'use client';
 import React, { forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { DrawerVirtualKeyboardContext } from '../context/DrawerVirtualKeyboardContext';
+import useVirtualKeyboardInset from '../hooks/useVirtualKeyboardInset';
 import clsx from 'clsx';
 import { DrawerContext } from '../context/DrawerContext';
 import { DrawerPopupContext } from '../context/DrawerPopupContext';
@@ -11,6 +13,7 @@ import { getAxisForSide } from '../utils/drawerMath';
 import { DialogPrimitiveContext } from '~/core/primitives/Dialog/context/DialogPrimitiveContext';
 import Floater from '~/core/primitives/Floater';
 import Primitive from '~/core/primitives/Primitive';
+import { stateData } from '~/core/utils/stateAttributes';
 
 // ~0.5s at 60fps: upper bound on waiting for the popup to become visible.
 const FOCUS_READY_MAX_FRAMES = 30;
@@ -70,7 +73,7 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
         titleId,
         descriptionId,
     } = useContext(DrawerContext);
-    const { getFloatingProps, refs, floaterContext } = useContext(DialogPrimitiveContext);
+    const { getFloatingProps, refs, floaterContext, isTopModal = true } = useContext(DialogPrimitiveContext);
 
     const elementRef = useRef<HTMLDivElement | null>(null);
     const [element, setElement] = useState<HTMLDivElement | null>(null);
@@ -83,6 +86,10 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
     }, [registerContentElement]);
 
     const mergedRef = Floater.useMergeRefs([refs.setFloating, setElementNode, ref]);
+
+    // Inside Drawer.VirtualKeyboardProvider: follow the on-screen keyboard.
+    const keyboardAware = useContext(DrawerVirtualKeyboardContext);
+    useVirtualKeyboardInset(element, keyboardAware && isOpen);
 
     // ── Measurement ─────────────────────────────────────────────────────────
     // Snap points and the dismiss threshold are both measured in px, so the
@@ -269,7 +276,9 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
                 // focusReady above); otherwise initial focus silently fails and
                 // Tab escapes the modal.
                 disabled={!isOpen || !focusReady}
-                modal={trapFocus}
+                modal={trapFocus && isTopModal}
+                // Under another modal, focus moving into it must not close this one.
+                closeOnFocusOut={isTopModal ? undefined : false}
                 initialFocus={initialFocus as any}
                 returnFocus={!finalFocus}
             >
@@ -285,7 +294,7 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
                     aria-hidden={!isOpen ? 'true' : undefined}
                     aria-labelledby={isOpen ? resolvedLabelledBy : undefined}
                     aria-describedby={isOpen ? resolvedDescribedBy : undefined}
-                    data-state={dataState}
+                    {...stateData(dataState)}
                     data-swipe-direction={side}
                     data-swiping={swiping ? 'true' : undefined}
                     data-snapping={isSnapping ? 'true' : undefined}

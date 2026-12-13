@@ -17,6 +17,16 @@ export const Basic = {
     }
 };
 
+export const RangeWithMinimumGap = {
+    render: () => {
+        return <SandboxEditor>
+            <div className="flex justify-center py-16">
+                <Slider defaultValue={[30, 70]} step={5} minStepsBetweenValues={4} aria-label="Price range" />
+            </div>
+        </SandboxEditor>;
+    }
+};
+
 export const VerticalWithMarks = {
     render: () => {
         return <SandboxEditor>
@@ -141,4 +151,31 @@ export const AllProps = {
             </SandboxEditor>
         );
     }
+};
+
+export const EdgeAlignedThumbs = {
+    render: () => {
+        return <SandboxEditor>
+            <div className="flex flex-col items-center gap-10 py-16">
+                <Slider defaultValue={0} thumbAlignment="edge" aria-label="Edge aligned at the minimum" />
+                <Slider defaultValue={[0, 100]} thumbAlignment="edge" aria-label="Edge aligned range" />
+            </div>
+        </SandboxEditor>;
+    }
+};
+
+export const WithLabel = {
+    render: () => (
+        <SandboxEditor>
+            <Slider.Root defaultValue={[200, 800]} min={0} max={1000} formatValue={(value: number) => `$${value}`} style={{ width: 280 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Slider.Label>Price</Slider.Label>
+                    <Slider.Value />
+                </div>
+                <Slider.Track><Slider.Range /></Slider.Track>
+                <Slider.Thumb index={0} aria-label="minimum" />
+                <Slider.Thumb index={1} aria-label="maximum" />
+            </Slider.Root>
+        </SandboxEditor>
+    )
 };

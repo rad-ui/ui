@@ -2,3 +2,11 @@
 @use "src/design-systems/baremetal/scope" as baremetal;
 
 #{baremetal.$theme-root} :where(.rad-ui-tooltip-content-inner) { @include baremetal.surface; padding: 1.5rem; }
+
+.rad-ui-tooltip-viewport {
+  position: relative;
+
+  > [data-previous] {
+    inset: 0;
+  }
+}

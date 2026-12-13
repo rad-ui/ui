@@ -1,5 +1,6 @@
 'use client';
 import React, { useContext } from 'react';
+import { useActiveIndex } from '~/core/utils/activeIndexStore';
 import { ComboboxPrimitiveContext } from '../contexts/ComboboxPrimitiveContext';
 import Primitive from '../../Primitive';
 import Floater from '../../Floater';
@@ -14,7 +15,7 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     const {
         refs,
         handleSelect,
-        activeIndex,
+        activeIndexStore,
         elementsRef,
         virtualItemRef,
         getReferenceProps,
@@ -23,8 +24,12 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         setSearch,
         setActiveIndex,
         hiddenIndices,
-        disabledIndices
+        disabledIndices,
+        multiple,
+        selectedValues,
+        removeValue
     } = context;
+    const activeIndex = useActiveIndex(activeIndexStore);
 
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -57,6 +62,10 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         if (activeIndex !== null && event.key === KEYBOARD_KEYS.ENTER) {
             event.preventDefault();
             handleSelect(activeIndex);
+        }
+        // Backspace in an empty search removes the last chip, as in tag inputs.
+        if (multiple && event.key === 'Backspace' && !search && selectedValues.length) {
+            removeValue(selectedValues[selectedValues.length - 1]);
         }
         props.onKeyDown?.(event);
     };

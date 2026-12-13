@@ -8,6 +8,43 @@ export const markAsComboboxItemPart = <T extends object>(component: T): T => {
     return component;
 };
 
+/** Static marker for an item's text part: when an item has one, only its text is the item's label. */
+export const COMBOBOX_ITEM_TEXT_PART = '__radComboboxItemTextPart' as const;
+
+export const markAsComboboxItemTextPart = <T extends object>(component: T): T => {
+    (component as Record<string, unknown>)[COMBOBOX_ITEM_TEXT_PART] = true;
+    return component;
+};
+
+const isItemTextPart = (node: React.ReactNode) =>
+    React.isValidElement(node) && Boolean((node.type as { [COMBOBOX_ITEM_TEXT_PART]?: boolean })?.[COMBOBOX_ITEM_TEXT_PART]);
+
+/** The item-text part among an item's children, if any (searched through wrappers). */
+export function findItemTextPart(node: React.ReactNode): React.ReactElement | null {
+    let found: React.ReactElement | null = null;
+    const visit = (child: React.ReactNode) => {
+        if (found) return;
+        if (Array.isArray(child)) {
+            child.forEach(visit);
+            return;
+        }
+        if (!React.isValidElement(child)) return;
+        if (isItemTextPart(child)) {
+            found = child;
+            return;
+        }
+        React.Children.forEach((child.props as { children?: React.ReactNode }).children, visit);
+    };
+    visit(node);
+    return found;
+}
+
+/** An item's label text: its item-text part when it has one, otherwise all of its text. */
+export function getItemText(children: React.ReactNode): string {
+    const part = findItemTextPart(children);
+    return getNodeText(part ? (part.props as { children?: React.ReactNode }).children : children);
+}
+
 export function getNodeText(node: React.ReactNode): string {
     if (typeof node === 'string' || typeof node === 'number') {
         return String(node);
@@ -44,7 +81,7 @@ export function findItemLabel(node: React.ReactNode, value: string): string | nu
         const props = child.props as { value?: unknown; label?: unknown; children?: React.ReactNode };
         const isItem = Boolean((child.type as { [COMBOBOX_ITEM_PART]?: boolean })?.[COMBOBOX_ITEM_PART]);
         if (isItem && props.value === value) {
-            const label = (typeof props.label === 'string' && props.label) || getNodeText(props.children).trim();
+            const label = (typeof props.label === 'string' && props.label) || getItemText(props.children).trim();
             found = label || null;
             return;
         }
@@ -53,4 +90,16 @@ export function findItemLabel(node: React.ReactNode, value: string): string | nu
 
     visit(node);
     return found;
+}
+
+/** Labels supplied up front, for items the element tree can't reveal (custom components, lazy lists). */
+export type ComboboxItemsLabels = Record<string, string> | ReadonlyArray<{ value: string; label: string }>;
+
+export function labelFromItems(items: ComboboxItemsLabels | undefined, value: string): string | null {
+    if (!items) return null;
+    if (Array.isArray(items)) {
+        return (items as ReadonlyArray<{ value: string; label: string }>).find((item) => item.value === value)?.label ?? null;
+    }
+    const label = (items as Record<string, string>)[value];
+    return typeof label === 'string' ? label : null;
 }

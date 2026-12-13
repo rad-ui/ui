@@ -4,16 +4,24 @@ import { code, anatomy, ariaReferences, keyboardShortcuts, api_documentation } f
 
 <Documentation
     title="DropdownMenu"
-    description="A button-triggered dropdown menu with full keyboard navigation. Supports sub-menus, separators, and portal rendering."
+    description="A button-triggered dropdown menu with full keyboard navigation. Supports sub-menus, separators, and portal rendering. Also available as `Menu` (`@radui/ui/Menu`), the same component under its common name."
 >
     <Documentation.ComponentHero codeUsage={code}>
         <DropdownMenuExample />
     </Documentation.ComponentHero>
 
+    <Documentation.ComponentFeatures features={[
+        "Items, checkbox items, radio groups, labels, separators and nested submenus",
+        "Arrow keys move through items, typeahead jumps, Enter and Space activate, Escape closes",
+        "Submenus open on hover or ArrowRight and close on ArrowLeft",
+        "Collision-aware positioning with side, align and offsets; portal rendering",
+        "Shared handles let one menu serve many triggers"
+    ]} />
+
     <Documentation.ApiReference
         anatomy={anatomy.code}
         tables={api_documentation}
-        order={['root', 'item']}
+        order={['root', 'item', 'checkbox_item', 'radio_group', 'radio_item', 'item_indicator', 'group']}
     />
 
     <Documentation.Table title="Keyboard Interactions" columns={keyboardShortcuts.columns} data={keyboardShortcuts.data} />

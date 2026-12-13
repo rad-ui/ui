@@ -1,9 +1,13 @@
 'use client';
 import React, { useContext } from 'react';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { ComboboxPrimitiveContext } from '../contexts/ComboboxPrimitiveContext';
 import Floater from '~/core/primitives/Floater';
 import { COMBOBOX_SEARCH_PART } from '../contexts/ComboboxSearchPart';
 import { ComboboxPrimitivePortalContext } from '../contexts/ComboboxPrimitivePortalContext';
+import { getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
+import { toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
+import { stateData } from '~/core/utils/stateAttributes';
 
 export type ComboboxPrimitiveContentProps = {
     children: React.ReactNode;
@@ -11,6 +15,14 @@ export type ComboboxPrimitiveContentProps = {
     position?: string;
     /** Keep the content mounted while closed (e.g. for exit animations). Inside a `Portal`, set `forceMount` on the Portal (it passes down): a closed Portal renders nothing, as in Radix. */
     forceMount?: boolean;
+    /** Preferred side of the trigger. Overrides the Root's `side`/`placement`. */
+    side?: 'top' | 'right' | 'bottom' | 'left';
+    /** Alignment against the trigger. Overrides the Root's `align`. */
+    align?: 'start' | 'center' | 'end';
+    /** Gap from the trigger, in px. Overrides the Root's `sideOffset`. */
+    sideOffset?: number;
+    /** Shift along the trigger, in px. Overrides the Root's `alignOffset`. */
+    alignOffset?: number;
     [key: string]: any;
 }
 
@@ -36,7 +48,7 @@ function getPlacementState(placement: string) {
 const ComboboxPrimitiveContent = React.forwardRef<
     React.ElementRef<'div'>,
     ComboboxPrimitiveContentProps & React.ComponentPropsWithoutRef<'div'>
->(({ children, className, style, onKeyDownCapture, forceMount = false, ...props }, forwardedRef) => {
+>(({ children, className, style, onKeyDownCapture, forceMount = false, side, align, sideOffset, alignOffset, ...props }, forwardedRef) => {
     const { forceMount: portalForceMount } = useContext(ComboboxPrimitivePortalContext);
     const {
         isOpen,
@@ -49,13 +61,44 @@ const ComboboxPrimitiveContent = React.forwardRef<
         getFloatingProps,
         floatingStyles,
         isPositioned,
-        activeIndex,
+        activeIndexStore,
         hasSearch,
         handleSelect,
         isTypingRef,
-        dir
+        dir,
+        multiple,
+        referenceIsInput,
+        finalFocus,
+        transitionMounted,
+        transitionStatus,
+        modal = false,
+        setContentPlacement
     } = useContext(ComboboxPrimitiveContext);
+
+    // Positioning props on Content are handed to the Root, which places the list. Without this they
+    // were spread onto the DOM element (rad-ui/ui#2335).
+    useLayoutEffect(() => {
+        if (!setContentPlacement) return;
+        const set = side !== undefined || align !== undefined || sideOffset !== undefined || alignOffset !== undefined;
+        setContentPlacement(set ? { side, align, sideOffset, alignOffset } : null);
+    }, [setContentPlacement, side, align, sideOffset, alignOffset]);
+    useLayoutEffect(() => () => setContentPlacement?.(null), [setContentPlacement]);
     const mergedRef = Floater.useMergeRefs([refs.setFloating, forwardedRef]);
+
+    // Closed, force-mounted content must never hold focus. A focus move queued while the list
+    // was opening can land after a quick close; send it back to the trigger (or `finalFocus`).
+    React.useEffect(() => {
+        if (isOpen) return;
+        const floating = refs.floating.current as HTMLElement | null;
+        if (!floating) return;
+        const release = () => {
+            if (finalFocus === false) return;
+            focusFinal(finalFocus, refs.reference.current as HTMLElement | null);
+        };
+        if (floating.contains(floating.ownerDocument.activeElement)) release();
+        floating.addEventListener('focusin', release);
+        return () => floating.removeEventListener('focusin', release);
+    }, [isOpen, refs, finalFocus]);
     const shouldHideUntilPositioned = typeof navigator === 'undefined' || !/jsdom/i.test(navigator.userAgent);
     const placementState = getPlacementState(placedPlacement);
     const isHiddenUntilPositioned = !isPositioned && shouldHideUntilPositioned;
@@ -66,6 +109,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
     // phase, ahead of Floating UI's handler), and let Enter/Space select it directly.
     const handleContainerKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>) => {
         onKeyDownCapture?.(event);
+        const activeIndex = activeIndexStore.get();
         if (event.defaultPrevented || hasSearch || event.target !== event.currentTarget || activeIndex === null) return;
         const activeElement = elementsRef.current[activeIndex];
         if (!activeElement) return;
@@ -113,7 +157,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
                 : style?.pointerEvents
         },
         dir,
-        'data-state': isOpen ? 'open' : 'closed',
+        ...stateData(isOpen ? 'open' : 'closed'),
         'data-side': placementState.side,
         'data-align': placementState.align,
         'data-positioned': isPositioned ? '' : undefined
@@ -125,13 +169,19 @@ const ComboboxPrimitiveContent = React.forwardRef<
         ...popupProps
     } = floatingProps as Record<string, any>;
 
-    if (!isOpen && !forceMount && !portalForceMount) return null;
+    if (!transitionMounted && !forceMount && !portalForceMount) return null;
 
-    // Force-mounted while closed: keep the DOM (for exit animations) but hide
-    // it from users and assistive tech.
+    // Closed but still rendered: while the exit animation runs it stays visible
+    // but inert; once only force-mounted it's hidden from users and assistive tech.
+    const transitionAttributes = getTransitionAttributes(transitionStatus);
     const shownProps = isOpen
-        ? popupProps
-        : { ...popupProps, style: { ...popupProps.style, visibility: 'hidden', pointerEvents: 'none' } };
+        ? { ...popupProps, ...transitionAttributes }
+        : {
+            ...popupProps,
+            ...transitionAttributes,
+            'aria-hidden': true as const,
+            style: { ...popupProps.style, visibility: transitionStatus === 'ending' ? undefined : 'hidden', pointerEvents: 'none' }
+        };
 
     const popup = hasSearchPart ? (
         <div ref={mergedRef} {...shownProps} id={`${listboxId}-popup`}>
@@ -140,6 +190,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
                 id={listboxId}
                 role={listboxRole}
                 aria-orientation={listboxOrientation}
+                aria-multiselectable={multiple || undefined}
                 data-slot="combobox-listbox"
             >
                 {listChildren}
@@ -153,6 +204,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
             id={listboxId}
             role={listboxRole}
             aria-orientation={listboxOrientation}
+            aria-multiselectable={multiple || undefined}
         >
             {children}
         </div>
@@ -163,11 +215,20 @@ const ComboboxPrimitiveContent = React.forwardRef<
         // positioned (and visible) before moving focus into it; otherwise focus lands on the
         // container instead of the search field or the selected option. Force-mounted closed
         // content keeps the same tree (so React keeps the node) with focus management off.
-        <Floater.FocusManager context={floatingContext} disabled={!isOpen || isHiddenUntilPositioned}>
+        <>
+            {modal && isOpen && !referenceIsInput && <Floater.Overlay lockScroll data-slot="combobox-backdrop" />}
+        <Floater.FocusManager
+            context={floatingContext}
+            // An input anchor keeps focus while options are reached virtually, so no focus
+            // management is needed, and it must not hide the rest of the page from screen readers.
+            disabled={!isOpen || isHiddenUntilPositioned || referenceIsInput}
+            returnFocus={toReturnFocus(finalFocus)}
+        >
             <Floater.FloatingList elementsRef={elementsRef} labelsRef={labelsRef}>
                 {popup}
             </Floater.FloatingList>
         </Floater.FocusManager>
+        </>
     );
 });
 

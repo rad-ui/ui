@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import type { ActiveIndexStore } from '~/core/utils/activeIndexStore';
+import type { TransitionStatus } from '~/core/hooks/useTransitionStatus';
 
 export interface MenuPrimitiveRootPrimitiveContextProps {
   isOpen: boolean;
@@ -14,6 +16,8 @@ export interface MenuPrimitiveRootPrimitiveContextProps {
     setPositionReference(node: Element): void;
   };
   floatingStyles: React.CSSProperties;
+  /** Where the menu ended up, after flipping. */
+  resolvedPlacement?: string;
   maxHeight: number | undefined;
   getReferenceProps: (userProps?: any) => any;
   getFloatingProps: (userProps?: any) => any;
@@ -32,8 +36,25 @@ export interface MenuPrimitiveRootPrimitiveContextProps {
   dir?: 'ltr' | 'rtl';
   /** Returns the top-level trigger of this menu tree (the sub trigger's root, for submenus). */
   getRootTrigger: () => Element | null;
+  /** True while open or running an exit animation. */
+  transitionMounted: boolean;
+  transitionStatus: TransitionStatus;
+  /** The top-level menu blocks the page while open. */
+  modal?: boolean;
+  /** Registers `Menu.Arrow`'s element so positioning can place it. */
+  setArrowNode?: (node: SVGSVGElement | null) => void;
 }
 
 const MenuPrimitiveRootPrimitiveContext = React.createContext<MenuPrimitiveRootPrimitiveContextProps|null>(null);
+
+/**
+ * What a menu item needs. The Root's full context changes on every arrow key (and isn't stable
+ * across renders), which re-rendered every item; items read the highlight from the store instead.
+ */
+export type MenuItemContextProps = {
+  getItemProps: (userProps?: any) => any;
+  activeIndexStore: ActiveIndexStore;
+};
+export const MenuItemContext = React.createContext<MenuItemContextProps | null>(null);
 
 export default MenuPrimitiveRootPrimitiveContext;

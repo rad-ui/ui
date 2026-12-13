@@ -10,15 +10,18 @@ import {
     createDataAccentColorAttribute
 } from '~/core/hooks/createDataAttribute';
 import useControllableState from '~/core/hooks/useControllableState';
+import { useFormReset } from '~/core/hooks/useFormReset';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import clsx from 'clsx';
+import { useFieldControlProps, useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
+import { stateData } from '~/core/utils/stateAttributes';
 
 const COMPONENT_NAME = 'Switch';
 
 export type SwitchRootElement = ElementRef<typeof ButtonPrimitive>;
 export type SwitchRootProps = ComponentPropsWithoutRef<typeof ButtonPrimitive> & {
-    children: React.ReactNode;
+    children?: React.ReactNode;
     customRootClass?: string;
     color?: string;
     variant?: string;
@@ -27,36 +30,52 @@ export type SwitchRootProps = ComponentPropsWithoutRef<typeof ButtonPrimitive> &
     checked?: boolean;
     onCheckedChange?: (checked: boolean) => void;
     disabled?: boolean;
+    /** Show the state without letting the user change it. Stays focusable. */
+    readOnly?: boolean;
     required?: boolean;
     name?: string;
     value?: string;
     asChild?: boolean;
+    /** Value submitted under `name` while off. By default nothing is submitted then. */
+    uncheckedValue?: string;
+    /** `id` of a `<form>` elsewhere in the page that this switch submits with. */
+    form?: string;
+    /** Ref to the hidden `<input type="checkbox">` that mirrors the state for forms. */
+    inputRef?: React.Ref<HTMLInputElement>;
 };
 
-const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
-    children,
-    customRootClass,
-    color = '',
-    variant,
-    size,
-    defaultChecked = false,
-    checked,
-    onCheckedChange,
-    disabled = false,
-    required = false,
-    name,
-    value,
-    asChild = false,
-    className,
-    onClick,
-    ...props
-}, ref) => {
+const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>((fieldAwareProps, ref) => {
+    const {
+        children,
+        customRootClass,
+        color = '',
+        variant,
+        size,
+        defaultChecked = false,
+        checked,
+        onCheckedChange,
+        disabled = false,
+        readOnly = false,
+        required = false,
+        name,
+        value,
+        asChild = false,
+        className,
+        onClick,
+        uncheckedValue,
+        form,
+        inputRef,
+        onFocus,
+        onBlur,
+        ...props
+    } = useFieldControlProps(fieldAwareProps);
     const [isChecked, setIsChecked] = useControllableState(
         checked,
         defaultChecked,
         onCheckedChange
     );
 
+    const field = useFieldInteraction(isChecked, Boolean(isChecked));
     const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
 
     const dataAttributes = createDataAttributes('switch', { variant, size });
@@ -64,7 +83,7 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
     const composedAttributes = composeAttributes(dataAttributes, accentAttributes);
 
     const handleCheckedChange = () => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
         setIsChecked(!isChecked);
     };
 
@@ -73,13 +92,18 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
     const rendersFormInput = Boolean(name) || required;
 
     // Return to the initial state when the owning form resets, like a native checkbox.
-    React.useEffect(() => {
-        const form = buttonRef.current?.closest('form');
-        if (!form || !rendersFormInput) return;
-        const handleReset = () => setIsChecked(Boolean(defaultCheckedRef.current));
-        form.addEventListener('reset', handleReset);
-        return () => form.removeEventListener('reset', handleReset);
-    }, [rendersFormInput, setIsChecked]);
+    const hiddenInputRef = React.useRef<HTMLInputElement | null>(null);
+    const setHiddenInput = React.useCallback((node: HTMLInputElement | null) => {
+        hiddenInputRef.current = node;
+        if (typeof inputRef === 'function') inputRef(node);
+        else if (inputRef) (inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
+    }, [inputRef]);
+    useFormReset(
+        // The hidden input knows its form even when `form` points outside the tree.
+        () => (rendersFormInput ? hiddenInputRef.current?.form ?? buttonRef.current?.closest('form') : null),
+        () => setIsChecked(Boolean(defaultCheckedRef.current)),
+        [rendersFormInput, setIsChecked, form]
+    );
 
     const contextValues = {
         checked: isChecked,
@@ -89,13 +113,16 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
     };
 
     const switchAttributes: Record<string, any> = {
+        ...field.stateAttributes,
         ...composedAttributes,
         'data-slot': 'switch-root',
-        'data-state': isChecked ? 'checked' : 'unchecked',
+        ...stateData(isChecked ? 'checked' : 'unchecked'),
         'data-disabled': disabled ? '' : undefined,
         role: 'switch',
         'aria-checked': isChecked,
         'aria-required': required,
+        'aria-readonly': readOnly || undefined,
+        'data-readonly': readOnly ? '' : undefined,
         disabled,
         ...props
     };
@@ -112,6 +139,8 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
                 {...switchAttributes}
                 className={clsx(rootClass, className)}
                 onClick={composeEventHandlers(onClick, handleCheckedChange)}
+                onFocus={composeEventHandlers(onFocus, field.onFocus)}
+                onBlur={composeEventHandlers(onBlur, field.onBlur)}
             >
                 {children}
             </ButtonPrimitive>
@@ -119,10 +148,12 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
                 // A button only submits its name/value when it is the submitter, so mirror the
                 // state into a checkbox the form can read (FormData, required validation).
                 <input
+                    ref={setHiddenInput}
                     type="checkbox"
                     aria-hidden="true"
                     tabIndex={-1}
                     name={name}
+                    form={form}
                     value={value ?? 'on'}
                     checked={isChecked}
                     required={required}
@@ -137,6 +168,9 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>(({
                         pointerEvents: 'none'
                     }}
                 />
+            )}
+            {rendersFormInput && uncheckedValue !== undefined && name && !isChecked && !disabled && (
+                <input type="hidden" name={name} form={form} value={uncheckedValue} />
             )}
         </SwitchContext.Provider>
     );

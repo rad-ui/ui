@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import Floater from '~/core/primitives/Floater';
-import MenuPrimitiveRootContext from '../contexts/MenuPrimitiveRootContext';
+import { MenuItemContext } from '../contexts/MenuPrimitiveRootContext';
+import { EMPTY_ACTIVE_INDEX_STORE, useIsActiveIndex } from '~/core/utils/activeIndexStore';
 import Primitive from '~/core/primitives/Primitive';
 
 export type MenuPrimitiveItemProps = {
@@ -10,11 +11,13 @@ export type MenuPrimitiveItemProps = {
     disabled?: boolean
     asChild?: boolean
     onSelect?: (event :React.MouseEvent<HTMLButtonElement>) => void
+    /** Close the whole menu when this item is chosen. Set to false to keep it open. */
+    closeOnClick?: boolean
 } & Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled' | 'onSelect'>
 
 const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
-    ({ children, className, label, disabled, asChild = false, onSelect, ...props }, propRef) => {
-        const context = React.useContext(MenuPrimitiveRootContext);
+    ({ children, className, label, disabled, asChild = false, onSelect, closeOnClick = true, ...props }, propRef) => {
+        const context = React.useContext(MenuItemContext);
         const checkLabel = disabled ? null : label;
         const { ref, index } = Floater.useListItem({
             label: checkLabel
@@ -38,9 +41,9 @@ const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
             [ref, propRef]
         );
 
+        const isActive = useIsActiveIndex(context?.activeIndexStore ?? EMPTY_ACTIVE_INDEX_STORE, index);
         if (!context) return null;
-        const { activeIndex, getItemProps } = context;
-        const isActive = activeIndex === index;
+        const { getItemProps } = context;
         const { onClick: consumerOnClick, onKeyDown: consumerOnKeyDown, ...restProps } = props as React.ComponentPropsWithoutRef<'button'>;
 
         return (
@@ -61,8 +64,8 @@ const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
                         if (event.defaultPrevented) return;
                         onSelect?.(event);
                         // Selecting an item closes the whole menu tree unless the
-                        // consumer called event.preventDefault() to keep it open.
-                        if (event.defaultPrevented) return;
+                        // consumer called event.preventDefault() or set closeOnClick={false}.
+                        if (event.defaultPrevented || !closeOnClick) return;
                         tree?.events.emit('click');
                     },
                     onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {

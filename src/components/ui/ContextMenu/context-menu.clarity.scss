@@ -11,6 +11,9 @@
     border-radius: var(--rad-ui-radius-xl);
     font-size: var(--rad-ui-font-size-2);
     user-select: none;
+
+    // Stop iOS showing its own callout during a long press.
+    -webkit-touch-callout: none;
     padding: 1.5rem;
     text-align: center;
     background-color: var(--rad-ui-surface-subtle);
@@ -269,4 +272,20 @@
     flex-shrink: 0;
     margin-inline-start: auto;
     color: var(--rad-ui-text-muted);
+}
+
+// Backdrop under the open popup: a light scrim that fades with it. It comes before the
+// popup in the DOM, so at the same stacking level the popup paints above it.
+.rad-ui-context-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--rad-ui-z-index-portal);
+    background-color: var(--rad-ui-overlay-scrim);
+    opacity: 1;
+    transition: opacity var(--rad-ui-motion-duration-normal) var(--rad-ui-motion-easing-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+        opacity: 0;
+    }
 }

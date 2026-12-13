@@ -50,3 +50,58 @@ export const Default = {
         actionButton: <button>Delete</button>
     }
 };
+
+const DetachedTriggersExample = () => {
+    const handle = React.useMemo(() => Dialog.createHandle<{ name: string }>(), []);
+    const files = [{ name: 'Invoice.pdf' }, { name: 'Contract.docx' }, { name: 'Photo.png' }];
+    return (
+        <SandboxEditor>
+            <ul className="flex flex-col gap-2">
+                {files.map((file) => (
+                    <li key={file.name} className="flex items-center gap-3">
+                        {file.name}
+                        <Dialog.Trigger handle={handle} payload={file}>Delete</Dialog.Trigger>
+                    </li>
+                ))}
+            </ul>
+            <Dialog.Root handle={handle}>
+                {({ payload }) => (
+                    <Dialog.Portal>
+                        <Dialog.Overlay />
+                        <Dialog.Content>
+                            <Dialog.Title>Delete {(payload as { name: string } | undefined)?.name}?</Dialog.Title>
+                            <Dialog.Close>Cancel</Dialog.Close>
+                        </Dialog.Content>
+                    </Dialog.Portal>
+                )}
+            </Dialog.Root>
+        </SandboxEditor>
+    );
+};
+
+export const DetachedTriggers = {
+    render: () => <DetachedTriggersExample />
+};
+
+/** `Dialog.Viewport` scrolls a dialog taller than the screen as a whole; pressing the space around it closes it. */
+export const LongContentInViewport = {
+    render: () => (
+        <SandboxEditor>
+            <Dialog.Root>
+                <Dialog.Trigger asChild><Button>Read the terms</Button></Dialog.Trigger>
+                <Dialog.Portal>
+                    <Dialog.Overlay />
+                    <Dialog.Viewport>
+                        <Dialog.Content>
+                            <Dialog.Title>Terms of service</Dialog.Title>
+                            {Array.from({ length: 30 }, (_, index) => (
+                                <p key={index}>Section {index + 1}. These terms describe how the service may be used, what we keep, and what happens when either side ends the agreement.</p>
+                            ))}
+                            <Dialog.Close asChild><Button>I agree</Button></Dialog.Close>
+                        </Dialog.Content>
+                    </Dialog.Viewport>
+                </Dialog.Portal>
+            </Dialog.Root>
+        </SandboxEditor>
+    )
+};

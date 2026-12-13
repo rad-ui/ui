@@ -8,6 +8,8 @@ import DialogPrimitiveTrigger from './fragments/DialogPrimitiveTrigger';
 import DialogPrimitiveOverlay from './fragments/DialogPrimitiveOverlay';
 import DialogPrimitivePortal from './fragments/DialogPrimitivePortal';
 import DialogPrimitiveFooter from './fragments/DialogPrimitiveFooter';
+import DialogPrimitiveViewport from './fragments/DialogPrimitiveViewport';
+import { createDialogHandle } from './handle';
 
 const DialogPrimitive = {
     Root: DialogPrimitiveRoot,
@@ -17,7 +19,11 @@ const DialogPrimitive = {
     Content: DialogPrimitiveContent,
     Trigger: DialogPrimitiveTrigger,
     Overlay: DialogPrimitiveOverlay,
-    Portal: DialogPrimitivePortal
+    Portal: DialogPrimitivePortal,
+    Viewport: DialogPrimitiveViewport,
+    createHandle: createDialogHandle
 };
+
+export type { DialogHandle } from './handle';
 
 export default DialogPrimitive;

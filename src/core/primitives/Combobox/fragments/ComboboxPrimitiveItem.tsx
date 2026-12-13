@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useContext } from 'react';
-import { ComboboxPrimitiveContext } from '../contexts/ComboboxPrimitiveContext';
+import { useIsActiveIndex } from '~/core/utils/activeIndexStore';
+import { ComboboxItemContext, ComboboxItemStateContext } from '../contexts/ComboboxPrimitiveContext';
 import Primitive from '../../Primitive';
 import Floater from '../../Floater';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
-import { getNodeText, markAsComboboxItemPart } from '../utils/itemLabels';
+import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;
@@ -21,7 +22,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
     React.ElementRef<typeof Primitive.div>,
     ComboboxPrimitiveItemProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
 >(({ children, value, label, disabled, className, ...props }, forwardedRef) => {
-    const context = useContext(ComboboxPrimitiveContext);
+    const context = useContext(ComboboxItemContext);
 
     if (!context) {
         console.error('ComboboxPrimitiveItem must be used within a ComboboxPrimitive');
@@ -32,7 +33,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
         handleSelect,
         isTypingRef,
         getItemProps,
-        activeIndex,
+        activeIndexStore,
         selectedIndex,
         selectedValue,
         selectedItemRef,
@@ -45,16 +46,20 @@ const ComboboxPrimitiveItem = React.forwardRef<
         displayLabelsRef,
         valuesRef,
         bumpLabelsVersion,
-        idPrefix
+        idPrefix,
+        multiple,
+        selectedValues
     } = context;
     const itemRef = React.useRef<HTMLButtonElement>(null);
     // Prefer the visible text so the trigger, typeahead, and search all match what users see.
-    const itemLabel = label || getNodeText(children).trim() || value;
+    const itemLabel = label || getItemText(children).trim() || value;
     const { ref, index } = Floater.useListItem({ label: itemLabel });
 
     const isHidden = hiddenIndices.includes(index);
-    const isActive = activeIndex === index;
-    const isSelected = selectedIndex === index || selectedValue === value;
+    const isActive = useIsActiveIndex(activeIndexStore, index);
+    const isSelected = multiple ? selectedValues.includes(value) : selectedIndex === index || selectedValue === value;
+
+    const itemState = React.useMemo(() => ({ selected: isSelected, active: isActive, disabled: Boolean(disabled) }), [isSelected, isActive, disabled]);
 
     // Ids are namespaced per root so several comboboxes with the same option values never
     // produce duplicate ids (which would break aria-activedescendant).
@@ -155,7 +160,9 @@ const ComboboxPrimitiveItem = React.forwardRef<
             {...props}
             tabIndex={itemTabIndex}
         >
-            {children}
+            <ComboboxItemStateContext.Provider value={itemState}>
+                {children}
+            </ComboboxItemStateContext.Provider>
         </Primitive.div>
     );
 });

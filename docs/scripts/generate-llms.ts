@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { docsNavigationSections } from '../app/docs/docsNavigationSections';
 import { fxNavigationSections } from '../app/fx/fxNavigationSections';
+import { comparisons } from '../app/compare/data';
 
 const BASE_URL = 'https://www.rad-ui.com';
 
@@ -48,6 +49,9 @@ function generateLlmsTxt() {
 - [GitHub](https://github.com/rad-ui/ui)
 - [Playground](${BASE_URL}/playground)
 - [Colors](${BASE_URL}/colors)
+- [Theme generator](${BASE_URL}/theme-generator): one brand colour to an accessible 12-step accent + gray theme (light and dark, WCAG AA text), exported as --rad-ui-* CSS variables; the theme is encoded in the URL
+- [Compare Rad UI with other libraries](${BASE_URL}/compare)
+${comparisons.map((item) => `- [Rad UI vs ${item.name}](${BASE_URL}/compare/${item.slug})`).join('\n')}
 - [Full AI reference](${BASE_URL}/llms-full.txt)
 - [Package facts](${BASE_URL}/package-facts.json)
 
@@ -123,6 +127,7 @@ ${fxNavigationSections.flatMap((section: any) => section.items).map((item: any) 
 - Use the docs component pages for anatomy, examples, and accessibility behavior.
 - Use the styling and design token guides when integrating with an existing design system.
 - Use the accessibility, keyboard interaction, screen reader testing, and mobile touch QA guides for high-confidence implementation checks.
+- Building a responsive layout? Follow the mobile layouts guide (${BASE_URL}/docs/guides/mobile-layouts): anything reachable on desktop must stay reachable on a phone (sidebar to Drawer, list then detail, no hover-only controls, 24px minimum touch targets). The showcases at ${BASE_URL}/showcase are working references.
 `;
 
   return content;

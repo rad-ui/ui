@@ -1,6 +1,7 @@
 import Documentation from '@/components/layout/Documentation/Documentation';
 import SelectExample from "./docs/example_1"
-import { code, largeListCode, renderValueCode, anatomy, ariaReferences, keyboardShortcuts, api_documentation } from "./docs/codeUsage"
+import CustomTriggerExample from "./docs/custom-trigger"
+import { code, largeListCode, customTriggerCode, anatomy, ariaReferences, keyboardShortcuts, api_documentation } from "./docs/codeUsage"
 
 <Documentation
     title="Select"
@@ -10,11 +11,22 @@ import { code, largeListCode, renderValueCode, anatomy, ariaReferences, keyboard
         <SelectExample />
     </Documentation.ComponentHero>
 
-    <Documentation.Section title="Custom trigger value">
-        Before a value is selected, the trigger displays its children as a placeholder. Once selected, it displays the item's label: its `label` prop, its text content, or its value as a fallback. Items hidden inside custom components may display their value until the list mounts.
-        Use `renderValue` to customize the selected display. It receives the value and resolved label, and is called only when a value is selected. Returning `null` or `undefined` falls back to the default display.
+    <Documentation.ComponentFeatures features={[
+        "Single or multiple selection with a trigger that shows the selected label",
+        "Renders a native select for form submission, required validation and reset",
+        "Arrow keys move through options, typeahead jumps, Enter selects, Escape closes",
+        "alignItemWithTrigger opens the list over the trigger with the selected option in place, like a native select",
+        "Groups, separators, icons and a clear button; portal rendering with collision handling",
+        "items maps values to labels so the trigger renders the selection before the list mounts"
+    ]} />
+
+    <Documentation.Section title="Custom trigger display">
+        The trigger's children are its placeholder. Once an item is selected, the trigger shows that item's label instead.
+        To show something else, such as a shorter name, an icon or a colour swatch, pass `renderValue` to `Select.Trigger`.
+        It receives the selected value and the item's label.
+        <CustomTriggerExample />
         <Documentation.CodeBlock language="tsx">
-            {renderValueCode.javascript.code}
+            {customTriggerCode.javascript.code}
         </Documentation.CodeBlock>
     </Documentation.Section>
 
@@ -29,7 +41,7 @@ import { code, largeListCode, renderValueCode, anatomy, ariaReferences, keyboard
     <Documentation.ApiReference
         anatomy={anatomy.code}
         tables={api_documentation}
-        order={['root', 'trigger', 'item']}
+        order={['root', 'trigger', 'item', 'group_label', 'separator', 'value', 'icon', 'scroll_arrows']}
     />
 
     <Documentation.Table title="Keyboard Interactions" columns={keyboardShortcuts.columns} data={keyboardShortcuts.data} />

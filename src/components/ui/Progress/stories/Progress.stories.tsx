@@ -51,3 +51,37 @@ export const Controlled: Story = {
         );
     }
 };
+
+export const WithLabelAndValue: Story = {
+    render: () => (
+        <SandboxEditor>
+            <div className="flex max-w-sm flex-col gap-6">
+                <Progress.Root value={64}>
+                    <Progress.Label>Uploading photos</Progress.Label>
+                    <Progress.Value />
+                    <Progress.Track>
+                        <Progress.Indicator />
+                    </Progress.Track>
+                </Progress.Root>
+                <Progress.Root value={512} maxValue={1024} format={{ style: 'unit', unit: 'megabyte' }}>
+                    <Progress.Label>Download</Progress.Label>
+                    <Progress.Value />
+                    <Progress.Track>
+                        <Progress.Indicator />
+                    </Progress.Track>
+                </Progress.Root>
+            </div>
+        </SandboxEditor>
+    )
+};
+
+/** No value: the bar shows that work is happening without saying how much. */
+export const Indeterminate: Story = {
+    render: () => (
+        <SandboxEditor>
+            <div className="flex min-h-[240px] w-full items-center justify-center">
+                <ProgressExample value={null} />
+            </div>
+        </SandboxEditor>
+    )
+};

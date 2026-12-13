@@ -4,7 +4,7 @@ import ProgressExample from "./docs/examples/ProgressExample"
 
 <Documentation 
   title="Progress" 
-  description="The Progress component visually represents the completion status of a task or process, such as uploading a file, loading content, or completing form steps."
+  description="How far a task has got: a determinate bar with a value, or an indeterminate one while the length is unknown."
 >
   {/* Component Hero */}
   <Documentation.ComponentHero codeUsage={codeUsage}>
@@ -18,7 +18,7 @@ import ProgressExample from "./docs/examples/ProgressExample"
 
   <Documentation.ApiReference
     tables={api_documentation}
-    order={['root', 'indicator']}
+    order={['root', 'label', 'value', 'track', 'indicator']}
   />
 
   <Documentation.Table title="Keyboard Interactions" columns={keyboardShortcuts.columns} data={keyboardShortcuts.data} />

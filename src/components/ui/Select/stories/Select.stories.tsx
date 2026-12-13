@@ -301,3 +301,98 @@ export const ScrollCollisionVisualTest = () => {
         </SandboxEditor>
     );
 };
+
+export const Multiple = () => {
+    return (
+        <SandboxEditor>
+            <div className="w-[240px]">
+                <Select.Root multiple defaultValue={['apple', 'grape']}>
+                    <Select.Trigger>
+                        <span>Pick fruits</span>
+                    </Select.Trigger>
+                    <Select.Portal>
+                        <Select.Content>
+                            <Select.Item value="apple"> <Select.Indicator />Apple</Select.Item>
+                            <Select.Item value="banana"> <Select.Indicator />Banana</Select.Item>
+                            <Select.Item value="orange"> <Select.Indicator />Orange</Select.Item>
+                            <Select.Item value="grape"> <Select.Indicator />Grape</Select.Item>
+                        </Select.Content>
+                    </Select.Portal>
+                </Select.Root>
+            </div>
+        </SandboxEditor>
+    );
+};
+
+const COUNTRIES = ['Argentina', 'Australia', 'Brazil', 'Canada', 'Chile', 'Denmark', 'Egypt', 'Finland', 'France', 'Germany', 'Greece', 'India', 'Ireland', 'Italy', 'Japan', 'Kenya', 'Mexico', 'Norway', 'Peru', 'Portugal', 'Spain', 'Sweden'];
+
+export const WithScrollArrows = () => {
+    return (
+        <SandboxEditor>
+            <div className="w-[240px]">
+                <Select.Root>
+                    <Select.Trigger>
+                        <span>Country</span>
+                    </Select.Trigger>
+                    <Select.Portal>
+                        <Select.Content style={{ '--rad-select-content-height': '220px' } as React.CSSProperties}>
+                            <Select.ScrollUpArrow />
+                            {COUNTRIES.map((country) => (
+                                <Select.Item key={country} value={country}><Select.Indicator />{country}</Select.Item>
+                            ))}
+                            <Select.ScrollDownArrow />
+                        </Select.Content>
+                    </Select.Portal>
+                </Select.Root>
+            </div>
+        </SandboxEditor>
+    );
+};
+
+const SIZES = ['Extra small', 'Small', 'Medium', 'Large', 'Extra large', 'Double extra large'];
+
+export const AlignItemWithTrigger = () => {
+    return (
+        <SandboxEditor>
+            <div className="w-[240px] py-32">
+                <Select.Root alignItemWithTrigger defaultValue="Large">
+                    <Select.Trigger>
+                        <span>Size</span>
+                    </Select.Trigger>
+                    <Select.Portal>
+                        <Select.Content>
+                            {SIZES.map((size) => (
+                                <Select.Item key={size} value={size}><Select.Indicator />{size}</Select.Item>
+                            ))}
+                        </Select.Content>
+                    </Select.Portal>
+                </Select.Root>
+            </div>
+        </SandboxEditor>
+    );
+};
+
+export const ItemTextAndIndicator = () => (
+    <SandboxEditor>
+        <Select.Root defaultValue="pro">
+            <Select.Trigger aria-label="Plan" />
+            <Select.Portal>
+                <Select.Content>
+                    {[
+                        { value: 'free', name: 'Free', detail: 'For trying things out' },
+                        { value: 'pro', name: 'Pro', detail: 'For small teams' },
+                        { value: 'team', name: 'Team', detail: 'Roles, audit log, SSO' }
+                    ].map((plan) => (
+                        <Select.Item key={plan.value} value={plan.value}>
+                            <Select.ItemIndicator keepMounted />
+                            <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                <Select.ItemText>{plan.name}</Select.ItemText>
+                                <span style={{ fontSize: 12, opacity: 0.7 }}>{plan.detail}</span>
+                            </span>
+                        </Select.Item>
+                    ))}
+                </Select.Content>
+            </Select.Portal>
+        </Select.Root>
+    </SandboxEditor>
+);
