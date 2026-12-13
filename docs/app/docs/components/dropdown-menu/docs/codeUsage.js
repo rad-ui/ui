@@ -16,6 +16,8 @@ import radio_group_api from './component_api/radio_group.tsx';
 import radio_item_api from './component_api/radio_item.tsx';
 import item_indicator_api from './component_api/item_indicator.tsx';
 import group_api from './component_api/group.tsx';
+import link_item_api from './component_api/link_item.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/dropdown-menu/docs/example_1.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('styles/themes/components/dropdown-menu.scss');
@@ -35,7 +37,9 @@ export const api_documentation = {
     radio_group: radio_group_api,
     radio_item: radio_item_api,
     item_indicator: item_indicator_api,
-    group: group_api
+    group: group_api,
+    link_item: link_item_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

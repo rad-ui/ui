@@ -4,6 +4,7 @@ import input_api from './component_api/input';
 import item_api from './component_api/item';
 import empty_api from './component_api/empty';
 import clear_api from './component_api/clear';
+import backdrop_api from './component_api/backdrop';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -31,7 +32,8 @@ export const api_documentation = {
     input: input_api,
     item: item_api,
     empty: empty_api,
-    clear: clear_api
+    clear: clear_api,
+    backdrop: backdrop_api
 };
 
 export const features = [

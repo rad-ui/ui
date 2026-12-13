@@ -18,6 +18,7 @@ import root_api_SourceCode from './component_api/root.tsx';
 import provider_api_SourceCode from './component_api/provider.tsx';
 import trigger_api_SourceCode from './component_api/trigger.tsx';
 import content_api_SourceCode from './component_api/content.tsx';
+import viewport_api_SourceCode from './component_api/viewport.tsx';
 
 const code = {
     javascript: {
@@ -46,7 +47,8 @@ export const api_documentation = {
     provider: provider_api_SourceCode,
     root: root_api_SourceCode,
     trigger: trigger_api_SourceCode,
-    content: content_api_SourceCode
+    content: content_api_SourceCode,
+    viewport: viewport_api_SourceCode
 };
 
 // Keyboard shortcuts

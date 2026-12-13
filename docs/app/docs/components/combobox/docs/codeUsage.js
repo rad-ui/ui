@@ -16,6 +16,8 @@ import clear_api from './component_api/clear.tsx';
 import group_label_api from './component_api/group_label.tsx';
 import separator_api from './component_api/separator.tsx';
 import chips_api from './component_api/chips.tsx';
+import item_indicator_api from './component_api/item_indicator.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/combobox/docs/example_1.tsx');
 const largeList_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/combobox/docs/large-list.tsx');
@@ -40,7 +42,9 @@ export const api_documentation = {
     empty: empty_api,
     clear: clear_api,
     group_label: group_label_api,
-    separator: separator_api
+    separator: separator_api,
+    item_indicator: item_indicator_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

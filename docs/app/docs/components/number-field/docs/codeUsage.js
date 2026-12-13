@@ -1,6 +1,8 @@
 import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 import root_api from './component_api/root.tsx';
 import scrub_area_api from './component_api/scrub_area.tsx';
+import group_api from './component_api/group.tsx';
+import scrub_area_cursor_api from './component_api/scrub_area_cursor.tsx';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -25,7 +27,9 @@ export const anatomy = { code: anatomy_SourceCode };
 
 export const api_documentation = {
     root: root_api,
-    scrub_area: scrub_area_api
+    scrub_area: scrub_area_api,
+    group: group_api,
+    scrub_area_cursor: scrub_area_cursor_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

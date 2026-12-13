@@ -18,6 +18,9 @@ import scroll_arrows_api from './component_api/scroll_arrows.tsx';
 import group_label_api from './component_api/group_label.tsx';
 import separator_api from './component_api/separator.tsx';
 import trigger_api from './component_api/trigger.tsx';
+import item_text_api from './component_api/item_text.tsx';
+import item_indicator_api from './component_api/item_indicator.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/select/docs/example_1.tsx');
 const largeList_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/select/docs/large-list.tsx');
@@ -48,7 +51,10 @@ export const api_documentation = {
     separator: separator_api,
     value: value_api,
     icon: icon_api,
-    scroll_arrows: scroll_arrows_api
+    scroll_arrows: scroll_arrows_api,
+    item_text: item_text_api,
+    item_indicator: item_indicator_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

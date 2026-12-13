@@ -1,6 +1,7 @@
 import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 import root_api from './component_api/root.tsx';
 import scrollbar_api from './component_api/scrollbar.tsx';
+import content_api from './component_api/content.tsx';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -52,7 +53,8 @@ export function PageScroller({ children }) {
 
 export const api_documentation = {
     root: root_api,
-    scrollbar: scrollbar_api
+    scrollbar: scrollbar_api,
+    content: content_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

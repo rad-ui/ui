@@ -27,6 +27,7 @@ import content_api_SourceCode from './component_api/content.tsx';
 import footer_api_SourceCode from './component_api/footer.tsx';
 import cancel_api_SourceCode from './component_api/cancel.tsx';
 import action_api_SourceCode from './component_api/action.tsx';
+import viewport_api_SourceCode from './component_api/viewport.tsx';
 export const code = {
     javascript: {
         code: example_1_SourceCode
