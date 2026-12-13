@@ -1,5 +1,44 @@
 # @radui/ui
 
+## 1.3.0
+
+### Minor Changes
+
+- 0e71cfc: New `Combobox.ItemIndicator`: renders only in selected items (every selected item with `multiple`), or in every item with `keepMounted`; shows a check mark or its children, with `data-state` and `data-selected`. `Combobox.Indicator` is unchanged.
+- 0e71cfc: New `Dialog.Viewport` and `AlertDialog.Viewport`: a container for the content, inside the Portal, that positions the dialog and scrolls when it is taller than the screen, so long dialogs scroll as a whole instead of scrolling inside a clipped box. It carries the dialog's `data-state`, `data-nested`, `data-nested-dialog-open` and transition attributes. A press on the viewport around the dialog closes it like a press outside. The default theme makes it a fixed scroll layer and centres the content in it.
+- 0e71cfc: New `Drawer.VirtualKeyboardProvider`, for sheets with text fields on phones. Inside it, while an on-screen keyboard covers part of the page, `Drawer.Content` gets `--drawer-keyboard-inset` (the covered height; use `var(--drawer-keyboard-inset, 0px)`) and `data-keyboard-open`, and the focused field is scrolled back into view. Drawers outside the provider are unchanged.
+- 0e71cfc: `Field` now works with `RadioGroup` and `CheckboxGroup`. Inside a `Field.Root`, the group takes the field's `name`, `disabled` and `required`, is labelled by `Field.Label` and described by `Field.Description`, shows the field's invalid state, and drives `data-filled`, `data-dirty`, `data-focused` and `data-touched`. `required` and `validate` run on the group's value (the checked values array for a checkbox group), so a `Form` blocks submit, shows `Field.Error` and focuses the group.
+
+  New `Field.Item` wraps one item of the group with its own `Field.Label` and `Field.Description`, which then label and describe that item's control (`RadioGroup.Item`, `CheckboxGroup.Trigger` or `Checkbox`). `disabled` on `Field.Item` disables only that item.
+
+  Also fixed: `aria-label`, `aria-labelledby` and `aria-describedby` on `CheckboxGroup.Root` now land on the element with `role="group"`, so the group gets its accessible name.
+
+- 0e71cfc: New `LinkItem` on `DropdownMenu` (and `Menu`), `ContextMenu` and `Menubar`: a menu item that is a link. It renders an `<a>` with the item role and styling, moves and highlights with the arrow keys like any item, and navigates like a normal link (modifier keys open a new tab). The menu stays open by default; set `closeOnClick` for client-side router links. A disabled link item doesn't navigate. Pass `asChild` to use a router's Link element.
+- 0e71cfc: `NumberField` has two new parts. `NumberField.Group` wraps the input and the stepper buttons in a `role="group"` element with the field's state attributes, so the three can be styled as one control. `NumberField.ScrubAreaCursor`, placed inside `NumberField.ScrubArea`, draws a custom cursor while scrubbing; with it, the scrub area locks the pointer so a long drag never stops at the screen edge (not in Safari, where the lock notice shifts the page). `NumberField.Root` and `NumberField.Group` now carry `data-scrubbing` while the value is being scrubbed.
+
+  In the browser the scrub area no longer throws when it captures the pointer while a pointer lock is pending; it captures only when no lock is used or the lock is refused.
+
+- 0e71cfc: `openOnHover` (with `delay` and `closeDelay`) now works on `Popover.Trigger` with a `handle`. Before, detached triggers ignored it. A hovered trigger opens the shared popover after its delay. Moving to another hover trigger hands the popover over without closing it, and leaving it closes after the close delay (the pointer can still cross into the popover). Each trigger keeps its own settings.
+- 0e71cfc: New `Backdrop` part on `Popover`, `HoverCard`, `Select`, `Combobox`, `Autocomplete`, `DropdownMenu` (and `Menu`), `ContextMenu`, `Menubar` and `NavigationMenu`: a layer under the open popup for dimming or blurring the page. Place it inside the Portal, before the content. It stays mounted through the popup's exit animation, carries `data-state`, `data-open`/`data-closed`, `data-starting-style` and `data-ending-style`, and pressing it closes the popup like any outside press. Backdrops of popups opened by hover (hover cards, navigation menus, popovers opened with `openOnHover`) let the pointer through. `forceMount` keeps it in the DOM while closed. The default theme gives it a light scrim that fades with the popup.
+
+  New `NavigationMenu.Icon`: an `aria-hidden` icon for a trigger (a chevron, say) with the item's `data-state`, so CSS can turn it when the panel opens.
+
+- 0e71cfc: New `Viewport` part for `Popover`, `HoverCard` and `Tooltip`. Put it inside Content around the children. When one popup is shared by several detached triggers (`handle`) and moves from one trigger to another while open, the old content stays on screen as an inert copy (`[data-previous]`, with `data-ending-style`) while the new content enters (`[data-current]`, with `data-starting-style` for one frame). The viewport carries `data-transitioning` during the swap and `data-activation-direction` (`left`, `right down`, …) so the motion can follow the pointer. The default theme crossfades and nudges the new content from the side the popup came from.
+
+  Fixed: pressing another detached trigger while a Popover is open now moves it to that trigger. Before, the press counted as a click outside (and the focus move as focus leaving), so the popover closed first.
+
+- 0e71cfc: New `ScrollArea.Content`: wraps the content inside `ScrollArea.Viewport`. It is at least as wide as what it holds (`min-width: fit-content`), so wide content scrolls sideways instead of wrapping, and it carries the root's overflow attributes (`data-has-overflow-x/y`, `data-overflow-{x,y}-{start,end}` and the `--scroll-area-overflow-*` distances) so the content itself can be styled by them.
+- 0e71cfc: `Select` has two new item parts. `Select.ItemText` marks an item's text: when an item has one, only that text is its label, so the trigger shows "Pro" rather than "ProFor small teams" and typeahead matches it, while the item can hold a description or a badge. `Select.ItemIndicator` renders only in the selected item (or in every item with `keepMounted`), shows a check mark or its children, and carries `data-state`/`data-selected`. `Select.Indicator` is unchanged.
+- 0e71cfc: New `Slider.Label`: a visible label that names the slider and every thumb, so no `aria-label` is needed on each thumb. A thumb's own `aria-label` (such as "minimum") is read after it ("Price minimum"). With a label, `Slider.Root` becomes a `role="group"` named by it. Clicking the label focuses the first thumb.
+
+  Also fixed: pressing `Slider.Value` (or the new label) inside `Slider.Root` no longer moves the nearest thumb to the press point as if the track had been pressed.
+
+### Patch Changes
+
+- b374981: Select and Combobox triggers keep `renderValue`'s argument types in the published declarations, so the callback no longer has implicitly `any` parameters.
+- 607c0e1: `Dialog.Root`, `AlertDialog.Root`, `Popover.Root` and `Tooltip.Root` no longer render a wrapping `<div>`. A Root only holds state, and the extra element changed the layout around it: it took a `gap` in a flex or grid row even when its trigger was hidden, and broke `space-y` stacks and `:last-child` rules. The trigger now sits directly in your markup. Passing a `ref`, `className`, `style` or another HTML attribute to the Root still renders the wrapper `<div>`, so code that styles or measures a Root keeps working (#2333).
+- a5ef4a5: In right-to-left layouts, `OTPField` and `Menubar` arrow keys now follow the reading direction. `OTPField.Input`'s ArrowLeft moves to the next slot and ArrowRight to the previous one, and `Menubar.Content`'s ArrowLeft opens the next menu, when the root has `dir="rtl"` or sits in an RTL `DirectionProvider`. Both used to move as in left-to-right layouts. `OTPField.Root` also sets `dir` on its element when the direction comes from a `DirectionProvider`.
+
 ## 1.2.1
 
 ### Patch Changes
