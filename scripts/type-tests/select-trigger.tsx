@@ -19,3 +19,5 @@ const comboboxProps: ComponentProps<typeof Combobox.Trigger> = { 'data-custom-st
     label.toFixed(2);
     return `${value.toUpperCase()}: ${label.toUpperCase()}`;
 }} />;
+
+<Select.Trigger renderValue={(values: string[], labels: string[]) => `${values.length} picked: ${labels.join(', ')}`} />;

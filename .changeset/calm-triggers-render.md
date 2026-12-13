@@ -2,4 +2,4 @@
 "@radui/ui": patch
 ---
 
-Fix Select and Combobox trigger callback type inference.
+Select and Combobox triggers keep `renderValue`'s argument types in the published declarations, so the callback no longer has implicitly `any` parameters.
