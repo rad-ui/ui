@@ -11,6 +11,8 @@ type SelectTriggerElement = React.ElementRef<typeof ComboboxPrimitive.Trigger>;
 export type SelectTriggerProps = React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Trigger> & {
     customRootClass?: string;
     placeholder?: boolean;
+    /** Custom display for the selected value. With `multiple`, it receives the arrays of values and labels. */
+    renderValue?: (value: string & string[], label: string & string[]) => React.ReactNode;
 };
 
 const SelectTrigger = React.forwardRef<SelectTriggerElement, SelectTriggerProps>(({ customRootClass, children, className, disabled, placeholder, onFocus, onBlur, ...props }, forwardedRef) => {
@@ -51,7 +53,7 @@ const SelectTrigger = React.forwardRef<SelectTriggerElement, SelectTriggerProps>
 
         </ComboboxPrimitive.Trigger>
     );
-});
+}) as React.ForwardRefExoticComponent<SelectTriggerProps & React.RefAttributes<SelectTriggerElement>>;
 
 SelectTrigger.displayName = 'SelectTrigger';
 
