@@ -9,6 +9,7 @@ import title_api from './component_api/title.tsx'
 import description_api from './component_api/description.tsx'
 import close_api from './component_api/close.tsx'
 import handle_api from './component_api/handle.tsx'
+import virtual_keyboard_provider_api from './component_api/virtual_keyboard_provider.tsx'
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -59,6 +60,7 @@ export const api_documentation = {
     description: description_api,
     close: close_api,
     handle: handle_api,
+    virtual_keyboard_provider: virtual_keyboard_provider_api,
 }
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

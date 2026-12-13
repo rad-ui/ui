@@ -11,6 +11,8 @@ import {
 } from '../../shared/keyboardShortcuts';
 import root_api from './component_api/root.tsx';
 import item_api from './component_api/item.tsx';
+import link_item_api from './component_api/link_item.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/context-menu/docs/example_1.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('styles/themes/components/context-menu.scss');
@@ -25,7 +27,9 @@ export const anatomy = { code: anatomy_SourceCode };
 
 export const api_documentation = {
     root: root_api,
-    item: item_api
+    item: item_api,
+    link_item: link_item_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

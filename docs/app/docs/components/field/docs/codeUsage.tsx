@@ -5,6 +5,7 @@ import control_api from './component_api/control';
 import description_api from './component_api/description';
 import error_api from './component_api/error_part';
 import validity_api from './component_api/validity';
+import item_api from './component_api/item';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -33,7 +34,8 @@ export const api_documentation = {
     control: control_api,
     description: description_api,
     error: error_api,
-    validity: validity_api
+    validity: validity_api,
+    item: item_api
 };
 
 export const features = [

@@ -8,6 +8,8 @@ import arrow_api from './component_api/arrow';
 import anchor_api from './component_api/anchor';
 import title_api from './component_api/title';
 import description_api from './component_api/description';
+import viewport_api from './component_api/viewport';
+import backdrop_api from './component_api/backdrop';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -39,7 +41,9 @@ export const api_documentation = {
     arrow: arrow_api,
     anchor: anchor_api,
     title: title_api,
-    description: description_api
+    description: description_api,
+    viewport: viewport_api,
+    backdrop: backdrop_api
 };
 
 export const features = [

@@ -2,6 +2,8 @@ import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 import root_api from './component_api/root.tsx';
 import content_api from './component_api/content.tsx';
 import trigger_api from './component_api/trigger.tsx';
+import viewport_api from './component_api/viewport.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 import {
     createAriaReferenceRow,
     createAriaReferenceTable,
@@ -27,7 +29,9 @@ export const anatomy = { code: anatomy_SourceCode };
 export const api_documentation = {
     root: root_api,
     trigger: trigger_api,
-    content: content_api
+    content: content_api,
+    viewport: viewport_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([

@@ -11,6 +11,8 @@ import {
 } from '../../shared/ariaReferences';
 import root_api from './component_api/root.tsx';
 import viewport_api from './component_api/viewport.tsx';
+import icon_api from './component_api/icon_part.tsx';
+import backdrop_api from './component_api/backdrop.tsx';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/navigation-menu/docs/example_1.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('styles/themes/components/navigation-menu.scss');
@@ -25,7 +27,9 @@ export const anatomy = { code: anatomy_SourceCode };
 
 export const api_documentation = {
     root: root_api,
-    viewport: viewport_api
+    viewport: viewport_api,
+    icon: icon_api,
+    backdrop: backdrop_api
 };
 
 export const keyboardShortcuts = createKeyboardShortcutTable([
