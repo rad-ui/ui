@@ -15,6 +15,7 @@ function generateLlmsTxt() {
 - [Introduction](${BASE_URL}/docs/first-steps/introduction)
 - [Installation](${BASE_URL}/docs/first-steps/installation)
 - [Usage](${BASE_URL}/docs/first-steps/usage)
+- [AI & LLMs](${BASE_URL}/docs/first-steps/ai): llms.txt, llms-full.txt, package facts, agent rules and the FX registry over MCP
 - [Changelog](${BASE_URL}/docs/first-steps/changelog)
 
 `;
