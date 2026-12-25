@@ -86,6 +86,13 @@ const nextConfig = {
                 destination: '/docs/guides/internationalization',
                 permanent: true,
             },
+            // The changelog's later pages moved from ?page=N to /page/N so every page is static.
+            {
+                source: '/docs/first-steps/changelog',
+                has: [{ type: 'query', key: 'page', value: '(?<page>[2-9]|[1-9]\\d+)' }],
+                destination: '/docs/first-steps/changelog/page/:page',
+                permanent: true,
+            },
             {
                 source: '/built-with',
                 destination: '/case-studies',
