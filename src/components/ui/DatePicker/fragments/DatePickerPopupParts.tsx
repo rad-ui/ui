@@ -16,7 +16,7 @@ export type DatePickerArrowProps = React.ComponentPropsWithoutRef<typeof Popover
 /** An arrow pointing from the popup to the picker. */
 export const DatePickerArrow = forwardRef<React.ElementRef<typeof PopoverPrimitive.Arrow>, DatePickerArrowProps>(({ className, ...props }, ref) => {
     const { rootClass } = useDatePickerContext('Arrow');
-    return <PopoverPrimitive.Arrow ref={ref} className={clsx(rootClass && `${rootClass}-arrow`, className)} data-slot="date-picker-arrow" {...props} />;
+    return <PopoverPrimitive.Arrow ref={ref} className={clsx(rootClass && `${rootClass}-arrow`, className) || undefined} data-slot="date-picker-arrow" {...props} />;
 });
 DatePickerArrow.displayName = 'DatePickerArrow';
 
@@ -25,6 +25,6 @@ export type DatePickerCloseProps = React.ComponentPropsWithoutRef<typeof Popover
 /** Closes the popup, keeping the date. */
 export const DatePickerClose = forwardRef<React.ElementRef<typeof PopoverPrimitive.Close>, DatePickerCloseProps>(({ className, ...props }, ref) => {
     const { rootClass } = useDatePickerContext('Close');
-    return <PopoverPrimitive.Close ref={ref} className={clsx(rootClass && `${rootClass}-close`, className)} data-slot="date-picker-close" {...props} />;
+    return <PopoverPrimitive.Close ref={ref} className={clsx(rootClass && `${rootClass}-close`, className) || undefined} data-slot="date-picker-close" {...props} />;
 });
 DatePickerClose.displayName = 'DatePickerClose';

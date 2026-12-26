@@ -31,7 +31,7 @@ const DatePickerTrigger = forwardRef<DatePickerTriggerElement, DatePickerTrigger
             ref={mergedRef}
             aria-label={label}
             suppressHydrationWarning
-            className={clsx(rootClass && `${rootClass}-trigger`, className)}
+            className={clsx(rootClass && `${rootClass}-trigger`, className) || undefined}
             data-slot="date-picker-trigger"
             {...props}
             disabled={isDisabled}

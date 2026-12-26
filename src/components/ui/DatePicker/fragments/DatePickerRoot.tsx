@@ -133,19 +133,26 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
     const { start, end } = range;
     const [epoch, setEpoch] = React.useState(0);
 
+    const rootRef = React.useRef<HTMLElement | null>(null);
+    const triggerRef = React.useRef<HTMLElement | null>(null);
+    const tabStopRef = React.useRef<HTMLElement | null>(null);
+    const returnFocusRef = React.useRef<HTMLElement | null>(null);
+
     // --- Open state ---
     const [openState, setOpen] = useControllableState(openProp, defaultOpen, noop);
     const open = openState && !disabled && !readOnly;
     const requestOpen = (next: boolean, details: OpenChangeDetails) => {
         callOpenChange(onOpenChange, next, details);
-        if (!details.isCanceled) setOpen(next);
+        if (details.isCanceled) return;
+        if (next) {
+            const active = document.activeElement;
+            returnFocusRef.current = active instanceof HTMLElement && active !== rootRef.current && rootRef.current?.contains(active) ? active : null;
+        }
+        setOpen(next);
     };
     usePopupActions(actionsRef, () => requestOpen(false, createOpenChangeDetails('imperative-action')));
 
     // --- Parts ---
-    const rootRef = React.useRef<HTMLElement | null>(null);
-    const triggerRef = React.useRef<HTMLElement | null>(null);
-    const tabStopRef = React.useRef<HTMLElement | null>(null);
     const inputsRef = React.useRef<Partial<Record<DatePickerPart, DatePickerInputHandle>>>({});
     const [statuses, setStatuses] = React.useState<Statuses>({});
     const registerInput = React.useCallback((part: DatePickerPart, handle: DatePickerInputHandle | null) => {
@@ -160,8 +167,9 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
     }, []);
 
     // --- Validation: the first problem found, start before end ---
-    const incomplete = (part: DatePickerPart) => statuses[part] === 'incomplete';
-    const unacceptable = (part: DatePickerPart, date: ISODate | null) => statuses[part] === 'impossible' || Boolean(date && isDateUnavailable?.(date));
+    // Before an input has reported, and for an end without an input, the value says it all.
+    const statusOf = (part: DatePickerPart): DateFieldStatus => statuses[part] ?? (range[part] ? 'complete' : 'empty');
+    const unacceptable = (part: DatePickerPart, date: ISODate | null) => statusOf(part) === 'impossible' || Boolean(date && isDateUnavailable?.(date));
     const outOfBounds = (date: ISODate | null) => Boolean(date && ((min && date < min) || (max && date > max)));
     const crossesUnavailable = () => {
         if (!isRange || !start || !end || allowUnavailableInRange || !isDateUnavailable) return false;
@@ -170,7 +178,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         }
         return false;
     };
-    const partCheck = (part: DatePickerPart, date: ISODate | null): DateCheck => ({ date, min, max, incomplete: incomplete(part), unacceptable: unacceptable(part, date) });
+    const partCheck = (part: DatePickerPart, date: ISODate | null): DateCheck => ({ date, min, max, incomplete: statusOf(part) === 'incomplete', unacceptable: unacceptable(part, date) });
     const startCheck = partCheck('start', start);
     const startFails = startCheck.incomplete || startCheck.unacceptable || outOfBounds(start);
     let check = startCheck;
@@ -197,7 +205,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
     const interval = isRange ? (start || end ? `${start ?? ''}/${end ?? ''}` : '') : start ?? '';
     const control = useDateFormControl({
         value: isRange ? range : start,
-        valueKey: `${statuses.start ?? ''}|${statuses.end ?? ''}|${interval}`,
+        valueKey: `${statusOf('start')}|${statusOf('end')}|${interval}`,
         filled: hasContent,
         check,
         entries: [
@@ -216,6 +224,8 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         }
     });
     const { invalid } = control;
+    const onLeaveRef = React.useRef(control.onLeave);
+    onLeaveRef.current = control.onLeave;
     const describedBy = [ariaDescribedBy, control.describedBy].filter(Boolean).join(' ') || undefined;
 
     const context: DatePickerContextValue = {
@@ -249,6 +259,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         reportStatus,
         focusControl,
         triggerRef,
+        returnFocusRef,
         onPick: (_range, event) => {
             if (closeOnSelect) requestOpen(false, createOpenChangeDetails('item-press', event));
         },
@@ -268,8 +279,11 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
                 onOpenChange={(next, details) => requestOpen(next, details)}
                 onOpenChangeComplete={(next) => {
                     onOpenChangeComplete?.(next);
-                    // Pressing outside closes the calendar and may leave the control in the same move.
-                    if (!next && !rootRef.current?.contains(document.activeElement)) control.onLeave();
+                    // Pressing outside closes the calendar and may leave the control in the same move. Focus
+                    // goes back to the trigger after this, so look once that's done.
+                    if (!next) setTimeout(() => {
+                        if (rootRef.current && !rootRef.current.contains(document.activeElement)) onLeaveRef.current();
+                    });
                 }}
                 modal={modal}
             >

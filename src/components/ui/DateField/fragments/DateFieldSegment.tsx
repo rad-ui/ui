@@ -18,13 +18,15 @@ const LENGTH: Record<DateUnit, number> = { day: 2, month: 2, year: 4 };
 /** Page Up and Page Down: a week, a quarter, a decade. */
 const PAGE: Record<DateUnit, number> = { day: 7, month: 3, year: 10 };
 
-/** The characters added to `before` to get `after`, wherever the caret was. */
-const addedText = (before: string, after: string) => {
+/**
+ * The characters typed into a settled segment. Its text is selected on focus, so they normally replace it;
+ * if the selection was lost they arrive in front of, inside or behind it.
+ */
+const typedText = (before: string, after: string) => {
+    if (after.length <= before.length) return after;
     let start = 0;
     while (start < before.length && before[start] === after[start]) start += 1;
-    let end = 0;
-    while (end < before.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end += 1;
-    return after.slice(start, after.length - end);
+    return after.slice(start, start + after.length - before.length);
 };
 
 /** One number of the date, or a separator between two. */
@@ -55,17 +57,18 @@ const EditableSegment = forwardRef<DateFieldSegmentElement, EditableSegmentProps
     const text = typed ?? settled;
 
     const readInput = (raw: string, event: Event) => {
-        if (raw === '') {
+        const deleted = ((event as InputEvent).inputType ?? '').startsWith('delete');
+        if (raw === '' || (deleted && typed === null)) {
             context.clearUnit(unit, event);
             return;
         }
+        const all = readDigits(raw);
         // Autofill and some keyboards' clipboard buttons insert a whole date without a paste event.
-        if (readDigits(raw).length > length && context.pasteText(raw, event)) return;
-        // Typing the separator moves on, for people who type "9/7/2026" straight through.
-        const added = addedText(text, raw);
+        if (all.length > length && context.pasteText(raw, event)) return;
+        const added = typed === null || !raw.startsWith(typed) ? typedText(text, raw) : raw.slice(typed.length);
         const digits = readDigits(added);
-        if (digits) context.typeDigits(unit, readDigits(raw), digits, event);
-        else if (typed !== null && readDigits(raw).length < typing!.digits.length) context.typeDigits(unit, readDigits(raw), readDigits(raw), event);
+        if (digits || deleted) context.typeDigits(unit, all, digits, event);
+        // Typing the separator moves on, for people who type "9/7/2026" straight through.
         else if (text && /^[\s./,-]$/.test(added)) focusNeighbour(unit, 1);
     };
 
