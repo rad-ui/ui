@@ -30,7 +30,10 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
             return;
         }
         if (event.key === KEYBOARD_KEYS.ESCAPE && open && !disabled) {
-            onOpenChange(false, createOpenChangeDetails('escape-key', event.nativeEvent));
+            const details = createOpenChangeDetails('escape-key', event.nativeEvent);
+            onOpenChange(false, details);
+            // This Escape is used up: a Dialog around it stays open.
+            if (!details.isCanceled) event.stopPropagation();
         }
     };
 

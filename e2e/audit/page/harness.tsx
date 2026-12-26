@@ -35,7 +35,7 @@ type PartProps = {
     /** The library component to render. */
     of: React.ElementType;
     /** Names the part in the log and the refs, and is its `data-testid`. */
-    name: string;
+    part: string;
     /** The element rendered by the page itself when the page runs in `asChild` mode. */
     as?: React.ElementType;
     /** Extra props for that element, such as `href` for a link. */
@@ -44,10 +44,10 @@ type PartProps = {
     [prop: string]: unknown;
 };
 
-/** One part of a component, with the consumer handlers and the ref every app attaches at some point. */
-export const Part = ({ of: Component, name, as: Own, asProps, children, ...props }: PartProps) => {
+/** The handlers and ref `Part` adds, for a part that its parent finds by type and so can't be wrapped. */
+export const usePartProps = (name: string, props: Record<string, unknown> = {}) => {
     const mode = React.useContext(ModeContext);
-    const setRef = React.useCallback((node: Element | null) => { auditWindow.auditRefs[name] = node; }, [name]);
+    const ref = React.useCallback((node: Element | null) => { auditWindow.auditRefs[name] = node; }, [name]);
     const handlers: Record<string, unknown> = {};
     if (mode.handlers) {
         for (const [prop, event] of Object.entries(HANDLERS)) {
@@ -57,12 +57,13 @@ export const Part = ({ of: Component, name, as: Own, asProps, children, ...props
             };
         }
     }
-    if (mode.asChild && Own) {
-        return (
-            <Component ref={setRef} data-testid={name} {...props} {...handlers} asChild>
-                <Own {...asProps}>{children}</Own>
-            </Component>
-        );
-    }
-    return <Component ref={setRef} data-testid={name} {...props} {...handlers}>{children}</Component>;
+    return { ref, 'data-testid': name, ...props, ...handlers } as Record<string, any>;
+};
+
+/** One part of a component, with the consumer handlers and the ref every app attaches at some point. */
+export const Part = ({ of: Component, part, as: Own, asProps, children, ...props }: PartProps) => {
+    const { asChild } = React.useContext(ModeContext);
+    const partProps = usePartProps(part, props);
+    if (asChild && Own) return <Component {...partProps} asChild><Own {...asProps}>{children}</Own></Component>;
+    return <Component {...partProps}>{children}</Component>;
 };

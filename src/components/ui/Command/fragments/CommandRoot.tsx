@@ -161,6 +161,13 @@ const CommandRoot = React.forwardRef<CommandRootElement, CommandRootProps>(({
         return itemMetadata.filter((item) => item.visible && !item.disabled);
     }, [itemMetadata]);
 
+    // Items are kept in the order they mounted. Results that arrive later can render above others,
+    // so the keys follow the document. Read when a key is pressed: the nodes are current then.
+    const getItemsInOrder = React.useCallback(() => [...visibleItems].sort(({ ref: { current: a } }, { ref: { current: b } }) => {
+        if (!a || !b || a === b) return 0;
+        return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    }), [visibleItems]);
+
     const visibleItemIds = React.useMemo(() => visibleItems.map((item) => item.id), [visibleItems]);
 
     const visibleItemsByGroup = React.useMemo(() => {
@@ -209,7 +216,8 @@ const CommandRoot = React.forwardRef<CommandRootElement, CommandRootProps>(({
             return;
         }
 
-        const currentIndex = activeItemId ? visibleItems.findIndex((item) => item.id === activeItemId) : -1;
+        const orderedItems = getItemsInOrder();
+        const currentIndex = activeItemId ? orderedItems.findIndex((item) => item.id === activeItemId) : -1;
         let nextIndex = currentIndex + direction;
 
         if (currentIndex === -1) {
@@ -228,16 +236,17 @@ const CommandRoot = React.forwardRef<CommandRootElement, CommandRootProps>(({
             nextIndex = Math.max(0, Math.min(visibleItems.length - 1, nextIndex));
         }
 
-        setActiveItemId(visibleItems[nextIndex]?.id || null);
-    }, [activeItemId, loop, visibleItems]);
+        setActiveItemId(orderedItems[nextIndex]?.id || null);
+    }, [activeItemId, loop, visibleItems, getItemsInOrder]);
 
     const moveToBoundary = React.useCallback((location: 'start' | 'end') => {
         if (visibleItems.length === 0) {
             return;
         }
 
-        setActiveItemId(location === 'start' ? visibleItems[0].id : visibleItems[visibleItems.length - 1].id);
-    }, [visibleItems]);
+        const orderedItems = getItemsInOrder();
+        setActiveItemId(orderedItems[location === 'start' ? 0 : orderedItems.length - 1].id);
+    }, [visibleItems, getItemsInOrder]);
 
     const selectActiveItem = React.useCallback(() => {
         if (!activeItemId) {

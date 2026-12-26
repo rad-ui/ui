@@ -119,10 +119,11 @@ const RadioGroupPrimitiveRoot = React.forwardRef<RadioGroupPrimitiveRootElement,
                 )}
                 {required && (
                     // Unnamed so it never adds a FormData entry; it only exists so native
-                    // constraint validation blocks submission while nothing is selected.
+                    // constraint validation blocks submission while nothing is selected. A checkbox:
+                    // browsers don't validate a radio that has no name.
                     <input
                         ref={name ? undefined : formInputRef}
-                        type='radio'
+                        type='checkbox'
                         form={form}
                         checked={!isEmpty}
                         onChange={() => {}}

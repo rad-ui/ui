@@ -13,7 +13,7 @@ export interface NavigationMenuItemProps extends React.ComponentPropsWithoutRef<
 }
 
 const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, NavigationMenuItemProps>(
-    ({ value, children, className, onMouseEnter, onMouseLeave, onBlur, ...props }, ref) => {
+    ({ value, children, className, onMouseEnter, onMouseLeave, onBlur, onKeyDown, ...props }, ref) => {
         const { isOpen, setIsOpen, rootClass, delay = 0, closeDelay = 150 } = React.useContext(NavigationMenuRootContext);
         const itemRef = React.useRef<HTMLDivElement>(null);
         const triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -31,7 +31,8 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         const handleTrigger = (event?: React.MouseEvent<HTMLElement>) => {
             // `detail === 0` means the click came from the keyboard (Enter/Space), which always toggles.
             const isPointerClick = !!event && event.detail > 0;
-            if (itemOpen && openedByHoverRef.current && isPointerClick) {
+            // The ref, not `itemOpen`: on a tap the hover and the click arrive before a re-render.
+            if (openedByHoverRef.current && isPointerClick) {
                 openedByHoverRef.current = false;
                 return;
             }
@@ -169,6 +170,14 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
             };
         }, [itemOpen, setIsOpen]);
 
+        // With focus in the item, Escape is used up here, so a Dialog around the menu stays open.
+        const handleEscape = (event: React.KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== KEYBOARD_KEYS.ESCAPE || !itemOpen) return;
+            event.stopPropagation();
+            setIsOpen('');
+            triggerRef.current?.focus();
+        };
+
         // Close when keyboard focus moves to something outside the item (Tab past the last link,
         // arrowing to another trigger). A null relatedTarget (e.g. clicking non-focusable content
         // inside the panel) is ignored; outside pointer presses are handled above.
@@ -186,6 +195,7 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
                     onMouseEnter={composeEventHandlers(onMouseEnter, handleMouseEnter)}
                     onMouseLeave={composeEventHandlers(onMouseLeave, handleMouseLeave)}
                     onBlur={composeEventHandlers(onBlur, handleBlur)}
+                    onKeyDown={composeEventHandlers(onKeyDown, handleEscape)}
                     className={clsx(rootClass && `${rootClass}-item`, className)}
                     {...props}
                 >

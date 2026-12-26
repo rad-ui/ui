@@ -331,6 +331,8 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         if (!tree) return;
 
         function handleTreeClick() {
+            // Every menu in the tree hears this, closed submenus and sibling menus included.
+            if (!isOpenRef.current) return;
             setIsOpen(false, 'item-press');
             handle?.close();
         }

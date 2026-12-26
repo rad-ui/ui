@@ -5,6 +5,7 @@ import { useIsActiveIndex } from '~/core/utils/activeIndexStore';
 import { ComboboxItemContext, ComboboxItemStateContext } from '../contexts/ComboboxPrimitiveContext';
 import Primitive from '../../Primitive';
 import Floater from '../../Floater';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
 import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
@@ -22,7 +23,7 @@ export interface ComboboxPrimitiveItemProps {
 const ComboboxPrimitiveItem = React.forwardRef<
     React.ElementRef<typeof Primitive.div>,
     ComboboxPrimitiveItemProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
->(({ children, value: itemValue, label, disabled, className, ...props }, forwardedRef) => {
+>(({ children, value: itemValue, label, disabled, className, style, onClick, onKeyDown, ...props }, forwardedRef) => {
     const context = useContext(ComboboxItemContext);
 
     if (!context) {
@@ -137,7 +138,8 @@ const ComboboxPrimitiveItem = React.forwardRef<
             id={itemId}
             role="option"
             className={className}
-            style={{ display: isHidden ? 'none' : undefined, ...props.style }}
+            // Last, so an item with its own `display` is still hidden when the search filters it out.
+            style={isHidden ? { ...style, display: 'none' } : style}
             data-value={value}
             data-label={itemLabel}
             data-active={isActive}
@@ -145,9 +147,12 @@ const ComboboxPrimitiveItem = React.forwardRef<
             aria-disabled={disabled ? true : undefined}
             data-disabled={disabled ? '' : undefined}
             {...getItemProps({
+                ...props,
                 tabIndex: itemTabIndex,
-                onClick: (event: React.MouseEvent) => !disabled && handleSelect(index, event.nativeEvent),
-                onKeyDown: (event: React.KeyboardEvent) => {
+                onClick: composeEventHandlers(onClick, (event: React.MouseEvent<HTMLDivElement>) => {
+                    if (!disabled) handleSelect(index, event.nativeEvent);
+                }),
+                onKeyDown: composeEventHandlers(onKeyDown, (event: React.KeyboardEvent<HTMLDivElement>) => {
                     if (disabled) return;
                     if (event.key === KEYBOARD_KEYS.ENTER) {
                         event.preventDefault();
@@ -158,10 +163,8 @@ const ComboboxPrimitiveItem = React.forwardRef<
                         event.preventDefault();
                         handleSelect(index, event.nativeEvent);
                     }
-                }
+                })
             })}
-            {...props}
-            tabIndex={itemTabIndex}
         >
             <ComboboxItemStateContext.Provider value={itemState}>
                 {children}
