@@ -10,26 +10,12 @@ import {
     DOCS_KEYBOARD_SHORTCUTS
 } from '../../shared/keyboardShortcuts';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/toggle/docs/examples/ToggleExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Toggle/toggle.clarity.scss');
 
 const code = {
     javascript: {
-        code: `
-import Toggle from "@radui/ui/Toggle";
-
-const ToggleExample = () => {
-  const [pressed, setPressed] = React.useState(false)
-
-  const handleChange = (newPressed) => {
-    setPressed(newPressed)
-  }
-  
-  return (
-    <Toggle pressed={pressed} onPressedChange={handleChange}>
-      <Icon />
-    </Toggle>
-  )
-}`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

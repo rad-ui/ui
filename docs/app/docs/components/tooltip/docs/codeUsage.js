@@ -10,7 +10,7 @@ import {
     DOCS_ARIA_PATTERNS
 } from '../../shared/ariaReferences';
 
-const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/tooltip/docs/examples/tooltip_example1.tsx');
+const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/tooltip/docs/examples/TooltipExample.tsx');
 const anatomy_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/tooltip/docs/anatomy.tsx');
 
 // Import API documentation

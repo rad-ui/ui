@@ -10,6 +10,7 @@ import {
     DOCS_KEYBOARD_SHORTCUTS
 } from '../../shared/keyboardShortcuts';
 import root_api from './component_api/root.tsx';
+import menu_api from './component_api/menu.tsx';
 import link_item_api from './component_api/link_item.tsx';
 import backdrop_api from './component_api/backdrop.tsx';
 
@@ -26,6 +27,7 @@ export const anatomy = { code: anatomy_SourceCode };
 
 export const api_documentation = {
     root: root_api,
+    menu: menu_api,
     link_item: link_item_api,
     backdrop: backdrop_api
 };
