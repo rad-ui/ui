@@ -90,6 +90,8 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
     const valueRef = useRef<number | ''>(inputValue);
     valueRef.current = inputValue;
 
+    const [stepCount, setStepCount] = React.useState(0);
+
     const clamp = (input: number) => {
         let next = input;
         if (max !== undefined && next > max) next = max;
@@ -160,6 +162,7 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
 
         if (next === current) return false;
         commit(next);
+        setStepCount((count) => count + 1);
         return true;
     };
 
@@ -168,6 +171,7 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         const target = bound === 'min' ? min : max;
         if (target === undefined) return;
         commit(target);
+        setStepCount((count) => count + 1);
     };
 
     const canIncrement = !disabled && !readOnly && (max === undefined || inputValue === '' || inputValue < max);
@@ -183,6 +187,7 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         commitValue,
         setToBound,
         notifyCommit,
+        stepCount,
         canIncrement,
         canDecrement,
         id,

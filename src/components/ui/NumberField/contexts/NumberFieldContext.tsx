@@ -21,6 +21,8 @@ export type NumberFieldContextType = {
   setToBound: (bound: 'min' | 'max') => void;
   /** Reports the value to `onValueCommit` if it changed since the last report. */
   notifyCommit: () => void;
+  /** Goes up each time a step or a jump to a bound changes the value, so the input can drop typed text. */
+  stepCount: number;
   canIncrement: boolean;
   canDecrement: boolean;
   id?: string;

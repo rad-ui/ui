@@ -11,8 +11,9 @@ export type NumberFieldInputProps = ComponentPropsWithoutRef<'input'>;
 
 const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputProps>(({ className, onKeyDown, onChange, onBlur, 'aria-invalid': ariaInvalid, ...props }, ref) => {
     const context = useContext(NumberFieldContext);
-    // With `format`, the text the user is typing, shown until they leave the field.
-    const [draft, setDraft] = React.useState<string | null>(null);
+    // With `format`, the text the user is typing, shown until they leave the field or
+    // the value is stepped (by a button, the wheel or a scrub, which keep the input focused).
+    const [draft, setDraft] = React.useState<{ text: string; stepCount: number } | null>(null);
     const field = useContext(FieldContext);
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     const mergedRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref]);
@@ -49,6 +50,7 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
         handleStep,
         commitValue,
         notifyCommit,
+        stepCount,
         setToBound,
         id,
         name,
@@ -145,12 +147,12 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
                     aria-valuetext={formatted || undefined}
                     {...props}
                     {...sharedAttributes}
-                    value={draft ?? formatted}
+                    value={draft && draft.stepCount === stepCount ? draft.text : formatted}
                     onKeyDown={handleKeyDown}
                     onChange={(event) => {
                         onChange?.(event);
                         const text = event.target.value;
-                        setDraft(text);
+                        setDraft({ text, stepCount });
                         const parsed = parseFormattedNumber(text, locale, format);
                         if (parsed !== null) handleOnChange(parsed);
                     }}
