@@ -45,10 +45,10 @@ export type CalendarContextValue = {
     tabStop: ISODate | null;
     getDayState: (date: ISODate, month: ISOMonth) => CalendarDayState;
     registerDay: (date: ISODate, node: HTMLElement | null) => void;
-    onDayPress: (date: ISODate, event: Event) => void;
-    onDayFocus: (date: ISODate) => void;
-    onDayHover: (date: ISODate | null) => void;
-    onDayKeyDown: (date: ISODate, event: React.KeyboardEvent) => void;
+    pressDay: (date: ISODate, event: Event) => void;
+    markFocused: (date: ISODate) => void;
+    hoverDay: (date: ISODate | null) => void;
+    handleDayKey: (date: ISODate, event: React.KeyboardEvent) => void;
 };
 
 const CalendarContext = React.createContext<CalendarContextValue | null>(null);
@@ -64,7 +64,7 @@ export const CalendarMonthContext = React.createContext(0);
 
 /** How a DatePicker hears about picks (also of the date already picked) and finds the day to focus. */
 export type CalendarPickerContextValue = {
-    onPick: (range: DateRange, event: Event) => void;
+    handlePick: (range: DateRange, event: Event) => void;
     tabStopRef: React.MutableRefObject<HTMLElement | null>;
 };
 export const CalendarPickerContext = React.createContext<CalendarPickerContextValue | null>(null);

@@ -260,7 +260,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         focusControl,
         triggerRef,
         returnFocusRef,
-        onPick: (_range, event) => {
+        handlePick: (_range, event) => {
             if (closeOnSelect) requestOpen(false, createOpenChangeDetails('item-press', event));
         },
         tabStopRef

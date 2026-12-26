@@ -279,10 +279,10 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
         setAnchor(null);
         setHovered(null);
         if (isRange) setAnnouncement(formatDateRange(next.start, next.end, locale, { dateStyle: 'full' }));
-        picker?.onPick(next, event);
+        picker?.handlePick(next, event);
     };
 
-    const handleDayKeyDown: CalendarContextValue['onDayKeyDown'] = (date, event) => {
+    const handleDayKeyDown: CalendarContextValue['handleDayKey'] = (date, event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         const inline = dir === 'rtl' ? -1 : 1;
         const weekStart = startOfWeek(date, weekStartsOn);
@@ -321,10 +321,10 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
         tabStop,
         getDayState,
         registerDay,
-        onDayPress: pick,
-        onDayFocus: setFocused,
-        onDayHover: setHovered,
-        onDayKeyDown: handleDayKeyDown
+        pressDay: pick,
+        markFocused: setFocused,
+        hoverDay: setHovered,
+        handleDayKey: handleDayKeyDown
     };
 
     return (

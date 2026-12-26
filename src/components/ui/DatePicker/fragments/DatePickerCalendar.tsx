@@ -13,11 +13,11 @@ export type DatePickerCalendarProps =
 
 /** A `Calendar.Root` that shows and picks the picker's date. Put `Calendar` parts inside. */
 const DatePickerCalendar = forwardRef<DatePickerCalendarElement, DatePickerCalendarProps>((props, ref) => {
-    const { mode, range, setRange, min, max, isDateUnavailable, allowUnavailableInRange, localeProp, today, disabled, readOnly, dir, onPick, tabStopRef } = useDatePickerContext('Calendar');
-    const onPickRef = React.useRef(onPick);
-    onPickRef.current = onPick;
+    const { mode, range, setRange, min, max, isDateUnavailable, allowUnavailableInRange, localeProp, today, disabled, readOnly, dir, handlePick, tabStopRef } = useDatePickerContext('Calendar');
+    const handlePickRef = React.useRef(handlePick);
+    handlePickRef.current = handlePick;
     const picker = React.useMemo(() => ({
-        onPick: ((picked, event) => onPickRef.current(picked, event)) as typeof onPick,
+        handlePick: ((picked, event) => handlePickRef.current(picked, event)) as typeof handlePick,
         tabStopRef
     }), [tabStopRef]);
 

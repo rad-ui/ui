@@ -43,7 +43,7 @@ export type DatePickerContextValue = {
     triggerRef: React.MutableRefObject<HTMLElement | null>;
     /** What had focus when the popup opened from the keyboard in the field; the trigger otherwise. */
     returnFocusRef: React.MutableRefObject<HTMLElement | null>;
-    onPick: (range: DateRange, event: Event) => void;
+    handlePick: (range: DateRange, event: Event) => void;
     /** The day that gets focus when the popup opens. */
     tabStopRef: React.MutableRefObject<HTMLElement | null>;
 };

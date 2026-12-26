@@ -18,7 +18,7 @@ export type CalendarDayProps = Omit<ComponentPropsWithoutRef<typeof Primitive.bu
 
 /** A table cell with the button for one day. Days of other months render an empty cell, or plain text with `showOutsideDays`. */
 const CalendarDay = forwardRef<CalendarDayElement, CalendarDayProps>(({ day, className, children, onClick, onFocus, onKeyDown, onPointerEnter, ...props }, ref) => {
-    const { rootClass, locale, readOnly, showOutsideDays, tabStop, registerDay, onDayPress, onDayFocus, onDayHover, onDayKeyDown } = useCalendarContext('Day');
+    const { rootClass, locale, readOnly, showOutsideDays, tabStop, registerDay, pressDay, markFocused, hoverDay, handleDayKey } = useCalendarContext('Day');
     const { date, text, selected, rangeStart, rangeEnd, rangeMiddle, today, disabled, unavailable, outside } = day;
     const register = React.useCallback((node: HTMLElement | null) => registerDay(date, node), [registerDay, date]);
     const mergedRef = React.useMemo(() => mergeRefs(ref, register), [ref, register]);
@@ -61,12 +61,12 @@ const CalendarDay = forwardRef<CalendarDayElement, CalendarDayProps>(({ day, cla
                 aria-disabled={unavailable || (readOnly && !disabled) || undefined}
                 data-date={date}
                 data-slot="calendar-day"
-                onClick={composeEventHandlers(onClick, (event: React.MouseEvent) => onDayPress(date, event.nativeEvent))}
-                onFocus={composeEventHandlers(onFocus, () => onDayFocus(date))}
-                onKeyDown={composeEventHandlers(onKeyDown, (event: React.KeyboardEvent) => onDayKeyDown(date, event))}
+                onClick={composeEventHandlers(onClick, (event: React.MouseEvent) => pressDay(date, event.nativeEvent))}
+                onFocus={composeEventHandlers(onFocus, () => markFocused(date))}
+                onKeyDown={composeEventHandlers(onKeyDown, (event: React.KeyboardEvent) => handleDayKey(date, event))}
                 onPointerEnter={composeEventHandlers(onPointerEnter, (event: React.PointerEvent) => {
                     // A touch has no hover: its press picks the day right away.
-                    if (event.pointerType !== 'touch') onDayHover(date);
+                    if (event.pointerType !== 'touch') hoverDay(date);
                 })}
             >
                 {children ?? text}
