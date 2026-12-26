@@ -2,28 +2,39 @@ import React, { useContext, forwardRef, ElementRef, ComponentPropsWithoutRef } f
 import NumberFieldContext, { getStepType } from '../contexts/NumberFieldContext';
 import clsx from 'clsx';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
-import { formatNumber, parseFormattedNumber } from '../utils/numberFormat';
+import { createCharacterFilter, formatNumber, parseFormattedNumber } from '../utils/numberFormat';
 import FieldContext from '~/components/ui/Field/contexts/FieldContext';
 import { mergeRefs } from '~/core/utils/mergeRefs';
+import type { ValueChangeReason } from '~/core/utils/changeDetails';
 
 export type NumberFieldInputElement = ElementRef<'input'>;
 export type NumberFieldInputProps = ComponentPropsWithoutRef<'input'>;
+
+const typingReason = (event: React.ChangeEvent<HTMLInputElement>): ValueChangeReason => {
+    if ((event.nativeEvent as InputEvent).inputType === 'insertFromPaste') return 'input-paste';
+    return event.target.value.trim() === '' ? 'input-clear' : 'input-change';
+};
+
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    // iPadOS reports itself as a Mac.
+    (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1);
 
 const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputProps>(({ className, onKeyDown, onChange, onBlur, 'aria-invalid': ariaInvalid, ...props }, ref) => {
     const context = useContext(NumberFieldContext);
     // With `format`, the text the user is typing, shown until they leave the field or
     // the value is stepped (by a button, the wheel or a scrub, which keep the input focused).
-    const [draft, setDraft] = React.useState<{ text: string; stepCount: number } | null>(null);
+    const [draft, setDraft] = React.useState<{ text: string; syncCount: number } | null>(null);
     const field = useContext(FieldContext);
-    const inputRef = React.useRef<HTMLInputElement | null>(null);
-    const mergedRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref]);
+    const localInputRef = React.useRef<HTMLInputElement | null>(null);
+    const inputRef = context?.visibleInputRef ?? localInputRef;
+    const mergedRef = React.useMemo(() => mergeRefs(ref, inputRef), [ref, inputRef]);
     // Without `format` the visible input is the one that submits, so it takes the root's inputRef too.
-    const namedRef = React.useMemo(() => mergeRefs(ref, inputRef, context?.inputRef), [ref, context?.inputRef]);
+    const namedRef = React.useMemo(() => mergeRefs(ref, inputRef, context?.inputRef), [ref, inputRef, context?.inputRef]);
     const handleStepRef = React.useRef(context?.handleStep);
     handleStepRef.current = context?.handleStep;
     const notifyCommitRef = React.useRef(context?.notifyCommit);
     notifyCommitRef.current = context?.notifyCommit;
-    const wheelEnabled = Boolean(context?.allowWheelScrub);
+    const wheelEnabled = Boolean(context?.allowWheelScrub && !context.disabled && !context.readOnly);
 
     // The wheel steps the value only while the input is focused, so scrolling the
     // page past it doesn't change anything. A non-passive listener can stop the
@@ -32,14 +43,36 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
         const input = inputRef.current;
         if (!input || !wheelEnabled) return;
         const handleWheel = (event: WheelEvent) => {
-            if (document.activeElement !== input || event.deltaY === 0) return;
+            // Ctrl + wheel is a pinch zoom.
+            if (event.ctrlKey || input.ownerDocument.activeElement !== input) return;
+            const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+            // Some browsers turn Shift + wheel into a sideways scroll; without Shift, let the page have it.
+            const delta = isSideways && event.shiftKey ? event.deltaX : event.deltaY;
+            if (delta === 0 || (isSideways && !event.shiftKey)) return;
             event.preventDefault();
-            handleStepRef.current?.({ direction: event.deltaY < 0 ? 'increment' : 'decrement', type: getStepType(event) });
-            notifyCommitRef.current?.();
+            const source = { reason: 'wheel', event } as const;
+            handleStepRef.current?.({ direction: delta < 0 ? 'increment' : 'decrement', type: getStepType(event), ...source });
+            notifyCommitRef.current?.(source);
         };
         input.addEventListener('wheel', handleWheel, { passive: false });
         return () => input.removeEventListener('wheel', handleWheel);
-    }, [wheelEnabled]);
+    }, [wheelEnabled, inputRef]);
+
+    const { format: contextFormat, locale: contextLocale } = context ?? {};
+    const formatKey = contextFormat && JSON.stringify([contextLocale, contextFormat]);
+    const isAllowedCharacter = React.useMemo(
+        () => (contextFormat ? createCharacterFilter(contextLocale, contextFormat) : () => true),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- inline `format` objects are compared by content
+        [formatKey]
+    );
+
+    // The iOS number pads have no minus key. Set after mount, so the server's markup matches.
+    const allowsNegative = context?.min === undefined || context.min < 0 || Boolean(context.allowOutOfRange);
+    const [needsTextKeyboard, setNeedsTextKeyboard] = React.useState(false);
+    React.useEffect(() => {
+        setNeedsTextKeyboard(allowsNegative && isIOS());
+    }, [allowsNegative]);
+
     if (!context) {
         console.error('NumberFieldInput must be used within a NumberField');
         return null;
@@ -50,7 +83,7 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
         handleStep,
         commitValue,
         notifyCommit,
-        stepCount,
+        syncCount,
         setToBound,
         id,
         name,
@@ -67,9 +100,18 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
         allowWheelScrub
     } = context;
 
+    const isEditable = !disabled && !readOnly;
+
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || !isEditable) return;
+        const isPlainCharacter = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+        // Stopping a letter here, rather than undoing it after, keeps the caret where it is.
+        if (isPlainCharacter && !event.nativeEvent.isComposing && !isAllowedCharacter(event.key)) {
+            event.preventDefault();
+            return;
+        }
+        const source = { reason: 'keyboard', event: event.nativeEvent } as const;
         // Keys that change the value show the newly formatted value.
         if (format && [KEYBOARD_KEYS.ARROW_UP, KEYBOARD_KEYS.ARROW_DOWN, 'PageUp', 'PageDown', 'Home', 'End', 'Enter'].includes(event.key)) {
             setDraft(null);
@@ -81,38 +123,38 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
         switch (event.key) {
         case KEYBOARD_KEYS.ARROW_UP:
             event.preventDefault();
-            handleStep({ direction: 'increment', type: getStepType(event) });
+            handleStep({ direction: 'increment', type: getStepType(event), ...source });
             break;
         case KEYBOARD_KEYS.ARROW_DOWN:
             event.preventDefault();
-            handleStep({ direction: 'decrement', type: getStepType(event) });
+            handleStep({ direction: 'decrement', type: getStepType(event), ...source });
             break;
         case 'PageUp':
             event.preventDefault();
-            handleStep({ direction: 'increment', type: 'large' });
+            handleStep({ direction: 'increment', type: 'large', ...source });
             break;
         case 'PageDown':
             event.preventDefault();
-            handleStep({ direction: 'decrement', type: 'large' });
+            handleStep({ direction: 'decrement', type: 'large', ...source });
             break;
         case 'Home':
             if (min !== undefined) {
                 event.preventDefault();
-                setToBound('min');
+                setToBound('min', source);
             }
             break;
         case 'End':
             if (max !== undefined) {
                 event.preventDefault();
-                setToBound('max');
+                setToBound('max', source);
             }
             break;
         case 'Enter':
             // Clamp before an implicit form submission; do not prevent submission.
-            commitValue();
+            commitValue({ reason: 'input-blur', event: event.nativeEvent }, draft !== null);
             break;
         }
-        if (commitAfter) notifyCommit();
+        if (commitAfter) notifyCommit(source);
     };
 
     const sharedAttributes = {
@@ -135,8 +177,11 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
                     ref={mergedRef}
                     type="text"
                     role="spinbutton"
-                    inputMode={format.maximumFractionDigits === 0 ? 'numeric' : 'decimal'}
+                    inputMode={needsTextKeyboard ? 'text' : format.maximumFractionDigits === 0 ? 'numeric' : 'decimal'}
                     autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    form={context.form}
                     id={id}
                     disabled={disabled}
                     readOnly={readOnly}
@@ -147,17 +192,20 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
                     aria-valuetext={formatted || undefined}
                     {...props}
                     {...sharedAttributes}
-                    value={draft && draft.stepCount === stepCount ? draft.text : formatted}
+                    value={draft && draft.syncCount === syncCount ? draft.text : formatted}
                     onKeyDown={handleKeyDown}
                     onChange={(event) => {
                         onChange?.(event);
-                        const text = event.target.value;
-                        setDraft({ text, stepCount });
+                        if (event.defaultPrevented) return;
+                        const isComposing = (event.nativeEvent as InputEvent).isComposing;
+                        // Pasted text can bring words along ("Total: $1,200"): keep what the format can hold.
+                        const text = isComposing ? event.target.value : Array.from(event.target.value).filter(isAllowedCharacter).join('');
+                        setDraft({ text, syncCount });
                         const parsed = parseFormattedNumber(text, locale, format);
-                        if (parsed !== null) handleOnChange(parsed);
+                        if (parsed !== null) handleOnChange(parsed, { reason: typingReason(event), event: event.nativeEvent });
                     }}
                     onBlur={(event) => {
-                        commitValue();
+                        if (isEditable) commitValue({ reason: 'input-blur', event: event.nativeEvent }, draft !== null);
                         setDraft(null);
                         onBlur?.(event);
                     }}
@@ -195,10 +243,10 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
             onChange={(event) => {
                 onChange?.(event);
                 const val = event.target.value;
-                handleOnChange(val === '' ? '' : Number(val));
+                handleOnChange(val === '' ? '' : Number(val), { reason: typingReason(event), event: event.nativeEvent });
             }}
             onBlur={(event) => {
-                commitValue();
+                if (isEditable) commitValue({ reason: 'input-blur', event: event.nativeEvent });
                 onBlur?.(event);
             }}
             className={clsx(rootClass && `${rootClass}-input`, className)}
