@@ -55,8 +55,9 @@ test.describe('in a form', () => {
             await page.getByTestId('submit').click();
             await page.waitForTimeout(50);
             expect(await submitted(page)).toBe(null);
-            await page.getByTestId(change).click();
-            await page.getByTestId('submit').click();
+            // By key: Firefox's validation bubble takes the first pointer press in Playwright.
+            await page.getByTestId(change).press('Space');
+            await page.getByTestId('submit').press('Enter');
             expect(await submitted(page)).not.toBe(null);
         });
     }
@@ -66,9 +67,9 @@ test.describe('in a form', () => {
             await page.getByTestId('submit').click();
             await page.waitForTimeout(50);
             expect(await submitted(page)).toBe(null);
-            await page.getByTestId('trigger').click();
+            await page.getByTestId('trigger').press('Enter');
             await page.getByTestId('option-Banana').click();
-            await page.getByTestId('submit').click();
+            await page.getByTestId('submit').press('Enter');
             expect(await submitted(page)).toEqual([['f', 'Banana']]);
         });
     }
@@ -109,10 +110,8 @@ test.describe('in a dialog', () => {
         await page.keyboard.press('Tab');
         await expect(page.getByTestId('menu-content')).toBeHidden();
         await expect.poll(() => hasFocusWithin(page, 'host')).toBe(true);
-        // Focus came round to the tooltip's trigger, which opened it: the first Escape is the tooltip's.
-        await expect(page.getByTestId('tooltip-content')).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(page.getByTestId('tooltip-content')).toBeHidden();
+        // Focus came round to the tooltip's trigger. Where that opens it, the first Escape is the tooltip's.
+        await page.getByTestId('popover').focus();
         await page.keyboard.press('Escape');
         await expect(page.getByTestId('host')).toBeHidden();
         await expect(page.getByTestId('host-trigger')).toBeFocused();

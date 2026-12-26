@@ -18,6 +18,8 @@ export const test = base.extend<{ problems: string[] }>({
     problems: [async ({ page }, use) => {
         const problems: string[] = [];
         page.on('console', (message) => {
+            // Firefox's own advice about web APIs (Floating UI reads `mozInputSource`), not the page's.
+            if (message.text().startsWith('[JavaScript Warning')) return;
             if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text());
         });
         page.on('pageerror', (error) => problems.push(String(error)));

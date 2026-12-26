@@ -10,8 +10,7 @@ test.describe('dialogs', () => {
             for (let press = 0; press < 4; press++) {
                 await page.keyboard.press('Tab');
                 // The focus guard sends focus round on the next frame.
-                await page.waitForTimeout(40);
-                expect(await hasFocusWithin(page, 'content')).toBe(true);
+                await expect.poll(() => hasFocusWithin(page, 'content')).toBe(true);
             }
             expect(await axe(page)).toEqual([]);
             await page.keyboard.press('Escape');
