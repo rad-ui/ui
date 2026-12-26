@@ -22,7 +22,8 @@ concurrency:
 jobs:
   audit:
     name: Audit (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    # The installed Playwright has no browser builds for the Ubuntu 26.04 behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
