@@ -21,9 +21,9 @@ const DrawerClose = forwardRef<DrawerCloseElement, DrawerCloseProps>(({
     const { rootClass, markIntentionalClose } = useContext(DrawerContext);
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-        // Mark as intentional so disablePointerDismissal doesn't block it
-        markIntentionalClose();
         onClick?.(e);
+        // Mark as intentional so disablePointerDismissal doesn't block it
+        if (!e.defaultPrevented) markIntentionalClose();
     };
 
     return (

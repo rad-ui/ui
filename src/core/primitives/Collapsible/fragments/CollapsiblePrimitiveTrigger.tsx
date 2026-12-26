@@ -17,9 +17,9 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
     const { open, onOpenChange, disabled, contentId } = useCollapsiblePrimitiveContext();
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        // Allow event to propagate while still calling onOpenChange
+        // The consumer's handler runs first and can keep it as it is with preventDefault().
         props.onClick?.(event);
-        if (!disabled) {
+        if (!disabled && !event.defaultPrevented) {
             onOpenChange(!open, createOpenChangeDetails('trigger-press', event.nativeEvent));
         }
     };
