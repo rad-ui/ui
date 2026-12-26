@@ -398,6 +398,7 @@
   "scripts": {
     "test": "jest",
     "test:e2e": "playwright test",
+    "test:audit": "playwright test -c playwright.audit.config.ts",
     "test:storybook:e2e": "playwright test -c playwright.storybook.config.ts",
     "test:storybook:e2e:ci": "npm run build-storybook && npm run test:storybook:e2e",
     "coverage": "jest --coverage",
