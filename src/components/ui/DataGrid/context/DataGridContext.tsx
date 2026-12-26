@@ -53,6 +53,8 @@ export type DataGridStateContextValue = {
     hiddenColumns: readonly string[];
     isRowDisabled?: (row: any) => boolean;
     loading: boolean;
+    /** The scrolling element; null until the grid has mounted. */
+    rootElement: HTMLElement | null;
     rowHeight?: number;
     virtual?: VirtualOptions;
 };

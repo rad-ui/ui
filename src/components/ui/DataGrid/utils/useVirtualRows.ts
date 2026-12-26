@@ -22,6 +22,7 @@ export const useVirtualRows = (
     indexById: Map<string, number>,
     activeRowId: string | null,
     focus: GridFocus,
+    root: HTMLElement | null,
     bodyRef: RefObject<HTMLElement | null>
 ) => {
     const enabled = virtual !== undefined;
@@ -35,13 +36,12 @@ export const useVirtualRows = (
     const [, setMeasureVersion] = useState(0);
 
     const readRange = useCallback((): Range | null => {
-        const { root } = focus;
         const body = bodyRef.current;
         // No height: hidden, or not laid out. Keep what is rendered.
         if (!root || !body || !root.clientHeight || !metrics.count) return null;
         const top = root.getBoundingClientRect().top + root.clientTop - body.getBoundingClientRect().top;
         return { start: metrics.indexAt(top), end: metrics.indexAt(top + root.clientHeight) };
-    }, [focus, bodyRef, metrics]);
+    }, [root, bodyRef, metrics]);
 
     const updateRange = useCallback((sync: boolean) => {
         const next = readRange();
@@ -53,7 +53,6 @@ export const useVirtualRows = (
     }, [readRange]);
 
     useLayoutEffect(() => {
-        const { root } = focus;
         if (!enabled || !root) return;
         const onScroll = () => updateRange(true);
         root.addEventListener('scroll', onScroll, { passive: true });
@@ -63,7 +62,7 @@ export const useVirtualRows = (
             root.removeEventListener('scroll', onScroll);
             observer?.disconnect();
         };
-    }, [enabled, focus, updateRange]);
+    }, [enabled, root, updateRange]);
 
     // Rows changed, or some were measured: other rows may be in view now.
     useLayoutEffect(() => {
@@ -78,7 +77,6 @@ export const useVirtualRows = (
     // Measuring
     const elements = useRef(new Map<HTMLElement, string>());
     const applyHeights = useCallback((heights: Iterable<[string, number]>) => {
-        const { root } = focus;
         const body = bodyRef.current;
         if (!root || !body) return;
         const viewTop = root.getBoundingClientRect().top - body.getBoundingClientRect().top;
@@ -97,7 +95,7 @@ export const useVirtualRows = (
         if (!changed) return;
         if (shift) root.scrollTop += shift;
         setMeasureVersion((version) => version + 1);
-    }, [focus, bodyRef, indexById, metrics]);
+    }, [root, bodyRef, indexById, metrics]);
 
     const applyRef = useRef(applyHeights);
     applyRef.current = applyHeights;

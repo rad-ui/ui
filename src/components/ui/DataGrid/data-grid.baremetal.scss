@@ -2,7 +2,7 @@
 @use "src/design-systems/baremetal/scope" as baremetal;
 
 #{baremetal.$theme-root} :where(.rad-ui-data-grid-root) { @include baremetal.surface; }
-#{baremetal.$theme-root} :where(.rad-ui-data-grid-header-row, .rad-ui-data-grid-row) { background: var(--rad-ui-baremetal-white) !important; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-header-row, .rad-ui-data-grid-row) { border-bottom: 1px solid var(--rad-ui-baremetal-black) !important; background: var(--rad-ui-baremetal-white) !important; }
 #{baremetal.$theme-root} :where(.rad-ui-data-grid-column, .rad-ui-data-grid-cell) { @include baremetal.divider; }
 #{baremetal.$theme-root} :where(.rad-ui-data-grid-column) { @include baremetal.title-text; }
 #{baremetal.$theme-root} :where(.rad-ui-data-grid-row:hover) { background: var(--rad-ui-baremetal-muted) !important; }

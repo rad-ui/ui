@@ -121,6 +121,7 @@ const DataGridRootImpl = <Row, >({
     const dir = useDirection(dirProp);
     const [focus] = useState(() => new GridFocus());
     const [hasHeader, setHasHeader] = useState(true);
+    const [rootElement, setRootElement] = useState<HTMLElement | null>(null);
     const [statusId, setStatusId] = useState<string | undefined>();
 
     // State
@@ -240,17 +241,20 @@ const DataGridRootImpl = <Row, >({
         hiddenColumns: hidden,
         isRowDisabled: isRowDisabled as ((row: any) => boolean) | undefined,
         loading,
+        rootElement,
         rowHeight,
         virtual: virtualized
             ? { fixedHeight: rowHeight, estimate: rowHeight ?? estimatedRowHeight, overscan, initialRows: initialRenderedRows }
             : undefined
-    }), [columns, sortedRows, rowIds, indexById, sort, selection.selected, selection.selectedRows, hidden, isRowDisabled, loading, rowHeight, virtualized, estimatedRowHeight, overscan, initialRenderedRows]);
+    }), [columns, sortedRows, rowIds, indexById, sort, selection.selected, selection.selectedRows, hidden, isRowDisabled, loading, rootElement, rowHeight, virtualized, estimatedRowHeight, overscan, initialRenderedRows]);
 
     // Focus
     const rootRef = useRef<HTMLElement | null>(null);
     const ref = useMemo(() => composeRefs<HTMLElement>(rootRef, forwardedRef as React.Ref<HTMLElement>), [forwardedRef]);
     useLayoutEffect(() => {
         focus.root = rootRef.current;
+        // Parts mount before the grid's element is known; the body needs it to follow the scroll.
+        setRootElement(rootRef.current);
         focus.reconcile();
     }, [focus, rowIds, placed, hasHeader]);
     useLayoutEffect(() => {

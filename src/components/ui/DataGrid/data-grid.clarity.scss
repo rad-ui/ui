@@ -26,7 +26,13 @@
 
 .rad-ui-data-grid-header-row,
 .rad-ui-data-grid-row {
+    // On the row, so the line runs on past the last column when the grid is wider than them.
+    border-bottom: var(--rad-ui-border-width-default) solid var(--rad-ui-data-grid-divider);
     background-color: var(--rad-ui-data-grid-background);
+}
+
+.rad-ui-data-grid-header-row {
+    border-bottom-color: var(--rad-ui-border-default);
 }
 
 .rad-ui-data-grid-column,
@@ -36,7 +42,6 @@
     align-items: center;
     min-width: 0;
     padding: var(--rad-ui-data-grid-cell-padding-y) var(--rad-ui-data-grid-cell-padding-x);
-    border-bottom: var(--rad-ui-border-width-default) solid var(--rad-ui-data-grid-divider);
     background-color: inherit;
 
     &[data-align="center"] {
@@ -69,7 +74,6 @@
 }
 
 .rad-ui-data-grid-column {
-    border-bottom-color: var(--rad-ui-border-default);
     color: var(--rad-ui-text-secondary);
     font-weight: var(--rad-ui-component-font-weight-semibold);
     white-space: nowrap;

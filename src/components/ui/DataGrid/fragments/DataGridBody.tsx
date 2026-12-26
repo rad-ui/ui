@@ -39,11 +39,11 @@ const RowSlot = React.memo(function RowSlot({ row, id, index, selected, disabled
 
 const DataGridBodyImpl = ({ children, className, style, ...props }: DataGridBodyProps, forwardedRef: React.ForwardedRef<HTMLDivElement>) => {
     const { rootClass, focus } = useDataGridContext();
-    const { rows, rowIds, indexById, selected, isRowDisabled, rowHeight, virtual } = useDataGridState();
+    const { rows, rowIds, indexById, selected, isRowDisabled, rootElement, rowHeight, virtual } = useDataGridState();
     const bodyRef = React.useRef<HTMLElement | null>(null);
     const ref = React.useMemo(() => composeRefs<HTMLElement>(bodyRef, forwardedRef as React.Ref<HTMLElement>), [forwardedRef]);
     const activeRowId = React.useSyncExternalStore(focus.subscribe, focus.getActiveRowId, focus.getActiveRowId);
-    const layout = useVirtualRows(virtual, rowIds, indexById, activeRowId, focus, bodyRef);
+    const layout = useVirtualRows(virtual, rowIds, indexById, activeRowId, focus, rootElement, bodyRef);
 
     useLayoutEffect(() => {
         focus.body = bodyRef.current;
