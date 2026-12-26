@@ -52,6 +52,8 @@ export const mount = async(page: Page, fixtures: string, name: string, { theme =
             : `${imports} import { createRoot } from 'react-dom/client'; createRoot(document.getElementById('root')!).render(element);`,
         { platform: 'browser', format: 'iife', ...(hydrate ? { define: { 'process.env.NODE_ENV': '"development"' } } : null) }
     ));
+    // A new document each time: setContent alone reuses the old one, and pointer capture then fails.
+    await page.goto('about:blank');
     await page.setContent(`<!doctype html><html lang="en"><head><title>Test</title><style>${theme ? await themeCss(theme) : ''}</style></head><body ${theme ? `data-rad-ui-design-system="${theme}"` : ''}><main id="root">${html}</main></body></html>`);
     await page.addScriptTag({ content: script });
     return html;
