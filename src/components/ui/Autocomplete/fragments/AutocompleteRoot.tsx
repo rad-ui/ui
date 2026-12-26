@@ -6,6 +6,7 @@ import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { useControllableState } from '~/core/hooks/useControllableState';
 import { AutocompleteMode, AutocompleteRootContext } from '../contexts/AutocompleteRootContext';
 import { ValueChangeDetails } from '~/core/utils/changeDetails';
+import { labelFromValue, serializeItemValue } from '~/core/primitives/Combobox/utils/itemValues';
 
 const COMPONENT_NAME = 'Autocomplete';
 
@@ -61,8 +62,12 @@ const AutocompleteRoot = React.forwardRef<AutocompleteRootElement, AutocompleteR
                     data-slot="autocomplete-root"
                     // Suggestions fill the text instead of becoming a selected value.
                     value=""
-                    onValueChange={(picked: string, details) => {
-                        if (!setText(picked, details)) return;
+                    onValueChange={(picked: unknown, details) => {
+                        // An object suggestion fills in its text: `itemToStringValue`, or its label.
+                        const text = typeof picked === 'string' || props.itemToStringValue
+                            ? serializeItemValue(picked, props.itemToStringValue)
+                            : labelFromValue(picked, props.itemToStringLabel) ?? serializeItemValue(picked);
+                        if (!setText(text, details)) return;
                         if (submitOnItemClick) {
                             // After the picked text renders, so the form submits it.
                             setTimeout(() => rootRef.current?.querySelector('input')?.form?.requestSubmit(), 0);

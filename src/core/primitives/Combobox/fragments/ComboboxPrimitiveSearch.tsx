@@ -92,6 +92,10 @@ const ComboboxPrimitiveSearch = React.forwardRef<
             ref={Floater.useMergeRefs([inputRef, forwardedRef])}
             aria-activedescendant={virtualItemRef.current?.id || (activeIndex !== null ? elementsRef.current[activeIndex]?.id : undefined)}
             {...referenceProps}
+            // These would toggle the popup, as on the trigger: a click in the text would close the list.
+            onPointerDown={props.onPointerDown}
+            onMouseDown={props.onMouseDown}
+            onClick={props.onClick}
             aria-autocomplete="list"
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
                 if (isTextEntryKey(event.key)) {

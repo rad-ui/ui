@@ -61,7 +61,8 @@ A component moves to `done` when all of these hold, with tests:
 | 2026-11-05 | Stacked modals: a Dialog opened from a Drawer is no longer hidden or treated as outside, and portalled Selects inside a Drawer can be clicked (#2322, #2323). Reduced motion: motion tokens collapse under the system setting (item 7). Forced-colours mode: focus outline and state fills in system colours (#1806). Controlled/uncontrolled contract test over 18 components (item 3, #1825). List items re-render only when their highlight changes, 1-2 renders per arrow key instead of one per item (#1850) |
 | 2026-12-09 | Part gaps closed: `Field.Item` and Field wiring for RadioGroup/CheckboxGroup (name, required, `validate` on the group value, Form focus); `Slider.Label`; `NumberField.Group` and `NumberField.ScrubAreaCursor` (pointer lock while scrubbing); `Select.ItemText` (label = that text only) and `Select.ItemIndicator`. Fixed: CheckboxGroup `aria-label` never reached its `role="group"` element; pressing `Slider.Value` moved a thumb. Browser spec `e2e/storybook/form-parts.spec.ts` |
 | 2026-12-09 | More part gaps closed: `Backdrop` on Popover, HoverCard, Select, Combobox, Autocomplete and the three menus, plus `NavigationMenu.Backdrop`/`Icon`; `Dialog.Viewport`/`AlertDialog.Viewport` (tall dialogs scroll as a whole); `Viewport` on Popover, HoverCard and Tooltip (content crossfades when a shared popup moves between triggers); menu `LinkItem`; `ScrollArea.Content`; `Combobox.ItemIndicator`; `Drawer.VirtualKeyboardProvider`; `openOnHover` on detached Popover triggers. Fixed: pressing another detached Popover trigger while open closed it instead of moving it |
-| 2026-12-26 | Compared every part and prop with Base UI 1.10 from its source. Closed: change details with `cancel()` on every value callback, form reset on NumberField, Slider and OTPField, NumberField interaction (focus, touch, wheel, typing, rounding), per-thumb `disabled`, chip keyboard navigation. Fixed: `onClick` broke Toggle; a text selection interrupted Slider drags |
+| 2026-12-26 | Compared every part and prop with Base UI 1.10 from its source. Closed: change details with `cancel()` on every value callback, form reset on NumberField, Slider and OTPField, NumberField interaction (focus, touch, wheel, typing, rounding), per-thumb `disabled`, chip keyboard navigation. Fixed: `onClick` broke Toggle; a text selection interrupted Slider drags; a click in `Combobox.Search` closed the list |
+| 2026-12-26 | Select and Combobox take values of any type. The list keeps working on string keys; `useItemValues` maps between the two, and values with the same string are the same option (Base UI compares by identity unless told otherwise) |
 
 ## Known gaps against Base UI 1.10
 
@@ -69,7 +70,6 @@ Left out on purpose: `render` and `nativeButton` (`asChild` stays), separate `Po
 
 Still open:
 
-- Object values in Select and Combobox (`itemToStringLabel`, `itemToStringValue`, `isItemEqualToValue`); values are strings today.
 - Combobox `inline`, `virtualized` and `grid` lists, and separate `Chip` / `ChipRemove` parts.
 - A filter input inside Menu and Select (`FilterProvider`, `Input`, `List`, `Empty`).
 - Listbox and PasswordField, which are still previews in Base UI.

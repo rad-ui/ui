@@ -101,3 +101,17 @@ test('Avatar.Image forceMount stays after an error', () => {
     expect(screen.getByAltText('Ada')).toHaveAttribute('data-state', 'error');
     expect(screen.getByText('A')).toBeInTheDocument();
 });
+
+test('clicking in Combobox.Search keeps the list open', async() => {
+    const onClick = jest.fn();
+    render(
+        <Combobox.Root>
+            <Combobox.Trigger />
+            <Combobox.Content><Combobox.Search onClick={onClick} /><Combobox.Item value="go">Go</Combobox.Item></Combobox.Content>
+        </Combobox.Root>
+    );
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByPlaceholderText('Search...'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('option', { name: 'Go' })).toBeInTheDocument();
+});

@@ -62,12 +62,12 @@ export function getNodeText(node: React.ReactNode): string {
 }
 
 /**
- * Finds the display label for `value` by walking the static element tree (through Content, Portal,
+ * Finds the display label of the item whose value matches by walking the static element tree (through Content, Portal,
  * Group, fragments, ...). Items live inside the lazily mounted list, so this lets the trigger show
  * the item label before the list has ever been opened. Items rendered by custom components cannot
  * be seen here; callers fall back to the raw value for those.
  */
-export function findItemLabel(node: React.ReactNode, value: string): string | null {
+export function findItemLabel(node: React.ReactNode, isMatch: (value: unknown) => boolean): string | null {
     let found: string | null = null;
 
     const visit = (child: React.ReactNode) => {
@@ -80,7 +80,7 @@ export function findItemLabel(node: React.ReactNode, value: string): string | nu
 
         const props = child.props as { value?: unknown; label?: unknown; children?: React.ReactNode };
         const isItem = Boolean((child.type as { [COMBOBOX_ITEM_PART]?: boolean })?.[COMBOBOX_ITEM_PART]);
-        if (isItem && props.value === value) {
+        if (isItem && isMatch(props.value)) {
             const label = (typeof props.label === 'string' && props.label) || getItemText(props.children).trim();
             found = label || null;
             return;
@@ -93,13 +93,13 @@ export function findItemLabel(node: React.ReactNode, value: string): string | nu
 }
 
 /** Labels supplied up front, for items the element tree can't reveal (custom components, lazy lists). */
-export type ComboboxItemsLabels = Record<string, string> | ReadonlyArray<{ value: string; label: string }>;
+export type ComboboxItemsLabels = Record<string, string> | ReadonlyArray<{ value: any; label: string }>;
 
-export function labelFromItems(items: ComboboxItemsLabels | undefined, value: string): string | null {
+export function labelFromItems(items: ComboboxItemsLabels | undefined, key: string, keyOf: (value: unknown) => string): string | null {
     if (!items) return null;
     if (Array.isArray(items)) {
-        return (items as ReadonlyArray<{ value: string; label: string }>).find((item) => item.value === value)?.label ?? null;
+        return (items as ReadonlyArray<{ value: unknown; label: string }>).find((item) => keyOf(item.value) === key)?.label ?? null;
     }
-    const label = (items as Record<string, string>)[value];
+    const label = (items as Record<string, string>)[key];
     return typeof label === 'string' ? label : null;
 }

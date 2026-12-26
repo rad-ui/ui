@@ -8,7 +8,7 @@ import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 
 export type ComboboxChip = {
-    value: string;
+    value: any;
     label: string;
     /** Deselects this value. */
     remove: () => void;
@@ -36,7 +36,7 @@ const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>
     ...props
 }, forwardedRef) => {
     const { rootClass } = useContext(ComboboxRootContext);
-    const { selectedValues, selectedLabels, removeValue, disabled, readOnly, refs, dir } = useContext(ComboboxPrimitiveContext);
+    const { selectedValues, selectedLabels, removeValue, disabled, readOnly, refs, dir, itemValues } = useContext(ComboboxPrimitiveContext);
     const removeButtonsRef = React.useRef<Array<HTMLButtonElement | null>>([]);
     const removedIndexRef = React.useRef<number | null>(null);
 
@@ -88,7 +88,7 @@ const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>
                         data-slot="combobox-chip"
                         data-value={value}
                     >
-                        {children ? children({ value, label, remove: () => remove() }) : (
+                        {children ? children({ value: itemValues.valueOf(value), label, remove: () => remove() }) : (
                             <>
                                 <span>{label}</span>
                                 <button
