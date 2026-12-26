@@ -1,5 +1,6 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import MenuPrimitive from '~/core/primitives/Menu/MenuPrimitive';
+import { markAsMenuSub } from '~/core/primitives/Menu/utils/searchPart';
 import ContextMenuContext from '../contexts/ContextMenuContext';
 import clsx from 'clsx';
 
@@ -24,5 +25,7 @@ const ContextMenuSub = forwardRef<ContextMenuSubElement, ContextMenuSubProps>(({
 });
 
 ContextMenuSub.displayName = 'ContextMenuSub';
+
+markAsMenuSub(ContextMenuSub);
 
 export default ContextMenuSub;

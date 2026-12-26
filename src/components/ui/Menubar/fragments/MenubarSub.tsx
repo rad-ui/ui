@@ -1,5 +1,6 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import MenuPrimitive from '~/core/primitives/Menu/MenuPrimitive';
+import { markAsMenuSub } from '~/core/primitives/Menu/utils/searchPart';
 import MenubarContext from '../contexts/MenubarContext';
 import clsx from 'clsx';
 
@@ -24,5 +25,7 @@ const MenubarSub = forwardRef<MenubarSubElement, MenubarSubProps>(({ children, c
 });
 
 MenubarSub.displayName = 'MenubarSub';
+
+markAsMenuSub(MenubarSub);
 
 export default MenubarSub;
