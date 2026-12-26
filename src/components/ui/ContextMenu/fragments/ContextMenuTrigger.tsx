@@ -127,7 +127,7 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
                     }}
                     role="button"
                     tabIndex={0}
-                    aria-haspopup="menu"
+                    aria-haspopup={menuContext?.hasSearch ? 'dialog' : 'menu'}
                     // The trigger renders a <span>; drop the button-only `type`
                     // attribute the underlying button primitive adds.
                     {...({ type: undefined } as Record<string, unknown>)}

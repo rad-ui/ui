@@ -3,9 +3,30 @@ import { createContext } from 'react';
 import type { TransitionStatus } from '~/core/hooks/useTransitionStatus';
 import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import type { ItemValues } from '../utils/itemValues';
+import type { ListItems } from '../utils/listItems';
 
 export type ComboboxPrimitiveContextType = {
     isOpen: boolean,
+    /** The list is part of the page instead of a popup, and always open. */
+    inline: boolean,
+    /** Options are cells laid out in rows; the arrow keys move in two dimensions. */
+    grid: boolean,
+    /** Options per row, when the Root was told. */
+    columns?: number,
+    /** The filtered options as data when only the visible ones are rendered; otherwise null. */
+    virtualItems: ListItems | null,
+    /** Focus stays in one place (the search input or the list) and points at the highlighted option. */
+    usesVirtualFocus: boolean,
+    /** Changes when a virtualized option mounts or unmounts. */
+    mountedItemsStore: ActiveIndexStore,
+    /** The option the pointer highlighted last. It's in view already, so it isn't scrolled to. */
+    pointerIndexRef: React.MutableRefObject<number | null>,
+    /** Moves the highlight for a key in a grid; returns whether it did. */
+    handleGridKeyDown: (event: React.KeyboardEvent) => boolean,
+    /** The first option that shows and isn't disabled. */
+    getFirstAvailableIndex: () => number | null,
+    /** Highlights an option and reports it to the consumer. */
+    handleNavigate: (index: number | null) => void,
     /** While open, lock page scroll and keep outside presses from reaching the page. */
     modal?: boolean,
     readOnly?: boolean,
@@ -91,7 +112,12 @@ export const ComboboxPrimitiveContext = createContext<ComboboxPrimitiveContextTy
  * every arrow key (the floating and reference prop getters carry the highlighted option), and a
  * long list re-rendered every option each time.
  */
-export type ComboboxItemContextType = Pick<ComboboxPrimitiveContextType, 'handleSelect' | 'isTypingRef' | 'getItemProps' | 'activeIndexStore' | 'selectedIndex' | 'selectedValue' | 'selectedItemRef' | 'hasSearch' | 'search' | 'hiddenIndices' | 'disabledIndices' | 'setDisabledIndices' | 'labelsRef' | 'displayLabelsRef' | 'valuesRef' | 'bumpLabelsVersion' | 'idPrefix' | 'multiple' | 'selectedValues' | 'itemValues'>;
+export type ComboboxItemContextType = Pick<ComboboxPrimitiveContextType, 'handleSelect' | 'isTypingRef' | 'getItemProps' | 'activeIndexStore' | 'selectedIndex' | 'selectedValue' | 'selectedItemRef' | 'hasSearch' | 'search' | 'hiddenIndices' | 'disabledIndices' | 'setDisabledIndices' | 'labelsRef' | 'displayLabelsRef' | 'valuesRef' | 'bumpLabelsVersion' | 'idPrefix' | 'multiple' | 'selectedValues' | 'itemValues' | 'virtualItems' | 'elementsRef' | 'mountedItemsStore' | 'grid' | 'columns' | 'usesVirtualFocus'> & {
+    /** Set while an option handles a pointer move, so a highlight can be told apart from one by key. */
+    isPointerMoveRef: React.MutableRefObject<boolean>;
+    /** The Row each option is in, by option index. */
+    rowIdsRef: React.MutableRefObject<(string | undefined)[]>;
+};
 export const ComboboxItemContext = createContext<ComboboxItemContextType | null>(null);
 
 /** One item's own state, for parts rendered inside it (item indicators). */

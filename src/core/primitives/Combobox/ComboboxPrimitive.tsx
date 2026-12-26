@@ -11,6 +11,7 @@ import ComboboxPrimitiveGroupLabel from './fragments/ComboboxPrimitiveGroupLabel
 import ComboboxPrimitiveSeparator from './fragments/ComboboxPrimitiveSeparator';
 import ComboboxPrimitiveValue from './fragments/ComboboxPrimitiveValue';
 import ComboboxPrimitiveClear from './fragments/ComboboxPrimitiveClear';
+import ComboboxPrimitiveRow from './fragments/ComboboxPrimitiveRow';
 import React from 'react';
 
 const ComboboxPrimitiveBase = React.forwardRef<unknown, Record<string, never>>((_props, _ref) => {
@@ -27,6 +28,7 @@ interface ComboboxPrimitiveComponent extends React.ForwardRefExoticComponent<Rea
     Item: typeof ComboboxPrimitiveItem;
     Trigger: typeof ComboboxPrimitiveTrigger;
     Group: typeof ComboboxPrimitiveGroup;
+    Row: typeof ComboboxPrimitiveRow;
     Search: typeof ComboboxPrimitiveSearch;
     Empty: typeof ComboboxPrimitiveEmpty;
     Status: typeof ComboboxPrimitiveStatus;
@@ -44,6 +46,7 @@ ComboboxPrimitive.Portal = ComboboxPrimitivePortal;
 ComboboxPrimitive.Item = ComboboxPrimitiveItem;
 ComboboxPrimitive.Trigger = ComboboxPrimitiveTrigger;
 ComboboxPrimitive.Group = ComboboxPrimitiveGroup;
+ComboboxPrimitive.Row = ComboboxPrimitiveRow;
 ComboboxPrimitive.Search = ComboboxPrimitiveSearch;
 ComboboxPrimitive.Empty = ComboboxPrimitiveEmpty;
 ComboboxPrimitive.Status = ComboboxPrimitiveStatus;

@@ -1,5 +1,6 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import MenuPrimitive from '~/core/primitives/Menu/MenuPrimitive';
+import { markAsMenuSub } from '~/core/primitives/Menu/utils/searchPart';
 import DropdownMenuContext from '../contexts/DropdownMenuContext';
 import clsx from 'clsx';
 
@@ -24,5 +25,7 @@ const DropdownMenuSub = forwardRef<DropdownMenuSubElement, DropdownMenuSubProps>
 });
 
 DropdownMenuSub.displayName = 'DropdownMenuSub';
+
+markAsMenuSub(DropdownMenuSub);
 
 export default DropdownMenuSub;

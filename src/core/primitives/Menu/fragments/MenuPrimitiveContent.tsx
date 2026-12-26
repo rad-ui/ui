@@ -9,6 +9,8 @@ import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTr
 import { placementAlign, placementSide } from '~/core/utils/placement';
 import { FinalFocus, toReturnFocus } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
+import { isMenuSearchPart } from '../utils/searchPart';
+import { MenuFilterGroupContext } from '../contexts/MenuFilterGroupContext';
 
 export type MenuPrimitiveContentProps = {
     children: React.ReactNode;
@@ -42,7 +44,11 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
             floatingContext,
             maxHeight,
             getRootTrigger,
-            modal = false
+            modal = false,
+            hasSearch,
+            searchRef,
+            query,
+            listId
         } = context;
         const blocksPage = modal && isOpen && !isNested;
 
@@ -114,7 +120,64 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
                 style: { ...consumerStyle, ...floatingStyles, visibility: context.transitionStatus === 'ending' ? undefined : 'hidden', pointerEvents: 'none' }
             };
 
+        // A menu may only own items, so with a Search part the popup is a dialog that holds the
+        // input next to the menu. Parts before the first item go above the list, the rest below.
+        const childArray = React.Children.toArray(children);
+        const hasSearchPart = childArray.some(isMenuSearchPart);
+        const firstItem = childArray.findIndex((child) => !isMenuSearchPart(child));
+        const isLeading = (index: number) => firstItem === -1 || index < firstItem;
+
+        // Focus that lands on an item or on the popup itself (after a press, or when a submenu
+        // closes) belongs in the search input.
+        const keepFocusInSearch = (event: React.FocusEvent<HTMLDivElement>) => {
+            (floatingProps as React.HTMLAttributes<HTMLDivElement>).onFocus?.(event);
+            const isItem = elementsRef.current.includes(event.target);
+            if (isItem || event.target === event.currentTarget) searchRef.current?.focus({ preventScroll: true });
+        };
+        // A submenu opened by hovering leaves focus where it was until the pointer enters it.
+        const focusSearchOnEnter = (event: React.PointerEvent<HTMLDivElement>) => {
+            (floatingProps as React.HTMLAttributes<HTMLDivElement>).onPointerEnter?.(event);
+            // React also reports entering a deeper submenu, which is elsewhere in the page.
+            if (!event.currentTarget.contains(event.target as Node)) return;
+            if (isNested && isOpen) searchRef.current?.focus({ preventScroll: true });
+        };
+
+        const renderSearchable = () => {
+            const {
+                role,
+                'aria-orientation': orientation,
+                'aria-activedescendant': _activeDescendant,
+                style,
+                ...popupProps
+            } = floatingProps as Record<string, any>;
+            return (
+                <div
+                    ref={mergedRef}
+                    {...popupProps}
+                    role={role && 'dialog'}
+                    onFocus={keepFocusInSearch}
+                    onPointerEnter={focusSearchOnEnter}
+                    style={{ display: 'flex', flexDirection: 'column', ...style }}
+                >
+                    {childArray.filter((child, index) => isMenuSearchPart(child) && isLeading(index))}
+                    <div
+                        id={listId}
+                        role="menu"
+                        aria-labelledby={popupProps['aria-labelledby']}
+                        aria-orientation={orientation}
+                        data-slot="menu-list"
+                        data-filtering={query ? '' : undefined}
+                        style={{ ...scrollContainerStyle, minHeight: 0 }}
+                    >
+                        {childArray.filter((child) => !isMenuSearchPart(child))}
+                    </div>
+                    {childArray.filter((child, index) => isMenuSearchPart(child) && !isLeading(index))}
+                </div>
+            );
+        };
+
         return (
+            <MenuFilterGroupContext.Provider value={null}>
             <Floater.FloatingList elementsRef={elementsRef} labelsRef={labelsRef}>
                 {/* A modal menu covers the page with a transparent layer: it locks scroll and
                     takes outside presses, which close the menu without reaching the page. */}
@@ -123,17 +186,21 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
                     context={floatingContext}
                     disabled={focusManagerDisabled || !isOpen}
                     modal={blocksPage}
-                    initialFocus={initialFocus ?? (isNested ? -1 : 0)}
+                    initialFocus={initialFocus ?? (isNested ? -1 : hasSearch ? searchRef : 0)}
                     returnFocus={isNested ? false : toReturnFocus(finalFocus)}
                 >
-                    <div
-                        ref={mergedRef}
-                        {...floatingProps}
-                    >
-                        <div style={scrollContainerStyle}>{children}</div>
-                    </div>
+                    {hasSearchPart ? renderSearchable() : (
+                        <div
+                            ref={mergedRef}
+                            {...floatingProps}
+                            onFocus={hasSearch ? keepFocusInSearch : (floatingProps as React.HTMLAttributes<HTMLDivElement>).onFocus}
+                        >
+                            <div style={scrollContainerStyle}>{children}</div>
+                        </div>
+                    )}
                 </Floater.FocusManager>
             </Floater.FloatingList>
+            </MenuFilterGroupContext.Provider>
         );
     }
 );

@@ -12,7 +12,7 @@ const ComboboxPrimitiveGroup = React.forwardRef<
     ComboboxPrimitiveGroupProps & React.ComponentPropsWithoutRef<'div'>
 >(({ children, className, ...props }, forwardedRef) => {
     const [visibleItems, setVisibleItems] = React.useState<Set<string>>(new Set());
-    const { search } = React.useContext(ComboboxPrimitiveContext);
+    const { search, grid } = React.useContext(ComboboxPrimitiveContext);
 
     const registerItem = React.useCallback((id: string, isVisible: boolean) => {
         setVisibleItems(prev => {
@@ -49,7 +49,7 @@ const ComboboxPrimitiveGroup = React.forwardRef<
             <div
                 className={className}
                 ref={forwardedRef}
-                role="group"
+                role={grid ? 'rowgroup' : 'group'}
                 aria-labelledby={hasLabel ? labelId : undefined}
                 {...props}
                 style={{ display: shouldHide ? 'none' : undefined, ...props.style }}

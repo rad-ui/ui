@@ -1,4 +1,5 @@
 import React from 'react';
+import { isItemPair } from './listItems';
 
 /** Static marker set on item components so a root can resolve labels from its element tree. */
 export const COMBOBOX_ITEM_PART = '__radComboboxItemPart' as const;
@@ -93,12 +94,12 @@ export function findItemLabel(node: React.ReactNode, isMatch: (value: unknown) =
 }
 
 /** Labels supplied up front, for items the element tree can't reveal (custom components, lazy lists). */
-export type ComboboxItemsLabels = Record<string, string> | ReadonlyArray<{ value: any; label: string }>;
+export type ComboboxItemsLabels = Record<string, string> | ReadonlyArray<any>;
 
 export function labelFromItems(items: ComboboxItemsLabels | undefined, key: string, keyOf: (value: unknown) => string): string | null {
     if (!items) return null;
     if (Array.isArray(items)) {
-        return (items as ReadonlyArray<{ value: unknown; label: string }>).find((item) => keyOf(item.value) === key)?.label ?? null;
+        return (items as unknown[]).filter(isItemPair).find((item) => keyOf(item.value) === key)?.label ?? null;
     }
     const label = (items as Record<string, string>)[key];
     return typeof label === 'string' ? label : null;

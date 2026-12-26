@@ -2,6 +2,8 @@ import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import ContextMenuRoot from './fragments/ContextMenuRoot';
 import ContextMenuTrigger from './fragments/ContextMenuTrigger';
 import ContextMenuContent from './fragments/ContextMenuContent';
+import ContextMenuSearch from './fragments/ContextMenuSearch';
+import ContextMenuEmpty from './fragments/ContextMenuEmpty';
 import ContextMenuPortal from './fragments/ContextMenuPortal';
 import ContextMenuBackdrop from './fragments/ContextMenuBackdrop';
 import ContextMenuItem from './fragments/ContextMenuItem';
@@ -24,6 +26,8 @@ type ContextMenuComponent = React.ForwardRefExoticComponent<ContextMenuProps & R
     Root: typeof ContextMenuRoot;
     Trigger: typeof ContextMenuTrigger;
     Content: typeof ContextMenuContent;
+    Empty: typeof ContextMenuEmpty;
+    Search: typeof ContextMenuSearch;
     Portal: typeof ContextMenuPortal;
     Backdrop: typeof ContextMenuBackdrop;
     Item: typeof ContextMenuItem;
@@ -50,6 +54,8 @@ ContextMenu.displayName = 'ContextMenu';
 ContextMenu.Root = ContextMenuRoot;
 ContextMenu.Trigger = ContextMenuTrigger;
 ContextMenu.Content = ContextMenuContent;
+ContextMenu.Empty = ContextMenuEmpty;
+ContextMenu.Search = ContextMenuSearch;
 ContextMenu.Portal = ContextMenuPortal;
 ContextMenu.Backdrop = ContextMenuBackdrop;
 ContextMenu.Item = ContextMenuItem;
@@ -68,6 +74,8 @@ ContextMenu.Arrow = ContextMenuArrow;
 export type { ContextMenuRootProps } from './fragments/ContextMenuRoot';
 export type { ContextMenuTriggerProps } from './fragments/ContextMenuTrigger';
 export type { ContextMenuContentProps } from './fragments/ContextMenuContent';
+export type { ContextMenuEmptyProps } from './fragments/ContextMenuEmpty';
+export type { ContextMenuSearchProps } from './fragments/ContextMenuSearch';
 export type { ContextMenuPortalProps } from './fragments/ContextMenuPortal';
 export type { ContextMenuBackdropProps } from './fragments/ContextMenuBackdrop';
 export type { ContextMenuItemProps } from './fragments/ContextMenuItem';
@@ -87,6 +95,8 @@ export {
     ContextMenuRoot as Root,
     ContextMenuTrigger as Trigger,
     ContextMenuContent as Content,
+    ContextMenuEmpty as Empty,
+    ContextMenuSearch as Search,
     ContextMenuPortal as Portal,
     ContextMenuBackdrop as Backdrop,
     ContextMenuItem as Item,
