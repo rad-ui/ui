@@ -4,6 +4,7 @@ import React, { forwardRef, ElementRef, ComponentPropsWithoutRef, useRef, useEff
 import CheckboxPrimitiveContext from '../context/CheckboxPrimitiveContext';
 import CheckboxPrimitiveTrigger from './CheckboxPrimitiveTrigger';
 import useControllableState from '~/core/hooks/useControllableState';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useFormReset } from '~/core/hooks/useFormReset';
 
 export type CheckboxPrimitiveRootElement = ElementRef<typeof CheckboxPrimitiveTrigger>;
@@ -11,7 +12,8 @@ export type CheckboxPrimitiveRootProps = {
     children?: React.ReactNode;
     checked?: boolean | 'indeterminate' | null;
     defaultChecked?: boolean | 'indeterminate' | null;
-    onCheckedChange?: (value: boolean | 'indeterminate' | null) => void;
+    /** Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onCheckedChange?: (value: boolean | 'indeterminate' | null, details: ValueChangeDetails) => void;
     name?: string;
     value?: string;
     id?: string;
@@ -50,7 +52,7 @@ const CheckboxPrimitiveRoot = forwardRef<CheckboxPrimitiveRootElement, CheckboxP
 
         // Return to the initial state when the owning form resets, like a native checkbox.
         const defaultCheckedRef = useRef(defaultChecked);
-        useFormReset(() => inputRef.current?.form, () => setIsChecked(defaultCheckedRef.current), [setIsChecked, form]);
+        useFormReset(() => inputRef.current?.form, () => setIsChecked(defaultCheckedRef.current, createValueChangeDetails('form-reset')), [setIsChecked, form]);
 
         const contextValues = {
             isChecked,

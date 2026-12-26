@@ -9,6 +9,7 @@ import { useFieldGroup } from '~/components/ui/Field/contexts/FieldContext';
 import { useMergeRefs } from '@floating-ui/react';
 
 import { createDataAttributes, composeAttributes, createDataAccentColorAttribute } from '~/core/hooks/createDataAttribute';
+import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'RadioGroup';
 
@@ -29,9 +30,9 @@ const RadioGroupRoot = React.forwardRef<RadioGroupRootElement, RadioGroupRootPro
         // Mirror the value (kept by the primitive) so a surrounding Field can track and validate it.
         const [uncontrolledValue, setUncontrolledValue] = React.useState(rootProps.defaultValue ?? '');
         const currentValue = rootProps.value ?? uncontrolledValue;
-        const handleValueChange = React.useCallback((next: string) => {
-            setUncontrolledValue(next);
-            onValueChange?.(next);
+        const handleValueChange = React.useCallback((next: string, details: ValueChangeDetails) => {
+            callWithDetails(onValueChange, next, details);
+            if (!details.isCanceled) setUncontrolledValue(next);
         }, [onValueChange]);
         const { groupProps: props, rootRef, validationInput } = useFieldGroup(rootProps, currentValue);
         const mergedRef = useMergeRefs([ref, rootRef]);

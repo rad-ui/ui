@@ -7,6 +7,8 @@ import Primitive from '~/core/primitives/Primitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { useControllableState } from '~/core/hooks/useControllableState';
 import OTPFieldContext, { OTPFieldValidationType } from '../contexts/OTPFieldContext';
+import { useFormReset } from '~/core/hooks/useFormReset';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'OtpField';
 
@@ -23,8 +25,8 @@ export type OTPFieldRootProps = {
     value?: string;
     /** Initial code when uncontrolled. */
     defaultValue?: string;
-    /** Called with the code whenever it changes. */
-    onValueChange?: (value: string) => void;
+    /** Called with the code whenever it changes; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void;
     /** Number of characters. Defaults to 6. */
     length?: number;
     /** Characters each slot accepts. Defaults to `numeric`. */
@@ -111,10 +113,11 @@ const OTPFieldRoot = forwardRef<OTPFieldRootElement, OTPFieldRootProps>(({
         return Array.from(text).filter((char) => (pattern ? pattern.test(char) : char.trim() !== '')).join('');
     }, [validationType]);
 
-    const commit = React.useCallback((next: string) => {
-        if (next === valueRef.current) return;
+    /** Returns whether the code is now `next`: false when `onValueChange` cancelled the change. */
+    const commit = React.useCallback((next: string, details: ValueChangeDetails) => {
+        if (next === valueRef.current) return true;
+        if (!setValue(next, details)) return false;
         valueRef.current = next;
-        setValue(next);
         if (next.length === length) {
             onValueComplete?.(next);
             if (autoSubmit) {
@@ -122,9 +125,17 @@ const OTPFieldRoot = forwardRef<OTPFieldRootElement, OTPFieldRootProps>(({
                 requestAnimationFrame(() => hiddenInputRef.current?.form?.requestSubmit());
             }
         }
+        return true;
     }, [setValue, length, onValueComplete, autoSubmit]);
 
-    const insertAt = React.useCallback((index: number, text: string) => {
+    // Return to the default code when the owning form resets, like a native input.
+    const defaultValueRef = React.useRef(defaultValue);
+    useFormReset(() => hiddenInputRef.current?.form, () => {
+        valueRef.current = defaultValueRef.current;
+        setValue(defaultValueRef.current, createValueChangeDetails('form-reset'));
+    }, [form, setValue]);
+
+    const insertAt = React.useCallback((index: number, text: string, details: ValueChangeDetails) => {
         if (disabled || readOnly) return;
         const normalized = normalizeValue ? normalizeValue(text) : text;
         const chars = sanitize(normalized);
@@ -137,15 +148,15 @@ const OTPFieldRoot = forwardRef<OTPFieldRootElement, OTPFieldRootProps>(({
         // Slots fill left to right, so never leave a gap before `index`.
         const start = Math.min(index, current.length);
         const next = (current.slice(0, start) + chars + current.slice(start + chars.length)).slice(0, length);
-        commit(next);
+        if (!commit(next, details)) return;
         focusSlot(Math.min(start + chars.length, length - 1));
     }, [disabled, readOnly, sanitize, length, commit, focusSlot, normalizeValue]);
 
-    const removeAt = React.useCallback((index: number) => {
+    const removeAt = React.useCallback((index: number, details: ValueChangeDetails) => {
         if (disabled || readOnly) return;
         const current = valueRef.current;
         if (index < 0 || index >= current.length) return;
-        commit(current.slice(0, index) + current.slice(index + 1));
+        commit(current.slice(0, index) + current.slice(index + 1), details);
     }, [disabled, readOnly, commit]);
 
     const contextValue = React.useMemo(() => ({

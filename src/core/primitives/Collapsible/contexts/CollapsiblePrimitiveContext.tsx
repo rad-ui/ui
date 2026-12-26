@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { OpenChangeDetails } from '~/core/utils/openChangeDetails';
 
 /**
  * Context value for CollapsiblePrimitive
@@ -16,7 +17,7 @@ export type CollapsiblePrimitiveContextValue = {
   /**
    * Callback fired when the open state changes
    */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, details?: OpenChangeDetails) => void;
   /**
    * Whether the collapsible is disabled
    */

@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { clampValue, moveThumb, roundToStepPrecision } from '../utils/sliderMath';
 import { useDirection } from '~/core/hooks/useDirection';
 import { stateData } from '~/core/utils/stateAttributes';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'SliderThumb';
 
@@ -25,10 +26,18 @@ export type SliderThumbProps = {
     getAriaValueText?: (formattedValue: string, value: number, index: number) => string;
     /** Ref to the hidden input that holds this thumb's value for forms. */
     inputRef?: React.Ref<HTMLInputElement>;
+    /** Lock this thumb while the others keep working, such as a fixed minimum. */
+    disabled?: boolean;
 } & ComponentPropsWithoutRef<'div'>;
 
-const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(({ children, asChild = false, index = 0, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, getAriaLabel, getAriaValueText, inputRef, className, style, onKeyDown, onPointerDown, onPointerUp, onFocus, onBlur, ...props }, ref) => {
-    const { rootClass, value, minValue, maxValue, step, setValue, commitValue, name, isDragging, setDragging, disabled, orientation, isRtl: rootIsRtl, thumbAlignment, pageStepMultiplier, minStepsBetweenValues, formatValue, registerThumbRef, thumbCollisionBehavior = 'none', form, focusThumb, labelId } = React.useContext(SliderContext);
+const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(({ children, asChild = false, index = 0, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, getAriaLabel, getAriaValueText, inputRef, disabled: disabledProp = false, className, style, onKeyDown, onPointerDown, onPointerUp, onFocus, onBlur, ...props }, ref) => {
+    const { rootClass, value, minValue, maxValue, step, setValue, commitValue, name, isDragging, setDragging, disabled: rootDisabled, orientation, isRtl: rootIsRtl, thumbAlignment, pageStepMultiplier, minStepsBetweenValues, formatValue, registerThumbRef, getCollisionBehavior, setThumbDisabled, form, focusThumb, labelId } = React.useContext(SliderContext);
+    const disabled = rootDisabled || disabledProp;
+    React.useEffect(() => {
+        if (!disabledProp) return;
+        setThumbDisabled?.(index, true);
+        return () => setThumbDisabled?.(index, false);
+    }, [index, disabledProp, setThumbDisabled]);
     const generatedId = React.useId();
     const thumbId = (props as { id?: string }).id ?? generatedId;
     const ownLabel = ariaLabel ?? getAriaLabel?.(index);
@@ -90,22 +99,21 @@ const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(
 
         const target = roundToStepPrecision(newValue, step, minValue);
         let nextValue: number | number[];
+        let movedTo = index;
         if (Array.isArray(value)) {
             // Neighbours stop, get pushed along, or swap places, per thumbCollisionBehavior.
-            const moved = moveThumb(value, index, target, minValue, maxValue, minStepsBetweenValues * step, thumbCollisionBehavior);
+            const moved = moveThumb(value, index, target, minValue, maxValue, minStepsBetweenValues * step, getCollisionBehavior?.());
             if (moved.values.every((entry, i) => entry === value[i])) return;
             nextValue = moved.values;
-            if (moved.index !== index) {
-                // The value now belongs to another thumb: focus follows it.
-                const movedTo = moved.index;
-                setTimeout(() => focusThumb?.(movedTo), 0);
-            }
+            movedTo = moved.index;
         } else {
             nextValue = clampValue(target, minValue, maxValue);
             if (nextValue === currentValue) return;
         }
-        setValue(nextValue);
-        commitValue(nextValue);
+        if (!setValue(nextValue, createValueChangeDetails('keyboard', e.nativeEvent))) return;
+        commitValue({ reason: 'keyboard', event: e.nativeEvent });
+        // After a swap the value belongs to another thumb: focus follows it.
+        if (movedTo !== index) setTimeout(() => focusThumb?.(movedTo), 0);
     };
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

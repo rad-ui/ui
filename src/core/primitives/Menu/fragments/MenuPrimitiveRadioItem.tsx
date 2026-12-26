@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import MenuPrimitiveItem, { MenuPrimitiveItemProps } from './MenuPrimitiveItem';
 import { MenuItemIndicatorContext, MenuRadioGroupContext } from '../contexts/MenuItemStateContexts';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type MenuPrimitiveRadioItemProps = MenuPrimitiveItemProps & {
@@ -34,7 +35,7 @@ const MenuPrimitiveRadioItem = forwardRef<HTMLButtonElement, MenuPrimitiveRadioI
                     onSelect={(event) => {
                         onSelect?.(event);
                         if (event.defaultPrevented) return;
-                        group?.setValue(value);
+                        group?.setValue(value, createValueChangeDetails('item-press', event.nativeEvent));
                         if (!closeOnClick) event.preventDefault();
                     }}
                 >

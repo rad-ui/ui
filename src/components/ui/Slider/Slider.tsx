@@ -9,6 +9,7 @@ import SliderMarks from './fragments/SliderMarks';
 import SliderRangeSlider from './fragments/SliderRangeSlider';
 import SliderValue from './fragments/SliderValue';
 import SliderLabel from './fragments/SliderLabel';
+import type { ValueChangeDetails, ValueCommitDetails } from '~/core/utils/changeDetails';
 
 export type SliderElement = ElementRef<'div'>;
 
@@ -19,8 +20,8 @@ const getThumbName = (index: number, count: number) => {
 export type SliderProps = {
     defaultValue?: number | number[];
     value?: number | number[];
-    onValueChange?: (value: number | number[]) => void;
-    onValueCommit?: (value: number | number[]) => void;
+    onValueChange?: (value: number | number[], details: ValueChangeDetails) => void;
+    onValueCommit?: (value: number | number[], details: ValueCommitDetails) => void;
     min?: number;
     max?: number;
     step?: number;

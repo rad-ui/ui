@@ -5,6 +5,7 @@ import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { useControllableState } from '~/core/hooks/useControllableState';
 import { AutocompleteMode, AutocompleteRootContext } from '../contexts/AutocompleteRootContext';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Autocomplete';
 
@@ -17,8 +18,8 @@ export type AutocompleteRootProps = Omit<
     value?: string;
     /** Initial input text when uncontrolled. */
     defaultValue?: string;
-    /** Called with the input text as the user types or picks a suggestion. */
-    onValueChange?: (value: string) => void;
+    /** Called with the input text as the user types or picks a suggestion; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void;
     customRootClass?: string;
     /**
      * Highlight the first suggestion as you type, so Enter picks it. `'always'` also highlights
@@ -60,15 +61,15 @@ const AutocompleteRoot = React.forwardRef<AutocompleteRootElement, AutocompleteR
                     data-slot="autocomplete-root"
                     // Suggestions fill the text instead of becoming a selected value.
                     value=""
-                    onValueChange={(picked: string) => {
-                        setText(picked);
+                    onValueChange={(picked: string, details) => {
+                        if (!setText(picked, details)) return;
                         if (submitOnItemClick) {
                             // After the picked text renders, so the form submits it.
                             setTimeout(() => rootRef.current?.querySelector('input')?.form?.requestSubmit(), 0);
                         }
                     }}
                     inputValue={text}
-                    onInputValueChange={setText}
+                    onInputValueChange={(next, details) => setText(next, details)}
                     sideOffset={sideOffset}
                     matchReferenceWidth
                     filter={mode === 'inline' || mode === 'none' ? null : filter}

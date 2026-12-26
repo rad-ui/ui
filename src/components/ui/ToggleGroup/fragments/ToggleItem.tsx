@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { ToggleContext } from '../contexts/toggleContext';
 import TogglePrimitive from '~/core/primitives/Toggle';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 
 /**
@@ -59,20 +60,21 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
     /**
      * Handles the toggle selection/deselection based on the group type (single/multiple)
      */
-    const handleToggleSelect = () => {
+    const handleToggleSelect = (event: React.MouseEvent) => {
         if (isDisabled) {
             return;
         }
 
+        const details = createValueChangeDetails('item-press', event.nativeEvent);
         let activeToggleArray = activeToggles;
 
         // For Single Case
         if (type === 'single') {
             if (isActive) {
-                setActiveToggles([]);
+                setActiveToggles([], details);
                 return;
             } else {
-                setActiveToggles([value]);
+                setActiveToggles([value], details);
                 return;
             }
         }
@@ -86,7 +88,7 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
             }
         }
 
-        setActiveToggles(activeToggleArray);
+        setActiveToggles(activeToggleArray, details);
     };
 
     // Set appropriate ARIA and data attributes based on active state

@@ -143,17 +143,17 @@ const ComboboxPrimitiveItem = React.forwardRef<
             data-disabled={disabled ? '' : undefined}
             {...getItemProps({
                 tabIndex: itemTabIndex,
-                onClick: () => !disabled && handleSelect(index),
+                onClick: (event: React.MouseEvent) => !disabled && handleSelect(index, event.nativeEvent),
                 onKeyDown: (event: React.KeyboardEvent) => {
                     if (disabled) return;
                     if (event.key === KEYBOARD_KEYS.ENTER) {
                         event.preventDefault();
-                        handleSelect(index);
+                        handleSelect(index, event.nativeEvent);
                     }
 
                     if (event.key === KEYBOARD_KEYS.SPACE && !isTypingRef.current) {
                         event.preventDefault();
-                        handleSelect(index);
+                        handleSelect(index, event.nativeEvent);
                     }
                 }
             })}

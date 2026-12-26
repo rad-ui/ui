@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 export interface CheckboxPrimitiveContextProps {
     isChecked: boolean | 'indeterminate' | null,
-    setIsChecked: (value: boolean | 'indeterminate' | null) => void,
+    setIsChecked: (value: boolean | 'indeterminate' | null, details?: ValueChangeDetails) => void,
     id?: string,
     required?: boolean,
     disabled?: boolean,

@@ -3,6 +3,7 @@ import Primitive from '../../Primitive';
 import RadioGroupContext from '../context/RadioGroupContext';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import useControllableState from '~/core/hooks/useControllableState';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useFormReset } from '~/core/hooks/useFormReset';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
@@ -13,7 +14,8 @@ export type RadioGroupPrimitiveRootElement = React.ElementRef<typeof Primitive.d
 export type RadioGroupPrimitiveRootProps = React.ComponentPropsWithoutRef<typeof Primitive.div> & {
     value?: string;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void;
     disabled?: boolean;
     /** Show the selection without letting the user change it. Radios stay focusable. */
     readOnly?: boolean;
@@ -64,7 +66,7 @@ const RadioGroupPrimitiveRoot = React.forwardRef<RadioGroupPrimitiveRootElement,
         const defaultValueRef = React.useRef(defaultValue);
 
         // Native radios return to their default selection when their form resets.
-        useFormReset(() => formInputRef.current?.form, () => setSelectedValue(defaultValueRef.current), [setSelectedValue, name, required, form]);
+        useFormReset(() => formInputRef.current?.form, () => setSelectedValue(defaultValueRef.current, createValueChangeDetails('form-reset')), [setSelectedValue, name, required, form]);
 
         const sendItems = {
             selectedValue,

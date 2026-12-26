@@ -1,6 +1,7 @@
 import type { ActiveIndexStore } from '~/core/utils/activeIndexStore';
 import { createContext } from 'react';
 import type { TransitionStatus } from '~/core/hooks/useTransitionStatus';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 export type ComboboxPrimitiveContextType = {
     isOpen: boolean,
@@ -9,7 +10,7 @@ export type ComboboxPrimitiveContextType = {
     readOnly?: boolean,
     finalFocus?: import('~/core/utils/focusTarget').FinalFocus,
     setIsOpen: (open: boolean | ((previous: boolean) => boolean)) => void,
-    handleSelect: (index: number | null) => void,
+    handleSelect: (index: number | null, event?: Event) => void,
     refs: {
         reference: React.RefObject<any>;
         floating: React.RefObject<any>;
@@ -43,9 +44,9 @@ export type ComboboxPrimitiveContextType = {
     hasSearch: boolean;
     setHasSearch: React.Dispatch<React.SetStateAction<boolean>>;
     search: string;
-    setSearch: (value: string) => void;
+    setSearch: (value: string, details?: ValueChangeDetails) => void;
     /** Clears the selection and the typed text, then focuses the trigger or input. */
-    clearValue: () => void;
+    clearValue: (event?: Event) => void;
     hiddenIndices: number[];
     labelsVersion: number;
     bumpLabelsVersion: () => void;
@@ -61,7 +62,7 @@ export type ComboboxPrimitiveContextType = {
     /** Labels for `selectedValues`, in the same order. */
     selectedLabels: string[];
     /** Deselects one value (multiple only), for chip remove buttons. */
-    removeValue: (value: string) => void;
+    removeValue: (value: string, event?: Event) => void;
     /** True when a text input is the anchor (Autocomplete): focus stays in it while open. */
     referenceIsInput: boolean;
     setReferenceIsInput: React.Dispatch<React.SetStateAction<boolean>>;

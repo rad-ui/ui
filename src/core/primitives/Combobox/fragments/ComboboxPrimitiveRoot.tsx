@@ -18,6 +18,7 @@ import { FinalFocus, focusFinal } from '~/core/utils/focusTarget';
 import { callOpenChange, createOpenChangeDetails, fromFloatingReason, OpenChangeDetails, OpenChangeReason } from '~/core/utils/openChangeDetails';
 import { usePopupActions, PopupActions } from '~/core/hooks/usePopupActions';
 import { stateData } from '~/core/utils/stateAttributes';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const noop = () => {};
 
@@ -42,8 +43,9 @@ export type ComboboxPrimitiveRootProps = {
      * Called with the new value, or the array of values with `multiple`. The
      * parameter is typed so both `(value: string) => …` and
      * `(value: string[]) => …` handlers, and inline callbacks, type-check.
+     * A two-parameter handler also gets details (`reason`, `event`, `cancel()`).
      */
-    onValueChange?: (value: string & string[]) => void,
+    onValueChange?: (value: string & string[], details: ValueChangeDetails) => void,
     name?: string,
     align?: Align,
     alignOffset?: number,
@@ -82,7 +84,7 @@ export type ComboboxPrimitiveRootProps = {
     /** Initial text of the search or autocomplete input. */
     defaultInputValue?: string;
     /** Called when the search or autocomplete input text changes. */
-    onInputValueChange?: (value: string) => void;
+    onInputValueChange?: (value: string, details: ValueChangeDetails) => void;
     /**
      * Open the list over the trigger with the selected option lined up on it, like a native
      * select. Falls back to normal positioning when nothing is selected.
@@ -228,12 +230,12 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     const [singleValue, setSingleValue] = useControllableState<string>(
         multiple ? undefined : value as string | undefined,
         multiple ? '' : (defaultValue as string | undefined) ?? '',
-        multiple ? undefined : onValueChange as ((value: string) => void) | undefined
+        multiple ? undefined : onValueChange as ((value: string, details: ValueChangeDetails) => void) | undefined
     );
     const [multipleValue, setMultipleValue] = useControllableState<string[]>(
         multiple ? value as string[] | undefined : undefined,
         multiple ? (defaultValue as string[] | undefined) ?? EMPTY_VALUES : EMPTY_VALUES,
-        multiple ? onValueChange as ((value: string[]) => void) | undefined : undefined
+        multiple ? onValueChange as ((value: string[], details: ValueChangeDetails) => void) | undefined : undefined
     );
     const selectedValues = multiple ? multipleValue ?? EMPTY_VALUES : EMPTY_VALUES;
     // Single-value code paths (label lookup, scroll-into-view) follow the latest pick.
@@ -267,7 +269,7 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     // Stable identity: the search part resets the text from an effect keyed on this setter.
     const setSearchStateRef = React.useRef(setSearchState);
     setSearchStateRef.current = setSearchState;
-    const setSearch = React.useCallback((next: string) => setSearchStateRef.current(next), []);
+    const setSearch = React.useCallback((next: string, details?: ValueChangeDetails) => setSearchStateRef.current(next, details), []);
     // An autocomplete input is the anchor itself: focus stays in it and clicks don't toggle.
     const [referenceIsInput, setReferenceIsInput] = React.useState(false);
     const [labelsVersion, bumpLabelsVersion] = React.useReducer((current) => current + 1, 0);
@@ -307,8 +309,8 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     const defaultValueRef = React.useRef(defaultValue);
     // Return to the default value when the owning form resets, like the native select it mirrors.
     useFormReset(() => nativeSelectRef.current?.form, () => {
-        if (multiple) setMultipleValue((defaultValueRef.current as string[] | undefined) ?? EMPTY_VALUES);
-        else setSelectedValue((defaultValueRef.current as string | undefined) ?? '');
+        if (multiple) setMultipleValue((defaultValueRef.current as string[] | undefined) ?? EMPTY_VALUES, createValueChangeDetails('form-reset'));
+        else setSelectedValue((defaultValueRef.current as string | undefined) ?? '', createValueChangeDetails('form-reset'));
     }, [isFormChild, name, setSelectedValue, setMultipleValue, multiple]);
 
     // Positioning may be set on Content too (like Popover and Tooltip); there it wins over the Root's.
@@ -521,8 +523,9 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     }
 
     const handleSelect = React.useCallback(
-        (index: number | null) => {
+        (index: number | null, event?: Event) => {
             if (index === null || totalDisabledIndices.includes(index)) return;
+            const details = createValueChangeDetails('item-press', event);
             if (multiple) {
                 // Toggle and stay open so several values can be picked in a row.
                 const item = elementsRef.current[index];
@@ -534,26 +537,21 @@ const ComboboxPrimitiveRoot = React.forwardRef<
                 setMultipleValue((current) => {
                     const values = current ?? EMPTY_VALUES;
                     return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
-                });
+                }, details);
                 return;
             }
-            setSelectedIndex(index);
-            setIsOpen(false, 'item-press');
+            setIsOpen(false, 'item-press', event);
             focusFinal(finalFocusRef.current, refs.reference.current as HTMLElement | null);
-            if (index !== null) {
-                const item = elementsRef.current[index];
-                const value = item?.getAttribute('data-value') || valuesRef.current[index];
-                const label = item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
-                if (value) {
-                    setSelectedValue(value);
-                    if (label) {
-                        displayLabelsByValueRef.current[value] = label;
-                    }
-                }
-                if (label) {
-                    setSelectedLabel(label);
-                }
+            const item = elementsRef.current[index];
+            const value = item?.getAttribute('data-value') || valuesRef.current[index];
+            const label = item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
+            if (value) {
+                // Cancelled: the trigger keeps showing the option it had.
+                if (!setSelectedValue(value, details)) return;
+                if (label) displayLabelsByValueRef.current[value] = label;
             }
+            setSelectedIndex(index);
+            if (label) setSelectedLabel(label);
         },
         [totalDisabledIndices, refs, setSelectedValue, setIsOpen, multiple, setMultipleValue]
     );
@@ -568,8 +566,8 @@ const ComboboxPrimitiveRoot = React.forwardRef<
             || entry;
     }), [selectedValues, labelsVersion, children, items]);
 
-    const removeValue = React.useCallback((entry: string) => {
-        setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry));
+    const removeValue = React.useCallback((entry: string, event?: Event) => {
+        setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry), createValueChangeDetails('chip-remove-press', event));
     }, [setMultipleValue]);
 
     useLayoutEffect(() => {
@@ -634,10 +632,11 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     ]);
 
     const transition = useTransitionStatus(isOpen, () => refs.floating.current, onOpenChangeComplete);
-    const clearValue = React.useCallback(() => {
-        if (multiple) setMultipleValue(EMPTY_VALUES);
-        setSelectedValue('');
-        setSearch('');
+    const clearValue = React.useCallback((event?: Event) => {
+        const details = () => createValueChangeDetails('clear-press', event);
+        if (multiple) setMultipleValue(EMPTY_VALUES, details());
+        setSelectedValue('', details());
+        setSearch('', details());
         (refs.reference.current as HTMLElement | null)?.focus();
     }, [setSelectedValue, setSearch, refs, multiple, setMultipleValue]);
 

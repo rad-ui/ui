@@ -5,6 +5,7 @@ import { RovingFocusGroupContext } from '~/core/utils/RovingFocusGroup/context/R
 import RadioGroupPrimitiveItemContext from '../context/RadioGroupPrimitiveItemContext';
 import ButtonPrimitive from '~/core/primitives/Button';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { createValueChangeDetails, ValueChangeReason } from '~/core/utils/changeDetails';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -34,9 +35,9 @@ const RadioGroupPrimitiveItem = React.forwardRef<RadioGroupPrimitiveItemElement,
             }
         }, [itemSelected, isDisabled, rovingId, setFocusedItemId]);
 
-        const select = () => {
+        const select = (reason: ValueChangeReason, event: React.SyntheticEvent) => {
             if (isDisabled || readOnly) return;
-            setSelectedValue(value);
+            setSelectedValue(value, createValueChangeDetails(reason, event.nativeEvent));
         };
 
         return (
@@ -48,11 +49,11 @@ const RadioGroupPrimitiveItem = React.forwardRef<RadioGroupPrimitiveItemElement,
                         role="radio"
                         type="button"
                         disabled={isDisabled}
-                        onClick={composeEventHandlers(onClick, select)}
-                        onFocus={composeEventHandlers(onFocus, () => {
+                        onClick={composeEventHandlers(onClick, (event: React.MouseEvent) => select('item-press', event))}
+                        onFocus={composeEventHandlers(onFocus, (event: React.FocusEvent) => {
                             // Arrow-key navigation moves focus and selection together; Tab and
                             // pointer focus only move focus.
-                            if (isNavigatingWithKeyboardRef?.current) select();
+                            if (isNavigatingWithKeyboardRef?.current) select('keyboard', event);
                         })}
                         onKeyDown={composeEventHandlers(onKeyDown, (event: React.KeyboardEvent) => {
                             // Radios are checked with Space, not Enter.

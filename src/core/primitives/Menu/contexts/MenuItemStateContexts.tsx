@@ -1,11 +1,12 @@
 import React from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 /** Checked state of the closest checkbox or radio item, for ItemIndicator. */
 export const MenuItemIndicatorContext = React.createContext<{ checked: boolean } | null>(null);
 
 export type MenuRadioGroupContextValue = {
     value: string;
-    setValue: (value: string) => void;
+    setValue: (value: string, details?: ValueChangeDetails) => void;
     disabled: boolean;
 };
 

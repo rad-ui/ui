@@ -4,6 +4,7 @@ import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { SelectRootContext } from '../contexts/SelectRootContext';
 import FieldContext, { useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
+import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Select';
 
@@ -20,9 +21,9 @@ const SelectRoot = React.forwardRef<SelectRootElement, SelectRootProps>(
         const currentValue = props.value !== undefined ? props.value : uncontrolledValue;
         const filled = Array.isArray(currentValue) ? currentValue.length > 0 : currentValue != null && currentValue !== '';
         const fieldInteraction = useFieldInteraction(currentValue, filled);
-        const handleValueChange = React.useCallback((next: string & string[]) => {
-            setUncontrolledValue(next);
-            onValueChange?.(next);
+        const handleValueChange = React.useCallback((next: string & string[], details: ValueChangeDetails) => {
+            callWithDetails(onValueChange, next, details);
+            if (!details.isCanceled) setUncontrolledValue(next);
         }, [onValueChange]);
         const baseId = React.useId();
         const [hasLabel, setHasLabel] = React.useState(false);

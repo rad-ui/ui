@@ -1,9 +1,10 @@
 import React, { createContext } from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 interface AccordionContextType {
     rootClass?: string | null;
     activeItems: string[];
-    setActiveItems: React.Dispatch<React.SetStateAction<string[]>>;
+    setActiveItems: (items: React.SetStateAction<string[]>, details?: ValueChangeDetails) => void;
     accordionRef?: React.RefObject<HTMLDivElement | null>;
     multiple: boolean;
     collapsible: boolean;
@@ -15,7 +16,7 @@ interface AccordionContextType {
 export const AccordionContext = createContext<AccordionContextType>({
     rootClass: '',
     activeItems: [],
-    setActiveItems: (() => {}) as React.Dispatch<React.SetStateAction<string[]>>,
+    setActiveItems: () => {},
     accordionRef: undefined,
     multiple: false,
     collapsible: false,

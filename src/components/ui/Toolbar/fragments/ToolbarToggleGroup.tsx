@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { clsx } from 'clsx';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import useControllableState from '~/core/hooks/useControllableState';
 import ToolbarRootContext from '../context/ToolbarRootContext';
 import ToolbarToggleGroupContext, { ToolbarToggleGroupType } from '../context/ToolbarToggleGroupContext';
@@ -11,7 +12,8 @@ export type ToolbarToggleGroupProps = React.ComponentPropsWithoutRef<'div'> & {
   type?: ToolbarToggleGroupType;
   value?: any;
   defaultValue?: any;
-  onValueChange?: (value: any) => void;
+  /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+  onValueChange?: (value: any, details: ValueChangeDetails) => void;
   disabled?: boolean;
 };
 

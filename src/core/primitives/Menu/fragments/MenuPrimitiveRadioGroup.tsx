@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import Primitive from '~/core/primitives/Primitive';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useControllableState } from '~/core/hooks/useControllableState';
 import { MenuRadioGroupContext } from '../contexts/MenuItemStateContexts';
 
@@ -8,8 +9,8 @@ export type MenuPrimitiveRadioGroupProps = Omit<React.ComponentPropsWithoutRef<t
     value?: string;
     /** Initial selected value when uncontrolled. */
     defaultValue?: string;
-    /** Called with the newly selected value. */
-    onValueChange?: (value: string) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void;
     /** Disable every radio item in the group. */
     disabled?: boolean;
 };

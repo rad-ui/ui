@@ -2,6 +2,7 @@ import React, { forwardRef, useState } from 'react';
 
 import ButtonPrimitive from '~/core/primitives/Button';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { callWithDetails, createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { isActivationKey } from '~/core/utils/keyboard';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -11,7 +12,8 @@ export interface TogglePrimitiveProps extends React.ComponentPropsWithoutRef<typ
     pressed?: boolean;
     label?: string;
     disabled?: boolean;
-    onPressedChange?: (isPressed: boolean) => void;
+    /** Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onPressedChange?: (isPressed: boolean, details: ValueChangeDetails) => void;
     asChild?: boolean;
 }
 
@@ -20,9 +22,10 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
     label = '',
     defaultPressed = false,
     pressed: controlledPressed,
-    onPressedChange = () => {},
+    onPressedChange,
     disabled,
     asChild = false,
+    onClick,
     ...props
 }, ref) => {
     const [uncontrolledPressed, setUncontrolledPressed] = useState(defaultPressed);
@@ -30,22 +33,23 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
     const isControlled = controlledPressed !== undefined;
     const isPressed = isControlled ? controlledPressed : uncontrolledPressed;
 
-    const handleTogglePressed = () => {
+    const handleTogglePressed = (event: React.SyntheticEvent) => {
         if (disabled) {
             return;
         }
 
         const updatedPressed = !isPressed;
-        if (!isControlled) {
+        const details = createValueChangeDetails('item-press', event.nativeEvent);
+        callWithDetails(onPressedChange, updatedPressed, details);
+        if (!isControlled && !details.isCanceled) {
             setUncontrolledPressed(updatedPressed);
         }
-        onPressedChange(updatedPressed);
     };
 
     const handleKeyDown = (event: any) => {
         if (isActivationKey(event.key)) {
             event.preventDefault();
-            handleTogglePressed();
+            handleTogglePressed(event);
         }
     };
 
@@ -55,7 +59,7 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
 
     return <ButtonPrimitive
         ref={ref}
-        onClick={composeEventHandlers(props.onClick, handleTogglePressed)}
+        onClick={composeEventHandlers(onClick, handleTogglePressed)}
         onKeyDown={composeEventHandlers(props.onKeyDown, handleKeyDown)}
         {...stateData(isPressed ? 'on' : 'off')}
         data-disabled={disabled ? '' : undefined}
