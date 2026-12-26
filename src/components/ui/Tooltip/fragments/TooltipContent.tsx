@@ -2,13 +2,14 @@ import React, { useContext } from 'react';
 import clsx from 'clsx';
 
 import TooltipContext from '../context/TooltipContext';
+import TooltipPortalContext from '../context/TooltipPortalContext';
 import { useMergeRefs, FloatingPortal, FloatingArrow } from '@floating-ui/react';
 import Primitive from '~/core/primitives/Primitive';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import ThemeContext from '~/components/ui/Theme/ThemeContext';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { useStableAnchor } from '~/core/hooks/useFloatingAnchor';
-import { Align, CollisionAvoidance, FloatingAnchor, placementAlign, placementSide, PositionMethod, Side } from '~/core/utils/placement';
+import { Align, CollisionAvoidance, FloatingAnchor, placementAlign, placementSide, PositionMethod, Side, transformOrigin } from '~/core/utils/placement';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type TooltipContentElement = React.ElementRef<typeof Primitive.div>;
@@ -43,6 +44,7 @@ const TooltipContent = React.forwardRef<TooltipContentElement, TooltipContentPro
     ({ children, showArrow = true, container, className, style, side, align, sideOffset, alignOffset, anchor, positionMethod, collisionAvoidance, sticky, arrowPadding, disableAnchorTracking, ...props }, ref) => {
         const tooltipContext = useContext(TooltipContext);
         const themeContext = useContext(ThemeContext);
+        const portalContainer = useContext(TooltipPortalContext);
 
         if (!tooltipContext) {
             throw new Error('TooltipContent must be used within a TooltipRoot component');
@@ -63,6 +65,7 @@ const TooltipContent = React.forwardRef<TooltipContentElement, TooltipContentPro
         const { getFloatingProps } = interactions;
 
         const portalRoot = container
+            ?? portalContainer
             ?? themeContext?.portalRootRef.current
             ?? themeContext?.containerRef.current
             ?? undefined;
@@ -80,10 +83,10 @@ const TooltipContent = React.forwardRef<TooltipContentElement, TooltipContentPro
                     data-instant={isInstantPhase ? '' : undefined}
                     {...getFloatingProps(props)}
                     className={clsx(rootClass && `${rootClass}-floating-element`, className)}
-                    style={{ ...style, ...data.floatingStyles }}
+                    style={{ '--rad-ui-floating-transform-origin': transformOrigin(data.placement), ...style, ...data.floatingStyles } as React.CSSProperties}
                 >
                     <div className={clsx(rootClass && `${rootClass}-content-inner`)}>
-                        {showArrow && <FloatingArrow className={clsx(rootClass && `${rootClass}-arrow`)} ref={arrowRef} context={context} data-slot="tooltip-arrow" />}
+                        {showArrow && !tooltipContext.hasArrowPart && <FloatingArrow className={clsx(rootClass && `${rootClass}-arrow`)} ref={arrowRef} context={context} data-slot="tooltip-arrow" />}
                         {children}
                     </div>
                 </Primitive.div>

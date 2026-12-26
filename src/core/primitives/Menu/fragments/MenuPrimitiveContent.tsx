@@ -6,8 +6,10 @@ import Floater from '~/core/primitives/Floater';
 import MenuPrimitiveRootContext from '../contexts/MenuPrimitiveRootContext';
 import { MenuPrimitivePortalContext } from '../contexts/MenuPrimitivePortalContext';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
-import { placementAlign, placementSide } from '~/core/utils/placement';
-import { FinalFocus, toReturnFocus } from '~/core/utils/focusTarget';
+import useIsomorphicLayoutEffect from '~/core/hooks/useLayoutEffect';
+import { Align, placementAlign, placementSide, Side, transformOrigin } from '~/core/utils/placement';
+import type { AutoFocusEvent, DismissHandlers } from '~/core/utils/outsideInteraction';
+import { FinalFocus, returnFocusWithEvent, toReturnFocus } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type MenuPrimitiveContentProps = {
@@ -19,10 +21,36 @@ export type MenuPrimitiveContentProps = {
     focusManagerDisabled?: boolean;
     /** Keep the content mounted while closed (e.g. for exit animations). Inside a `Portal`, set `forceMount` on the Portal (it passes down): a closed Portal renders nothing, as in Radix. */
     forceMount?: boolean;
-} & React.HTMLAttributes<HTMLDivElement>;
+    /** Preferred side of the trigger. Overrides the Root's. A submenu always opens towards the inline end. */
+    side?: Side;
+    /** Alignment against the trigger. Overrides the Root's. */
+    align?: Align;
+    /** Distance from the trigger in px. Overrides the Root's. */
+    sideOffset?: number;
+    /** Shift along the trigger in px. Overrides the Root's. */
+    alignOffset?: number;
+    /** Element(s) to stay inside. Overrides the Root's. */
+    collisionBoundary?: Element | null | Array<Element | null>;
+    /** Space in px to keep from the boundary. Overrides the Root's. */
+    collisionPadding?: number;
+    /** Flip and shift to stay in view. Overrides the Root's `avoidCollision`. */
+    avoidCollisions?: boolean;
+    /** Keep the menu in view after its trigger scrolls away. Overrides the Root's. */
+    sticky?: boolean;
+    /** Minimum px between the arrow and the menu's corners. Overrides the Root's. */
+    arrowPadding?: number;
+    /** Called when focus is about to return on close. `preventDefault()` leaves it where it is. */
+    onCloseAutoFocus?: (event: AutoFocusEvent) => void;
+} & DismissHandlers & React.HTMLAttributes<HTMLDivElement>;
+
+type Boundary = MenuPrimitiveContentProps['collisionBoundary'];
+
+const sameBoundary = (a: Boundary, b: Boundary) => (Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((element, index) => element === b[index])
+    : a === b);
 
 const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProps>(
-    ({ children, className, initialFocus, finalFocus, focusManagerDisabled = false, forceMount = false, ...props }, propRef) => {
+    ({ children, className, initialFocus, finalFocus, focusManagerDisabled = false, forceMount = false, side, align, sideOffset, alignOffset, collisionBoundary, collisionPadding, avoidCollisions, sticky, arrowPadding, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside, ...props }, propRef) => {
         const context = useContext(MenuPrimitiveRootContext);
         const tree = Floater.useFloatingTree();
         const mergedRef = Floater.useMergeRefs([
@@ -30,6 +58,35 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
             propRef
         ]);
         const { forceMount: portalForceMount } = useContext(MenuPrimitivePortalContext);
+        const setContentPositioning = context?.setContentPositioning;
+        const contentHandlersRef = context?.contentHandlersRef;
+        // An inline array is a new one on every render: keep the first until its elements change.
+        const boundaryRef = React.useRef(collisionBoundary);
+        if (!sameBoundary(boundaryRef.current, collisionBoundary)) boundaryRef.current = collisionBoundary;
+        const stableBoundary = boundaryRef.current;
+        // The Root places the menu, so it needs the positioning props set here.
+        useIsomorphicLayoutEffect(() => {
+            const positioning = { side, align, sideOffset, alignOffset, collisionBoundary: stableBoundary, collisionPadding, avoidCollisions, sticky, arrowPadding };
+            const isSet = Object.values(positioning).some((value) => value !== undefined);
+            setContentPositioning?.(isSet ? positioning : null);
+        }, [setContentPositioning, side, align, sideOffset, alignOffset, stableBoundary, collisionPadding, avoidCollisions, sticky, arrowPadding]);
+        useIsomorphicLayoutEffect(() => {
+            if (contentHandlersRef) contentHandlersRef.current = { onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside };
+        });
+        useIsomorphicLayoutEffect(() => () => {
+            setContentPositioning?.(null);
+            if (contentHandlersRef) contentHandlersRef.current = {};
+        }, [setContentPositioning, contentHandlersRef]);
+        const isOpenRef = React.useRef(false);
+        isOpenRef.current = Boolean(context?.isOpen);
+        const onCloseAutoFocusRef = React.useRef(onCloseAutoFocus);
+        onCloseAutoFocusRef.current = onCloseAutoFocus;
+        const domReference = context?.refs.domReference;
+        const closeFocusTarget = React.useMemo(() => returnFocusWithEvent(
+            () => onCloseAutoFocusRef.current,
+            () => (domReference?.current ?? null) as HTMLElement | null,
+            () => !isOpenRef.current
+        ), [domReference]);
         if (!context) return null;
         const isOpen = context.isOpen;
         if (!context.transitionMounted && !forceMount && !portalForceMount) return null;
@@ -71,6 +128,7 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
         };
 
         const consumerStyle = (props as React.HTMLAttributes<HTMLDivElement>).style;
+        const originStyle = { '--rad-ui-floating-transform-origin': transformOrigin(context.resolvedPlacement) } as React.CSSProperties;
         const restProps = { ...props } as Record<string, unknown>;
         delete restProps.style;
         const scrollContainerStyle: React.CSSProperties = {
@@ -99,7 +157,7 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
                     (restProps.onKeyDown as React.KeyboardEventHandler<HTMLDivElement> | undefined)?.(event);
                     handleTabKey(event);
                 },
-                style: { ...consumerStyle, ...floatingStyles }
+                style: { ...originStyle, ...consumerStyle, ...floatingStyles }
             })
             : {
                 ...restProps,
@@ -111,7 +169,7 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
                 'aria-hidden': 'true',
                 ...getTransitionAttributes(context.transitionStatus),
                 // Stay visible while the exit animation runs; hidden once it's only force-mounted.
-                style: { ...consumerStyle, ...floatingStyles, visibility: context.transitionStatus === 'ending' ? undefined : 'hidden', pointerEvents: 'none' }
+                style: { ...originStyle, ...consumerStyle, ...floatingStyles, visibility: context.transitionStatus === 'ending' ? undefined : 'hidden', pointerEvents: 'none' }
             };
 
         return (
@@ -124,7 +182,7 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
                     disabled={focusManagerDisabled || !isOpen}
                     modal={blocksPage}
                     initialFocus={initialFocus ?? (isNested ? -1 : 0)}
-                    returnFocus={isNested ? false : toReturnFocus(finalFocus)}
+                    returnFocus={isNested ? false : onCloseAutoFocus && finalFocus === undefined ? closeFocusTarget : toReturnFocus(finalFocus)}
                 >
                     <div
                         ref={mergedRef}

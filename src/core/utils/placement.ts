@@ -1,5 +1,5 @@
 import type { Placement, VirtualElement, Middleware, Padding, Boundary } from '@floating-ui/react';
-import { flip, shift, limitShift, autoUpdate } from '@floating-ui/react';
+import { flip, shift, limitShift, size, autoUpdate } from '@floating-ui/react';
 import type * as React from 'react';
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
@@ -135,3 +135,42 @@ export const anchorTracking = (disableAnchorTracking?: boolean) =>
         autoUpdate(reference as Element, floating, update, disableAnchorTracking
             ? { elementResize: false, layoutShift: false, animationFrame: false }
             : undefined);
+
+/**
+ * Sets `--rad-ui-floating-available-width/height` (room left before the boundary) and
+ * `--rad-ui-floating-reference-width/height` (the trigger's size) on the floating element,
+ * the same variables Select and Combobox set.
+ */
+export const setSizeVariables = (floating: HTMLElement, values: {
+    availableWidth: number;
+    availableHeight: number;
+    reference: { width: number; height: number };
+}) => {
+    floating.style.setProperty('--rad-ui-floating-available-width', `${Math.max(0, values.availableWidth)}px`);
+    floating.style.setProperty('--rad-ui-floating-available-height', `${Math.max(0, values.availableHeight)}px`);
+    floating.style.setProperty('--rad-ui-floating-reference-width', `${values.reference.width}px`);
+    floating.style.setProperty('--rad-ui-floating-reference-height', `${values.reference.height}px`);
+};
+
+/** Middleware that only publishes the size variables; it never resizes the element itself. */
+export const sizeVariables = ({ padding, boundary }: { padding?: Padding; boundary?: Element[] } = {}): Middleware => size({
+    padding,
+    ...(boundary && boundary.length > 0 ? { boundary, altBoundary: true } : {}),
+    apply: ({ availableWidth, availableHeight, rects, elements }) => setSizeVariables(elements.floating, {
+        availableWidth,
+        availableHeight,
+        reference: rects.reference
+    })
+});
+
+/** The point a popup should scale from: the edge that touches its trigger. */
+export const transformOrigin = (placement?: string): string => {
+    const side = placementSide(placement) ?? 'bottom';
+    const align = placementAlign(placement) ?? 'center';
+    if (side === 'top' || side === 'bottom') {
+        const x = align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
+        return `${x} ${side === 'top' ? 'bottom' : 'top'}`;
+    }
+    const y = align === 'start' ? 'top' : align === 'end' ? 'bottom' : 'center';
+    return `${side === 'left' ? 'right' : 'left'} ${y}`;
+};

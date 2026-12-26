@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import type { PopupHandle } from '~/core/utils/popupHandle';
 import { hoverCardHandleControls } from '../contexts/hoverCardHandleControls';
-import { anchorTracking, collisionMiddleware, ContentPositioning, samePositioning, toPlacement } from '~/core/utils/placement';
+import { anchorTracking, collisionMiddleware, ContentPositioning, samePositioning, sizeVariables, toPlacement } from '~/core/utils/placement';
 import { useFloatingAnchor } from '~/core/hooks/useFloatingAnchor';
 import { callOpenChange, createOpenChangeDetails, fromFloatingReason, OpenChangeDetails, OpenChangeReason } from '~/core/utils/openChangeDetails';
 import { usePopupActions, PopupActions } from '~/core/hooks/usePopupActions';
@@ -100,7 +100,8 @@ const HoverCardRoot = forwardRef<HoverCardRootElement, HoverCardRootProps>(({ ch
                 boundary: filteredBoundary,
                 sticky: positioning.sticky,
                 aligned: Boolean(positioning.align && positioning.align !== 'center')
-            })
+            }),
+            sizeVariables({ padding: collisionPadding, boundary: filteredBoundary })
         ],
         whileElementsMounted: anchorTracking(positioning.disableAnchorTracking)
     });

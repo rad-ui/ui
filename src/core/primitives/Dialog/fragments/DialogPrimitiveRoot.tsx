@@ -12,6 +12,7 @@ import { callOpenChange, createOpenChangeDetails, fromFloatingReason, OpenChange
 import { usePopupActions, PopupActions } from '~/core/hooks/usePopupActions';
 import { stateData } from '~/core/utils/stateAttributes';
 import { useHandleTriggerId } from '~/core/utils/popupHandle';
+import { allowsClose, allowsOutsidePress, DismissHandlers } from '~/core/utils/outsideInteraction';
 
 const noop = () => {};
 
@@ -113,8 +114,20 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
         setIsOpen(open);
         if (!open) handle?.close();
     };
+    const contentHandlersRef = React.useRef<DismissHandlers>({});
+    // The overlay's click follows the press the Content's handlers already saw: respect their answer.
+    const outsidePressPreventedRef = React.useRef(false);
+    const handleOutsidePress = (event: MouseEvent) => {
+        const allowed = allowsOutsidePress(contentHandlersRef.current, event);
+        outsidePressPreventedRef.current = !allowed;
+        return allowed;
+    };
     const handleOverlayClick = () => {
         if (disablePointerDismissal || !dismissOnOutsidePress) return;
+        if (outsidePressPreventedRef.current) {
+            outsidePressPreventedRef.current = false;
+            return;
+        }
         onClickOutside();
         handleOpenChange(false, 'outside-press');
     };
@@ -123,13 +136,17 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
         elements: handleState?.trigger ? { reference: handleState.trigger } : undefined,
         open: isOpen,
         nodeId,
-        onOpenChange: (nextOpen, event, reason) => handleOpenChange(nextOpen, fromFloatingReason(reason), event)
+        onOpenChange: (nextOpen, event, reason) => {
+            const changeReason = fromFloatingReason(reason);
+            if (!nextOpen && !allowsClose(contentHandlersRef.current, changeReason, event)) return;
+            handleOpenChange(nextOpen, changeReason, event);
+        }
     });
 
     const dismiss = Floater.useDismiss(floaterContext, {
         bubbles: false,
         escapeKey: !disablePointerDismissal && isTopModal,
-        outsidePress: !disablePointerDismissal && dismissOnOutsidePress && isTopModal,
+        outsidePress: !disablePointerDismissal && dismissOnOutsidePress && isTopModal ? handleOutsidePress : false,
     });
     const role = Floater.useRole(floaterContext, { role: 'dialog' });
 
@@ -141,7 +158,7 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
     usePopupActions(actionsRef, () => handleOpenChange(false, 'imperative-action'));
 
     useHandleTriggerId(handle, triggerId, defaultTriggerId, Boolean(isOpen));
-    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal };
+    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal, contentHandlersRef };
     const content = typeof children === 'function' ? children({ payload: handleState?.payload }) : children;
     return (
         <DialogNestingContext.Provider value={nesting}>
