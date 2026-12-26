@@ -117,7 +117,9 @@ test('NumberField: dragging the scrub area steps the value', async ({ page }) =>
 
 test.describe('swipes', () => {
     inEveryMode('a drag down closes it, a short one does not', 'Drawer', { props: { defaultOpen: true } }, async (page) => {
-        const title = (await page.getByText('Words').boundingBox())!;
+        // Firefox's default fonts make it taller, and half its height is what closes it: fix the size.
+        await page.addStyleTag({ content: '.drawer { box-sizing: border-box; height: 160px }' });
+        const title = (await page.getByTestId('content').boundingBox())!;
         const drag = async (distance: number) => {
             await page.mouse.move(title.x + 300, title.y + 5);
             await page.mouse.down();

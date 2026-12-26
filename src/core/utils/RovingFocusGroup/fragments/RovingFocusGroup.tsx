@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useId, useRef } from 'react';
+import React, { useState, useId, useRef } from 'react';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import Primitive from '~/core/primitives/Primitive';
 
 import { RovingFocusGroupContext } from '../context/RovingFocusGroupContext';
@@ -120,7 +121,8 @@ const RovingFocusGroup = ({
         });
     }, [getOrderedItems]);
 
-    useEffect(() => {
+    // Before paint, so there is no moment without a tab stop.
+    useLayoutEffect(() => {
         syncTabStop();
     }, [focusItems, focusedItemId, syncTabStop]);
 

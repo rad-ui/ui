@@ -228,6 +228,7 @@ test.describe('items that change', () => {
     test('Combobox: an item with its own display is still filtered out', async ({ page }) => {
         await openFixture(page, 'StyledItems');
         await page.getByTestId('trigger').click();
+        await expect(page.getByLabel('Search')).toBeFocused();
         await page.keyboard.type('ban');
         await expect(page.getByRole('option', { name: 'Apple' })).toBeHidden();
     });

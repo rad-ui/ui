@@ -296,11 +296,14 @@ test.describe('dragging', () => {
         await page.mouse.down();
         await page.mouse.move(box.x + 84, box.y + 50, { steps: 4 });
         await page.mouse.up();
-        const dragged = Number(await handle.getAttribute('aria-valuenow'));
-        expect(dragged).toBeGreaterThan(start + 10);
+        // The last move is applied on the next frame.
+        const value = async () => Number(await handle.getAttribute('aria-valuenow'));
+        await expect.poll(value).toBeGreaterThan(start + 10);
+        await expect(handle).not.toHaveAttribute('data-dragging');
+        const dragged = await value();
         await handle.focus();
         await page.keyboard.press('ArrowLeft');
-        expect(Number(await handle.getAttribute('aria-valuenow'))).toBeLessThan(dragged);
+        await expect.poll(value).toBeLessThan(dragged);
     });
     inEveryMode('the thumb and the track scroll the viewport', 'ScrollArea', {}, async (page) => {
         const thumb = (await page.getByTestId('thumb').boundingBox())!;

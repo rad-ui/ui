@@ -1,8 +1,9 @@
-import React, { forwardRef, useContext, useEffect, useId, useRef } from 'react';
+import React, { forwardRef, useContext, useId, useRef } from 'react';
 
 import ButtonPrimitive from '~/core/primitives/Button';
 import Primitive from '~/core/primitives/Primitive';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 
@@ -81,7 +82,7 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
     const tabIndex = disableTabIndexing ? 0 : !isDisabled && isSelected ? 0 : -1;
 
     // Register this item with the parent group on mount only
-    useEffect(() => {
+    useLayoutEffect(() => {
         registerItemRef(registrationId, itemRef);
         addFocusItem(registrationId);
         
@@ -94,7 +95,7 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
     // An item disabled while it is the tab stop hands it to an enabled one, and the first item
     // enabled in a disabled group takes it.
     const wasUnavailableRef = useRef(false);
-    useEffect(() => {
+    useLayoutEffect(() => {
         const unavailable = !itemRef.current || isItemDisabled(itemRef.current);
         if (unavailable !== wasUnavailableRef.current) syncTabStop();
         wasUnavailableRef.current = unavailable;
