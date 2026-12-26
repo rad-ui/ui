@@ -1,6 +1,7 @@
 import React from 'react';
 import Combobox from '../Combobox';
 import SandboxEditor from '~/components/tools/SandboxEditor/SandboxEditor';
+import { VirtualRows, LONG_LIST } from './VirtualRows';
 
 // More on how to set up stories at: https://storybook.js.org/docs/react/writing-stories/introduction#default-export
 export default {
@@ -88,3 +89,92 @@ export const Multiple = () => {
         </SandboxEditor>
     );
 };
+
+export const Virtualized = () => {
+    const [value, setValue] = React.useState('Option 7000');
+    return (
+        <SandboxEditor>
+            <Combobox.Root virtualized items={LONG_LIST} value={value} onValueChange={setValue} name="option">
+                <Combobox.Trigger aria-label="Option"><Combobox.Value placeholder="Pick one of 10,000" /></Combobox.Trigger>
+                <Combobox.Portal>
+                    <Combobox.Content>
+                        <Combobox.Search aria-label="Search options" />
+                        <VirtualRows parts={Combobox} />
+                        <Combobox.Empty>No option matches</Combobox.Empty>
+                    </Combobox.Content>
+                </Combobox.Portal>
+            </Combobox.Root>
+        </SandboxEditor>
+    );
+};
+
+export const Inline = () => (
+    <SandboxEditor>
+        <Combobox.Root inline>
+            <Combobox.Search aria-label="Search languages" placeholder="Search languages" />
+            <Combobox.Content aria-label="Languages">
+                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => <Combobox.Item key={name} value={name}>{name}</Combobox.Item>)}
+            </Combobox.Content>
+        </Combobox.Root>
+    </SandboxEditor>
+);
+
+export const InlineWithoutSearch = () => (
+    <SandboxEditor>
+        <Combobox.Root inline multiple defaultValue={['Go']}>
+            <Combobox.Content aria-label="Languages">
+                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => <Combobox.Item key={name} value={name}>{name}</Combobox.Item>)}
+            </Combobox.Content>
+        </Combobox.Root>
+    </SandboxEditor>
+);
+
+const EMOJI = [
+    ['😀 grin', '😂 joy', '😍 love', '😎 cool'],
+    ['🐶 dog', '🐱 cat', '🦊 fox', '🐼 panda'],
+    ['🍎 apple', '🍌 banana', '🍒 cherry']
+];
+
+const EmojiGrid = ({ dir }: { dir?: 'ltr' | 'rtl' }) => (
+    <SandboxEditor>
+        <Combobox.Root grid dir={dir}>
+            <Combobox.Trigger aria-label="Emoji"><Combobox.Value placeholder="Pick an emoji" /></Combobox.Trigger>
+            <Combobox.Portal>
+                <Combobox.Content>
+                    <Combobox.Search aria-label="Search emoji" />
+                    {EMOJI.map((row) => (
+                        <Combobox.Row key={row[0]}>
+                            {row.map((entry) => (
+                                <Combobox.Item key={entry} value={entry} label={entry} aria-label={entry.split(' ')[1]}>{entry.split(' ')[0]}</Combobox.Item>
+                            ))}
+                        </Combobox.Row>
+                    ))}
+                    <Combobox.Empty>No emoji</Combobox.Empty>
+                </Combobox.Content>
+            </Combobox.Portal>
+        </Combobox.Root>
+    </SandboxEditor>
+);
+export const Grid = () => <EmojiGrid />;
+export const GridRtl = () => <EmojiGrid dir="rtl" />;
+
+export const ChipParts = () => (
+    <SandboxEditor>
+        <Combobox.Root multiple defaultValue={['TypeScript', 'Go']}>
+            <Combobox.Trigger aria-label="Languages">Languages</Combobox.Trigger>
+            <Combobox.Chips>
+                {(chip) => (
+                    <Combobox.Chip>
+                        <strong>{chip.label}</strong>
+                        <Combobox.ChipRemove />
+                    </Combobox.Chip>
+                )}
+            </Combobox.Chips>
+            <Combobox.Portal>
+                <Combobox.Content>
+                    {['TypeScript', 'Go', 'Rust', 'Python'].map((name) => <Combobox.Item key={name} value={name}>{name}</Combobox.Item>)}
+                </Combobox.Content>
+            </Combobox.Portal>
+        </Combobox.Root>
+    </SandboxEditor>
+);

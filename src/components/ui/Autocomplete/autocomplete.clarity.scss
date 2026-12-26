@@ -107,3 +107,13 @@
         opacity: 0;
     }
 }
+
+.rad-ui-autocomplete-row {
+    display: flex;
+
+    .rad-ui-autocomplete-item {
+        flex: 1;
+        justify-content: center;
+        padding: var(--rad-ui-control-padding-y-md);
+    }
+}
