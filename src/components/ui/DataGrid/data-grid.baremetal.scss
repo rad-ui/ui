@@ -1,0 +1,12 @@
+/* stylelint-disable at-rule-no-unknown */
+@use "src/design-systems/baremetal/scope" as baremetal;
+
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-root) { @include baremetal.surface; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-header-row, .rad-ui-data-grid-row) { background: var(--rad-ui-baremetal-white) !important; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-column, .rad-ui-data-grid-cell) { @include baremetal.divider; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-column) { @include baremetal.title-text; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-row:hover) { background: var(--rad-ui-baremetal-muted) !important; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-row[data-state="selected"]) { @include baremetal.checked-item; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-resize-handle)::before { background: var(--rad-ui-baremetal-black) !important; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-checkbox) { @include baremetal.square-control; }
+#{baremetal.$theme-root} :where(.rad-ui-data-grid-empty, .rad-ui-data-grid-loading) { @include baremetal.body-text; }
