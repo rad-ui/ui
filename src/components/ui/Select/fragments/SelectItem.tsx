@@ -2,7 +2,8 @@
 import clsx from 'clsx';
 import React, { useContext } from 'react';
 import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
-import { SelectRootContext } from '../contexts/SelectRootContext';
+import { SelectLabelProbeContext, SelectRootContext } from '../contexts/SelectRootContext';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { getItemText, findItemTextPart, markAsComboboxItemPart } from '~/core/primitives/Combobox/utils/itemLabels';
 
 type SelectItemElement = React.ElementRef<typeof ComboboxPrimitive.Item>;
@@ -11,10 +12,16 @@ export type SelectItemProps = React.ComponentPropsWithoutRef<typeof ComboboxPrim
 };
 
 const SelectItem = React.forwardRef<SelectItemElement, SelectItemProps>(({ customRootClass, children, className, value, label, disabled, ...props }, forwardedRef) => {
-    const { rootClass } = useContext(SelectRootContext);
+    const { rootClass, reportItemLabel } = useContext(SelectRootContext);
+    const isProbe = useContext(SelectLabelProbeContext);
     const itemLabel = label || getItemText(children).trim() || value;
     // With a Select.ItemText the parts are laid out by the caller; otherwise all children are the text.
     const hasItemText = findItemTextPart(children) !== null;
+
+    useLayoutEffect(() => {
+        if (isProbe) reportItemLabel?.(value, itemLabel);
+    }, [isProbe, reportItemLabel, value, itemLabel]);
+    if (isProbe) return null;
 
     return (
         <ComboboxPrimitive.Item

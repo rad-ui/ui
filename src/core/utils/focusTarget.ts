@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { AutoFocusEvent, createAutoFocusEvent } from '~/core/utils/outsideInteraction';
 
 /**
  * Where focus goes when a popup closes: `true` its trigger (default), `false` nowhere,
@@ -37,3 +38,25 @@ export const focusFinal = (finalFocus: FinalFocus | undefined, trigger: HTMLElem
     }
     (finalFocus.current ?? trigger)?.focus();
 };
+
+/**
+ * `returnFocus` for floating-ui that asks `onCloseAutoFocus` first. When it's prevented, focus
+ * stays wherever the handler left it. `isClosing` skips reads floating-ui makes while still open.
+ */
+export const returnFocusWithEvent = (
+    getHandler: () => ((event: AutoFocusEvent) => void) | undefined,
+    getTarget: () => HTMLElement | null,
+    isClosing: () => boolean
+): React.MutableRefObject<HTMLElement | null> => ({
+    get current() {
+        const target = getTarget();
+        const handler = getHandler();
+        if (!handler || !isClosing()) return target;
+        const event = createAutoFocusEvent();
+        handler(event);
+        if (!event.defaultPrevented) return target;
+        const active = document.activeElement;
+        return active instanceof HTMLElement ? active : null;
+    },
+    set current(_value) {}
+});

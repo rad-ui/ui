@@ -12,7 +12,7 @@ import {
 import { PopoverPrimitivePortalContext } from '../context/PopoverPrimitivePortalContext';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import { useStableAnchor } from '~/core/hooks/useFloatingAnchor';
-import type { CollisionAvoidance, FloatingAnchor, PositionMethod } from '~/core/utils/placement';
+import { CollisionAvoidance, FloatingAnchor, PositionMethod, transformOrigin } from '~/core/utils/placement';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type PopoverFocusTarget = boolean | React.RefObject<HTMLElement | null> | (() => boolean | void | HTMLElement | null);
@@ -270,6 +270,7 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
         ...getTransitionAttributes(transition.status),
         style: {
             ...floatingStyles,
+            '--rad-ui-floating-transform-origin': transformOrigin(resolvedPlacement),
             outline: 'none',
             visibility: isOpen && !isPositioned ? 'hidden' : undefined,
             // Closed content still on screen (exit animation, forceMount) can't be clicked.

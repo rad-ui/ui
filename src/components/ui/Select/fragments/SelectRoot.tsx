@@ -3,6 +3,7 @@ import React from 'react';
 import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { SelectRootContext } from '../contexts/SelectRootContext';
+import { findItemLabel, labelFromItems } from '~/core/primitives/Combobox/utils/itemLabels';
 import FieldContext, { useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
 
 const COMPONENT_NAME = 'Select';
@@ -24,6 +25,28 @@ const SelectRoot = React.forwardRef<SelectRootElement, SelectRootProps>(
             setUncontrolledValue(next);
             onValueChange?.(next);
         }, [onValueChange]);
+        // Items rendered by your own components: the selected one's label comes from the probe in Select.Portal.
+        const selectedValues = (Array.isArray(currentValue) ? currentValue : [currentValue]).filter((entry): entry is string => Boolean(entry));
+        const needsLabelProbe = selectedValues.some((entry) => labelFromItems(props.items, entry) === null && findItemLabel(children, entry) === null);
+        const probedLabelsRef = React.useRef<Record<string, string>>({});
+        const selectedValuesRef = React.useRef(selectedValues);
+        selectedValuesRef.current = selectedValues;
+        const [probeVersion, bumpProbeVersion] = React.useReducer((current: number) => current + 1, 0);
+        const reportItemLabel = React.useCallback((itemValue: string, label: string) => {
+            if (probedLabelsRef.current[itemValue] === label) return;
+            probedLabelsRef.current[itemValue] = label;
+            // Every item reports, but only a selected one changes what the trigger shows.
+            if (selectedValuesRef.current.includes(itemValue)) bumpProbeVersion();
+        }, []);
+        const items = React.useMemo(() => {
+            if (!needsLabelProbe) return props.items;
+            const own = Array.isArray(props.items)
+                ? Object.fromEntries(props.items.map((item) => [item.value, item.label]))
+                : props.items;
+            return { ...probedLabelsRef.current, ...own };
+            // probeVersion stands for the ref's contents.
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [needsLabelProbe, probeVersion, props.items]);
         const baseId = React.useId();
         const [hasLabel, setHasLabel] = React.useState(false);
         const labelContext = React.useMemo(() => ({
@@ -34,8 +57,10 @@ const SelectRoot = React.forwardRef<SelectRootElement, SelectRootProps>(
             setHasLabel,
             onFieldFocus: fieldInteraction.onFocus,
             onFieldBlur: fieldInteraction.onBlur,
-            fieldStateAttributes: fieldInteraction.stateAttributes
-        }), [rootClass, baseId, hasLabel, fieldInteraction.onFocus, fieldInteraction.onBlur, fieldInteraction.stateAttributes]);
+            fieldStateAttributes: fieldInteraction.stateAttributes,
+            needsLabelProbe,
+            reportItemLabel
+        }), [needsLabelProbe, reportItemLabel, rootClass, baseId, hasLabel, fieldInteraction.onFocus, fieldInteraction.onBlur, fieldInteraction.stateAttributes]);
         // Inside Field.Root, take the field's name, required and disabled state.
         const field = React.useContext(FieldContext);
         const fieldProps = field ? {
@@ -52,6 +77,7 @@ const SelectRoot = React.forwardRef<SelectRootElement, SelectRootProps>(
                     sideOffset={sideOffset}
                     ref={forwardedRef}
                     {...props}
+                    items={items}
                     {...fieldProps}
                     onValueChange={handleValueChange}
                 >

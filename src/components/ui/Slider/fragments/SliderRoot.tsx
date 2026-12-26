@@ -293,7 +293,7 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
                 ref={mergedRef}
                 className={clsx(rootClass, className)}
                 data-slider-root={rootClass}
-                data-disabled={disabled}
+                data-disabled={disabled || undefined}
                 data-orientation={orientation}
                 data-dragging={isDragging ? '' : undefined}
                 // With a Slider.Label the root is a group named by it, so the label and thumbs read together.

@@ -3,6 +3,21 @@
 import React from 'react';
 import type { ActiveIndexStore } from '~/core/utils/activeIndexStore';
 import type { TransitionStatus } from '~/core/hooks/useTransitionStatus';
+import type { Align, Side } from '~/core/utils/placement';
+import type { DismissHandlers } from '~/core/utils/outsideInteraction';
+
+/** Positioning a menu's Content asks its Root (or Sub) for. */
+export type MenuContentPositioning = {
+  side?: Side;
+  align?: Align;
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionBoundary?: Element | null | Array<Element | null>;
+  collisionPadding?: number;
+  avoidCollisions?: boolean;
+  sticky?: boolean;
+  arrowPadding?: number;
+};
 
 export interface MenuPrimitiveRootPrimitiveContextProps {
   isOpen: boolean;
@@ -43,6 +58,10 @@ export interface MenuPrimitiveRootPrimitiveContextProps {
   modal?: boolean;
   /** Registers `Menu.Arrow`'s element so positioning can place it. */
   setArrowNode?: (node: SVGSVGElement | null) => void;
+  /** Content reports its positioning props here. */
+  setContentPositioning?: React.Dispatch<React.SetStateAction<MenuContentPositioning | null>>;
+  /** Content's dismiss handlers, read when the menu is about to close. */
+  contentHandlersRef?: React.MutableRefObject<DismissHandlers>;
 }
 
 const MenuPrimitiveRootPrimitiveContext = React.createContext<MenuPrimitiveRootPrimitiveContextProps|null>(null);

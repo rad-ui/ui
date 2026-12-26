@@ -6,7 +6,7 @@ import { createDataAttributes } from '~/core/hooks/createDataAttribute';
 import { HoverCardPortalContext } from '../contexts/HoverCardPortalContext';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
-import { Align, CollisionAvoidance, FloatingAnchor, placementAlign, placementSide, PositionMethod, Side } from '~/core/utils/placement';
+import { Align, CollisionAvoidance, FloatingAnchor, placementAlign, placementSide, PositionMethod, Side, transformOrigin } from '~/core/utils/placement';
 import { useStableAnchor } from '~/core/hooks/useFloatingAnchor';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -85,13 +85,14 @@ const HoverCardContent = forwardRef<HoverCardContentElement, HoverCardContentPro
         data-side={placementSide(resolvedPlacement)}
         data-align={placementAlign(resolvedPlacement)}
         style={{
+            '--rad-ui-floating-transform-origin': transformOrigin(resolvedPlacement),
             // Your styles first: positioning must win, or the card loses its place.
             ...style,
             ...floatingStyles,
             // Stay visible while the exit animation runs.
             visibility: isOpen || ending ? undefined : 'hidden',
             pointerEvents: isOpen ? undefined : 'none'
-        }}
+        } as React.CSSProperties}
         {...dataAttributes}
         {...getFloatingProps({
             'data-slot': 'hover-card-content',
