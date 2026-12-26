@@ -1,0 +1,283 @@
+// Neutral surface, border and text aliases, like Table: a grid reads as a data surface whatever
+// the Theme accent is. Sizes, pinning and the sticky header come from the component; this file
+// only paints. Pinned cells and the header scroll over other cells, so their backgrounds must be
+// opaque: a row owns its background and its pinned cells inherit it.
+.rad-ui-data-grid-root {
+    --rad-ui-data-grid-font-size: var(--rad-ui-component-font-size-dense);
+    --rad-ui-data-grid-cell-padding-y: var(--rad-ui-spacing-2);
+    --rad-ui-data-grid-cell-padding-x: var(--rad-ui-spacing-3);
+    --rad-ui-data-grid-divider: var(--rad-ui-border-soft);
+    --rad-ui-data-grid-background: var(--rad-ui-surface-panel);
+    --rad-ui-data-grid-selected-background: color-mix(in oklab, var(--rad-ui-color-accent-800) 14%, var(--rad-ui-surface-panel));
+
+    box-sizing: border-box;
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-default);
+    border-radius: var(--rad-ui-panel-radius-md);
+    background-color: var(--rad-ui-data-grid-background);
+    color: var(--rad-ui-text-primary);
+    font-size: var(--rad-ui-data-grid-font-size);
+    line-height: var(--rad-ui-component-line-height-normal);
+    font-variant-numeric: tabular-nums;
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.rad-ui-data-grid-header-row,
+.rad-ui-data-grid-row {
+    // On the row, so the line runs on past the last column when the grid is wider than them.
+    border-bottom: var(--rad-ui-border-width-default) solid var(--rad-ui-data-grid-divider);
+    background-color: var(--rad-ui-data-grid-background);
+}
+
+.rad-ui-data-grid-header-row {
+    border-bottom-color: var(--rad-ui-border-default);
+}
+
+.rad-ui-data-grid-column,
+.rad-ui-data-grid-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: var(--rad-ui-data-grid-cell-padding-y) var(--rad-ui-data-grid-cell-padding-x);
+    background-color: inherit;
+
+    &[data-align="center"] {
+        justify-content: center;
+    }
+
+    &[data-align="end"] {
+        justify-content: flex-end;
+        text-align: end;
+    }
+
+    // The line between pinned and scrolling columns.
+    &[data-pinned="start"][data-pinned-edge] {
+        border-inline-end: var(--rad-ui-border-width-default) solid var(--rad-ui-border-default);
+    }
+
+    &[data-pinned="end"][data-pinned-edge] {
+        border-inline-start: var(--rad-ui-border-width-default) solid var(--rad-ui-border-default);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow-inset);
+    }
+}
+
+.rad-ui-data-grid-cell {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.rad-ui-data-grid-column {
+    color: var(--rad-ui-text-secondary);
+    font-weight: var(--rad-ui-component-font-weight-semibold);
+    white-space: nowrap;
+}
+
+.rad-ui-data-grid-sort-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rad-ui-density-gap-sm);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rad-ui-control-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    // The whole header sorts, not only its text.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:hover {
+        color: var(--rad-ui-text-primary);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: none;
+
+        &::before {
+            box-shadow: var(--rad-ui-focus-ring-shadow-inset);
+        }
+    }
+}
+
+// Two triangles, so a sortable column shows it before anyone sorts by it.
+.rad-ui-data-grid-sort-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rad-ui-density-gap-xs);
+    flex-shrink: 0;
+
+    &::before {
+        content: "";
+        width: var(--rad-ui-spacing-2);
+        height: var(--rad-ui-spacing-3);
+        background: currentcolor;
+        clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
+        opacity: 0.4;
+    }
+
+    &[data-sort-direction]::before {
+        opacity: 1;
+    }
+
+    &[data-sort-direction="ascending"]::before {
+        clip-path: polygon(50% 0, 100% 40%, 0 40%);
+    }
+
+    &[data-sort-direction="descending"]::before {
+        clip-path: polygon(0 60%, 100% 60%, 50% 100%);
+    }
+
+    &[data-sort-priority]::after {
+        content: attr(data-sort-priority);
+        font-size: var(--rad-ui-component-font-size-xs);
+    }
+}
+
+.rad-ui-data-grid-resize-handle {
+    position: absolute;
+    inset-block: 0;
+    width: var(--rad-ui-spacing-3);
+    cursor: col-resize;
+
+    &[data-edge="end"] {
+        inset-inline-end: 0;
+    }
+
+    &[data-edge="start"] {
+        inset-inline-start: 0;
+    }
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 25%;
+        width: var(--rad-ui-border-width-default);
+        background: var(--rad-ui-border-default);
+        transition: background-color var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+    }
+
+    &[data-edge="end"]::before {
+        inset-inline-end: 0;
+    }
+
+    &[data-edge="start"]::before {
+        inset-inline-start: 0;
+    }
+
+    &:hover::before,
+    &:focus-visible::before,
+    &[data-dragging]::before {
+        inset-block: 0;
+        width: var(--rad-ui-border-width-2);
+        background: var(--rad-ui-focus-ring-color);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow-inset);
+    }
+}
+
+.rad-ui-data-grid-row {
+    &:hover {
+        background-color: var(--rad-ui-surface-hover);
+    }
+
+    &[data-state="selected"] {
+        background-color: var(--rad-ui-data-grid-selected-background);
+    }
+
+    &[data-disabled] {
+        color: var(--rad-ui-disabled-text);
+        font-style: italic;
+    }
+}
+
+.rad-ui-data-grid-checkbox {
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: var(--rad-ui-icon-size-sm);
+    height: var(--rad-ui-icon-size-sm);
+    padding: 0;
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-strong);
+    border-radius: var(--rad-ui-radius-sm);
+    background-color: var(--rad-ui-surface-canvas);
+    color: var(--rad-ui-text-inverse);
+    cursor: pointer;
+
+    &[data-state="checked"],
+    &[data-state="indeterminate"] {
+        border-color: var(--rad-ui-color-accent-800);
+        background-color: var(--rad-ui-color-accent-800);
+    }
+
+    // Drawn with borders, which forced colours keep.
+    &[data-state="checked"]::before {
+        content: "";
+        width: var(--rad-ui-spacing-1);
+        height: var(--rad-ui-spacing-2);
+        border: solid currentcolor;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-1px) rotate(45deg);
+    }
+
+    &[data-state="indeterminate"]::before {
+        content: "";
+        width: var(--rad-ui-spacing-2);
+        border-top: 2px solid currentcolor;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow-outset);
+    }
+
+    &[data-disabled] {
+        border-color: var(--rad-ui-disabled-border);
+        background-color: var(--rad-ui-disabled-background);
+        cursor: not-allowed;
+    }
+}
+
+.rad-ui-data-grid-empty,
+.rad-ui-data-grid-loading {
+    padding: var(--rad-ui-spacing-6) var(--rad-ui-spacing-4);
+    color: var(--rad-ui-text-secondary);
+    text-align: center;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow-inset);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rad-ui-data-grid-resize-handle::before {
+        transition: none;
+    }
+}
+
+// A selected row is only a fill, which forced colours remove.
+@media (forced-colors: active) {
+    .rad-ui-data-grid-row[data-state="selected"] .rad-ui-data-grid-cell {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+    }
+}
