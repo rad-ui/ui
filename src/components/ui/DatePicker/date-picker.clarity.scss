@@ -1,0 +1,176 @@
+.rad-ui-date-picker-root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rad-ui-density-gap-sm);
+    box-sizing: border-box;
+    min-height: var(--rad-ui-control-height-lg);
+    max-width: 100%;
+    padding-inline: var(--rad-ui-control-padding-x-md);
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-field-border);
+    border-radius: var(--rad-ui-control-radius-md);
+    background-color: var(--rad-ui-field-background);
+    color: var(--rad-ui-text-primary);
+    font-family: var(--rad-ui-font-sans);
+    font-size: var(--rad-ui-component-font-size-sm);
+    box-shadow: var(--rad-ui-control-shadow);
+
+    &:focus-within {
+        border-color: var(--rad-ui-border-strong);
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+
+    &[data-invalid] {
+        border-color: var(--rad-ui-field-invalid);
+    }
+
+    &[data-disabled] {
+        border-color: var(--rad-ui-disabled-border);
+        background-color: var(--rad-ui-disabled-background);
+        box-shadow: none;
+        opacity: 0.6;
+    }
+}
+
+// Two inputs in a range, with room for a dash between them.
+.rad-ui-date-picker-input {
+    display: inline-flex;
+
+    &[data-part="end"]::before {
+        content: '–';
+        margin-inline-end: var(--rad-ui-density-gap-sm);
+        color: var(--rad-ui-text-muted);
+    }
+}
+
+.rad-ui-date-picker-segments {
+    display: inline-flex;
+    align-items: center;
+}
+
+.rad-ui-date-picker-segment {
+    box-sizing: content-box;
+    width: 2ch;
+    padding: var(--rad-ui-density-gap-xs);
+    border: 0;
+    border-radius: var(--rad-ui-control-radius-sm);
+    background: transparent;
+    color: var(--rad-ui-text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: transparent;
+    outline: none;
+
+    &[data-type="year"] {
+        width: 4ch;
+    }
+
+    // Letters are wider than digits: "mm", "yyyy".
+    &[data-placeholder] {
+        width: 3.25ch;
+
+        &[data-type="year"] {
+            width: 5ch;
+        }
+    }
+
+    &::placeholder {
+        color: var(--rad-ui-field-placeholder);
+        opacity: 1;
+    }
+
+    // The whole number is edited at once, so the segment itself shows the focus.
+    &:focus {
+        background-color: var(--rad-ui-surface-inverse);
+        color: var(--rad-ui-text-inverse);
+        box-shadow: none;
+
+        &::placeholder {
+            color: var(--rad-ui-text-inverse);
+        }
+
+        &::selection {
+            background-color: transparent;
+        }
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+
+    // iOS zooms into inputs with smaller text.
+    @media (pointer: coarse) {
+        font-size: var(--rad-ui-component-font-size-md);
+    }
+}
+
+.rad-ui-date-picker-literal {
+    color: var(--rad-ui-text-muted);
+}
+
+.rad-ui-date-picker-trigger,
+.rad-ui-date-picker-clear,
+.rad-ui-date-picker-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--rad-ui-control-height-xs);
+    height: var(--rad-ui-control-height-xs);
+    padding: 0 var(--rad-ui-density-gap-sm);
+    border: 0;
+    border-radius: var(--rad-ui-control-radius-sm);
+    background: transparent;
+    color: var(--rad-ui-text-muted);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: var(--rad-ui-surface-hover);
+        color: var(--rad-ui-text-primary);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.rad-ui-date-picker-value[data-placeholder] {
+    color: var(--rad-ui-field-placeholder);
+}
+
+.rad-ui-date-picker-content {
+    box-sizing: border-box;
+    max-width: calc(100vw - var(--rad-ui-overlay-viewport-gutter));
+    padding: var(--rad-ui-spacing-3);
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-soft);
+    border-radius: var(--rad-ui-panel-radius-md);
+    background-color: var(--rad-ui-surface-canvas);
+    color: var(--rad-ui-text-primary);
+    box-shadow: var(--rad-ui-shadow-lg);
+    outline: none;
+    transition: opacity var(--rad-ui-motion-duration-fast) var(--rad-ui-motion-easing-standard);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+        opacity: 0;
+    }
+}
+
+.rad-ui-date-picker-arrow {
+    fill: var(--rad-ui-surface-canvas);
+    stroke: var(--rad-ui-border-soft);
+}
+
+@media (forced-colors: active) {
+    .rad-ui-date-picker-segment:focus {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+    }
+}

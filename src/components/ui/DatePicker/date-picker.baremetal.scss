@@ -1,0 +1,41 @@
+/* stylelint-disable at-rule-no-unknown */
+@use "src/design-systems/baremetal/scope" as baremetal;
+
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-root) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--rad-ui-baremetal-black);
+    background: var(--rad-ui-baremetal-white);
+    color: var(--rad-ui-baremetal-black);
+
+    &[data-invalid] { border-width: 2px; }
+    &[data-disabled] { color: var(--rad-ui-baremetal-disabled); }
+}
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-segments) { display: inline-flex; align-items: center; }
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-segment) {
+    box-sizing: content-box;
+    width: 3.5ch;
+    padding: 0.125rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+
+    &[data-type="year"] { width: 5ch; }
+    &:focus { outline: none; background: var(--rad-ui-baremetal-black); color: var(--rad-ui-baremetal-white); }
+    &:focus::selection { background: transparent; }
+}
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-input[data-part="end"])::before { content: '–'; margin-inline-end: 0.5rem; }
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-input) { display: inline-flex; }
+#{baremetal.$theme-root} :where(.rad-ui-date-picker-trigger, .rad-ui-date-picker-clear) { @include baremetal.button-like; min-height: 1.75rem; min-width: 1.75rem; }
+
+@each $scope in (baremetal.$theme-root, baremetal.$portal-root) {
+    #{$scope} :where(.rad-ui-date-picker-content) { @include baremetal.surface; box-sizing: border-box; max-width: 100vw; padding: 0.75rem; }
+    #{$scope} :where(.rad-ui-date-picker-close) { @include baremetal.button-like; }
+}
