@@ -2,7 +2,9 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import MenuPrimitive from '../MenuPrimitive';
-import Floater from '~/core/primitives/Floater';
+
+// Floater only re-exports Floating UI, so spies go on the module itself.
+const floatingUI = jest.requireMock('@floating-ui/react');
 
 // Mock console.warn to capture warnings
 const originalWarn = console.warn;
@@ -76,8 +78,8 @@ describe('MenuPrimitive', () => {
         });
 
         it('should omit collision middleware when avoidCollision is false', () => {
-            const flipSpy = jest.spyOn(Floater, 'flip');
-            const shiftSpy = jest.spyOn(Floater, 'shift');
+            const flipSpy = jest.spyOn(floatingUI, 'flip');
+            const shiftSpy = jest.spyOn(floatingUI, 'shift');
 
             render(
                 <MenuPrimitive.Root avoidCollision={false}>
@@ -93,7 +95,7 @@ describe('MenuPrimitive', () => {
         });
 
         it('should pass placement to Floater.useFloating', () => {
-            const useFloatingSpy = jest.spyOn(Floater, 'useFloating');
+            const useFloatingSpy = jest.spyOn(floatingUI, 'useFloating');
 
             render(
                 <MenuPrimitive.Root placement="top-end">
@@ -108,9 +110,9 @@ describe('MenuPrimitive', () => {
         });
 
         it('keeps nested submenu cross-axis alignment anchored to its trigger', () => {
-            const offsetSpy = jest.spyOn(Floater, 'offset');
-            const flipSpy = jest.spyOn(Floater, 'flip');
-            const shiftSpy = jest.spyOn(Floater, 'shift');
+            const offsetSpy = jest.spyOn(floatingUI, 'offset');
+            const flipSpy = jest.spyOn(floatingUI, 'flip');
+            const shiftSpy = jest.spyOn(floatingUI, 'shift');
 
             render(
                 <MenuPrimitive.Root defaultOpen={true}>
@@ -146,7 +148,7 @@ describe('MenuPrimitive', () => {
         });
 
         it('should pass rtl and loop to Floater.useListNavigation', () => {
-            const listNavSpy = jest.spyOn(Floater, 'useListNavigation');
+            const listNavSpy = jest.spyOn(floatingUI, 'useListNavigation');
 
             render(
                 <MenuPrimitive.Root defaultOpen={true} rtl={true} loop={false}>
@@ -157,7 +159,7 @@ describe('MenuPrimitive', () => {
             );
 
             // First arg is floatingContext, second is options
-            const options = listNavSpy.mock.calls[0][1];
+            const options = listNavSpy.mock.calls[0][1] as any;
             expect(options.rtl).toBe(true);
             expect(options.loop).toBe(false);
 
