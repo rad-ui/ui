@@ -24,3 +24,6 @@ test-results/
 
 LLM.md
 internal/
+
+# Scratch folders of evals/
+evals/.work-*/
