@@ -3,17 +3,12 @@ import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 // Import API documentation
 import strong_api_SourceCode from './component_api/strong.tsx';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/strong/docs/examples/StrongExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Strong/strong.clarity.scss');
 
 const code = {
     javascript: {
-        code: `import Strong from '@radui/ui/Strong'
-
-const StrongExample = () => (
-    <div className='text-gray-1000'>
-       <p>This is a <Strong>very important</Strong> message.</p>
-    </div>
-)`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

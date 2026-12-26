@@ -14,6 +14,7 @@ import {
 } from '../../shared/keyboardShortcuts';
 
 const example_1_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/scroll-area/docs/example_1.tsx');
+const fullPage_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/scroll-area/docs/full-page.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('styles/themes/components/scroll-area.scss');
 const anatomy_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/scroll-area/docs/anatomy.tsx');
 
@@ -26,28 +27,7 @@ export const anatomy = { code: anatomy_SourceCode };
 
 export const fullPageRestoration = {
     javascript: {
-        code: `import { usePathname } from 'next/navigation';
-import ScrollArea from '@radui/ui/ScrollArea';
-
-export function PageScroller({ children }) {
-    const pathname = usePathname();
-
-    return (
-        <ScrollArea.Root
-            customRootClass="rad-ui"
-            scrollRestoration="manual"
-            restoreKey={pathname}
-            style={{ height: '100%', width: '100%' }}
-        >
-            <ScrollArea.Viewport style={{ height: '100%' }}>
-                {children}
-            </ScrollArea.Viewport>
-            <ScrollArea.Scrollbar orientation="vertical">
-                <ScrollArea.Thumb />
-            </ScrollArea.Scrollbar>
-        </ScrollArea.Root>
-    );
-}`
+        code: fullPage_SourceCode
     }
 };
 

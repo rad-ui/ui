@@ -3,22 +3,12 @@ import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 // Import API documentation
 import heading_api_SourceCode from './component_api/heading.tsx';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/heading/docs/examples/HeadingExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Heading/heading.clarity.scss');
 
 const code = {
     javascript: {
-        code: `import Heading from "@radui/ui/Heading"
-
-const HeadingExamples = () => (
-    <div>
-        <Heading>Heading 1</Heading>
-        <Heading as="h2">Heading 2</Heading>
-        <Heading as="h3">Heading 3</Heading>
-        <Heading as="h4">Heading 4</Heading>
-        <Heading as="h5">Heading 5</Heading>
-        <Heading as="h6">Heading 6</Heading>
-    </div>
-)`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

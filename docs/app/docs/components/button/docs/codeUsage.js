@@ -14,17 +14,12 @@ import {
     DOCS_KEYBOARD_SHORTCUTS
 } from '../../shared/keyboardShortcuts';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/button/docs/examples/ButtonExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Button/button.clarity.scss');
 
 const code = {
     javascript: {
-        code: `import Button from "@radui/ui/Button"
-
-const ButtonExample = () => (
-    <div>
-        <Button color="green">Click Me!</Button>
-    </div>
-)`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

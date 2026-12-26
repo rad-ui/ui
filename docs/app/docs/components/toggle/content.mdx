@@ -1,14 +1,14 @@
 import Documentation from "@/components/layout/Documentation/Documentation"
 import Toggle from "@radui/ui/Toggle"
 import codeUsage, { ToggleTable, ariaReferences, keyboardShortcuts } from "./docs/codeUsage"
-import ToggleExampleBasic from "./docs/toggle-example-basic"
+import ToggleExample from "./docs/examples/ToggleExample"
 
 <Documentation 
     title={`Toggle`} 
     description="A button that stays pressed until pressed again, for a single on/off option such as bold in a toolbar."
 >
     <Documentation.ComponentHero codeUsage={codeUsage}>
-        <ToggleExampleBasic/>
+        <ToggleExample />
     </Documentation.ComponentHero>
 
     <Documentation.ComponentFeatures features={[

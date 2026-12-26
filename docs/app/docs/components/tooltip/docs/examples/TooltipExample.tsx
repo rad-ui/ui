@@ -5,7 +5,7 @@ import Tooltip from "@radui/ui/Tooltip"
 
 // The trigger must be focusable so keyboard users get the tooltip too:
 // a Button (or Tooltip.Trigger's own default button) does that for free.
-const TooltipExample1 = () => {
+const TooltipExample = () => {
     return (
         <Tooltip.Root>
             <Tooltip.Trigger asChild>
@@ -18,4 +18,4 @@ const TooltipExample1 = () => {
     )
 }
 
-export default TooltipExample1;
+export default TooltipExample;
