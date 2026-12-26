@@ -1,0 +1,34 @@
+/* stylelint-disable at-rule-no-unknown */
+@use "src/design-systems/baremetal/scope" as baremetal;
+
+#{baremetal.$theme-root} :where(.rad-ui-date-field-root) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--rad-ui-baremetal-black);
+    background: var(--rad-ui-baremetal-white);
+    color: var(--rad-ui-baremetal-black);
+
+    &[data-invalid] { border-width: 2px; }
+    &[data-disabled] { color: var(--rad-ui-baremetal-disabled); }
+}
+#{baremetal.$theme-root} :where(.rad-ui-date-field-segments) { display: inline-flex; align-items: center; }
+#{baremetal.$theme-root} :where(.rad-ui-date-field-segment) {
+    box-sizing: content-box;
+    width: 3.5ch;
+    padding: 0.125rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+
+    &[data-type="year"] { width: 5ch; }
+    &:focus { outline: none; background: var(--rad-ui-baremetal-black); color: var(--rad-ui-baremetal-white); }
+    &:focus::selection { background: transparent; }
+}
+#{baremetal.$theme-root} :where(.rad-ui-date-field-clear) { @include baremetal.button-like; min-height: 1.75rem; min-width: 1.75rem; }

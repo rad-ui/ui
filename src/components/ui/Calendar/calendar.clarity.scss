@@ -1,0 +1,201 @@
+.rad-ui-calendar-root {
+    --rad-ui-calendar-day-size: var(--rad-ui-control-height-md);
+
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--rad-ui-density-gap-xl);
+    max-width: 100%;
+    color: var(--rad-ui-text-primary);
+    font-family: var(--rad-ui-font-sans);
+    font-size: var(--rad-ui-component-font-size-sm);
+}
+
+.rad-ui-calendar-month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rad-ui-density-gap-md);
+}
+
+.rad-ui-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rad-ui-density-gap-md);
+    flex: 1 0 100%;
+    min-height: var(--rad-ui-control-height-sm);
+}
+
+.rad-ui-calendar-heading {
+    flex: 1;
+    margin: 0;
+    font-size: var(--rad-ui-component-font-size-sm);
+    font-weight: var(--rad-ui-component-font-weight-semibold);
+    text-align: center;
+}
+
+.rad-ui-calendar-previous,
+.rad-ui-calendar-next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--rad-ui-control-height-sm);
+    height: var(--rad-ui-control-height-sm);
+    padding: 0;
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-soft);
+    border-radius: var(--rad-ui-control-radius-md);
+    background: transparent;
+    color: var(--rad-ui-text-primary);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover:not([data-disabled]) {
+        background-color: var(--rad-ui-surface-hover);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+
+    &[data-disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.rad-ui-calendar-month-select,
+.rad-ui-calendar-year-select {
+    height: var(--rad-ui-control-height-sm);
+    padding: 0 var(--rad-ui-control-padding-x-sm);
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-soft);
+    border-radius: var(--rad-ui-control-radius-md);
+    background-color: var(--rad-ui-field-background);
+    color: var(--rad-ui-text-primary);
+    font: inherit;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.rad-ui-calendar-grid {
+    border-collapse: separate;
+    border-spacing: 0 var(--rad-ui-density-gap-xs);
+}
+
+.rad-ui-calendar-weekday {
+    width: var(--rad-ui-calendar-day-size);
+    padding: 0;
+    padding-block-end: var(--rad-ui-density-gap-sm);
+    color: var(--rad-ui-text-muted);
+    font-size: var(--rad-ui-component-font-size-xs);
+    font-weight: var(--rad-ui-component-font-weight-medium);
+    text-align: center;
+}
+
+// The cell draws the band that joins a range, so it has no gaps between days.
+.rad-ui-calendar-cell {
+    width: var(--rad-ui-calendar-day-size);
+    height: var(--rad-ui-calendar-day-size);
+    padding: 0;
+    text-align: center;
+
+    &[data-range-middle] {
+        background-color: var(--rad-ui-surface-muted);
+    }
+
+    &[data-range-start]:not([data-range-end]) {
+        background-color: var(--rad-ui-surface-muted);
+        border-start-start-radius: var(--rad-ui-control-radius-md);
+        border-end-start-radius: var(--rad-ui-control-radius-md);
+    }
+
+    &[data-range-end]:not([data-range-start]) {
+        background-color: var(--rad-ui-surface-muted);
+        border-start-end-radius: var(--rad-ui-control-radius-md);
+        border-end-end-radius: var(--rad-ui-control-radius-md);
+    }
+}
+
+.rad-ui-calendar-outside-day {
+    color: var(--rad-ui-text-muted);
+    opacity: 0.5;
+}
+
+.rad-ui-calendar-day {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--rad-ui-calendar-day-size);
+    height: var(--rad-ui-calendar-day-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--rad-ui-control-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover:not(:disabled, [data-unavailable]) {
+        background-color: var(--rad-ui-surface-hover);
+    }
+
+    &[data-range-middle] {
+        border-radius: 0;
+    }
+
+    // Today keeps its mark when it's picked too.
+    &[data-today]::after {
+        content: '';
+        position: absolute;
+        inset-block-end: var(--rad-ui-density-gap-sm);
+        width: var(--rad-ui-spacing-1);
+        aspect-ratio: 1;
+        border-radius: var(--rad-ui-radius-full);
+        background-color: currentcolor;
+    }
+
+    &[data-selected]:not([data-range-middle]) {
+        background-color: var(--rad-ui-surface-inverse);
+        color: var(--rad-ui-text-inverse);
+        font-weight: var(--rad-ui-component-font-weight-medium);
+    }
+
+    &:focus-visible {
+        z-index: 1;
+        outline: var(--rad-ui-focus-ring-width-md) solid var(--rad-ui-focus-ring-color);
+        outline-offset: 0;
+    }
+
+    &[data-unavailable] {
+        opacity: 0.6;
+        text-decoration: line-through;
+        cursor: not-allowed;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+// Fills are dropped in forced colours; picked days need to stay visible.
+@media (forced-colors: active) {
+    .rad-ui-calendar-day[data-selected] {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+    }
+}
