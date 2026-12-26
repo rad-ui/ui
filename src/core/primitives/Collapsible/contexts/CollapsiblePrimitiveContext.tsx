@@ -27,6 +27,10 @@ export type CollapsiblePrimitiveContextValue = {
    */
   contentId: string;
   /**
+   * Set by a Content with an `id` of its own, so the trigger points at it
+   */
+  setContentId?: (id: string | undefined) => void;
+  /**
    * Duration of the height transition animation in milliseconds.
    * When omitted, primitives apply defaults (including prefers-reduced-motion).
    */

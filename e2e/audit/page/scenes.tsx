@@ -5,8 +5,11 @@ import Command from '~/components/ui/Command/Command';
 import ContextMenu from '~/components/ui/ContextMenu/ContextMenu';
 import Dialog from '~/components/ui/Dialog/Dialog';
 import DropdownMenu from '~/components/ui/DropdownMenu/DropdownMenu';
+import NavigationMenu from '~/components/ui/NavigationMenu/NavigationMenu';
+import NumberField from '~/components/ui/NumberField/NumberField';
 import Popover from '~/components/ui/Popover/Popover';
 import Select from '~/components/ui/Select/Select';
+import Table from '~/components/ui/Table/Table';
 import Tabs from '~/components/ui/Tabs/Tabs';
 import Toast from '~/components/ui/Toast/Toast';
 import ToggleGroup from '~/components/ui/ToggleGroup/ToggleGroup';
@@ -14,6 +17,7 @@ import Tooltip from '~/components/ui/Tooltip/Tooltip';
 import type { RootProps } from './fixtures';
 import { log, logged } from './harness';
 
+const letters = ['Apple', 'Banana'];
 const words = ['one', 'two', 'three'];
 
 /** A group whose items can be removed, disabled, added and reordered while it is in use. */
@@ -56,6 +60,18 @@ const ToastWithAction = () => {
                     {manager.toasts.map((toast: any) => <Toast.Root key={toast.id} toast={toast}><Toast.Content><Toast.Title>{toast.title}</Toast.Title><Toast.Action /></Toast.Content></Toast.Root>)}
                 </Toast.Viewport>
             </Toast.Portal>
+        </>
+    );
+};
+
+const CommandInDialog = () => {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <>
+            <button data-testid="open" onClick={() => setOpen(true)}>Open</button>
+            <Command.Dialog label="Commands" open={open} onOpenChange={setOpen} contentProps={{ 'data-testid': 'content', className: 'modal', 'aria-label': 'Commands' } as any}>
+                <Command.Input data-testid="input" /><Command.List>{letters.map((word) => <Command.Item key={word} value={word}>{word}</Command.Item>)}</Command.List>
+            </Command.Dialog>
         </>
     );
 };
@@ -106,6 +122,28 @@ export const scenes: Record<string, (props: RootProps) => React.ReactElement> = 
             </Tabs.Content>
         </Tabs.Root>
     ),
+    CustomIds: () => (
+        <>
+            <Tabs.Root defaultValue="a"><Tabs.List aria-label="T"><Tabs.Trigger value="a" data-testid="tab">A</Tabs.Trigger></Tabs.List><Tabs.Content value="a" id="own-panel">Panel</Tabs.Content></Tabs.Root>
+            <Accordion.Root type="single" defaultValue="a"><Accordion.Item value="a"><Accordion.Header><Accordion.Trigger data-testid="accordion">A</Accordion.Trigger></Accordion.Header><Accordion.Content id="own-content">Body</Accordion.Content></Accordion.Item></Accordion.Root>
+            <NavigationMenu.Root aria-label="N" defaultValue="a"><NavigationMenu.Item value="a"><NavigationMenu.Trigger data-testid="nav">N</NavigationMenu.Trigger><NavigationMenu.Content id="own-nav"><NavigationMenu.Link href="#x">X</NavigationMenu.Link></NavigationMenu.Content></NavigationMenu.Item></NavigationMenu.Root>
+        </>
+    ),
+    Chips: () => (
+        <Combobox.Root multiple defaultValue={letters} onValueChange={logged('value')}>
+            <Combobox.Chips /><Combobox.Clear data-testid="clear" />
+            <Combobox.Trigger data-testid="trigger" aria-label="Fruit"><Combobox.Value placeholder="Pick" /></Combobox.Trigger>
+            <Combobox.Portal><Combobox.Content>{letters.map((word) => <Combobox.Item key={word} value={word}>{word}</Combobox.Item>)}</Combobox.Content></Combobox.Portal>
+        </Combobox.Root>
+    ),
+    CommandDialog: () => <CommandInDialog />,
+    ResizableTable: () => (
+        <Table.Root resizable>
+            <Table.Head><Table.Row><Table.ColumnCellHeader columnIndex={0} data-testid="header">Name<Table.ColumnResizeHandle aria-label="Resize name" data-testid="handle" /></Table.ColumnCellHeader><Table.ColumnCellHeader columnIndex={1}>Age</Table.ColumnCellHeader></Table.Row></Table.Head>
+            <Table.Body><Table.Row><Table.Cell columnIndex={0}>Ada</Table.Cell><Table.Cell columnIndex={1}>36</Table.Cell></Table.Row></Table.Body>
+        </Table.Root>
+    ),
+    Scrub: () => <NumberField.Root defaultValue={3} onValueChange={logged('value')}><NumberField.ScrubArea data-testid="scrub"><span>Drag me</span></NumberField.ScrubArea><NumberField.Input data-testid="input" aria-label="N" /></NumberField.Root>,
     // Every popup in one Dialog, with the menu's trigger as its last tab stop.
     PopupsInDialog: () => (
         <Dialog.Root onOpenChange={logged('host')}>

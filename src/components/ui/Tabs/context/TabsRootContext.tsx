@@ -12,6 +12,9 @@ export type TabsRootContextType = {
   /** Consumer-provided trigger ids, keyed by tab value, so panels stay labelled by their tab. */
   customTriggerIds?: Record<string, string>;
   registerTriggerId?: (value: string, id: string | undefined) => void;
+  /** Consumer-provided panel ids, keyed by tab value, so tabs keep pointing at their panel. */
+  customContentIds?: Record<string, string | undefined>;
+  registerContentId?: (value: string, id: string | undefined) => void;
   /** The tablist element, used by `Tabs.Indicator` to measure the active tab. */
   listRef?: React.MutableRefObject<HTMLElement | null>;
   /** Trigger elements keyed by tab value, used by `Tabs.Indicator`. */

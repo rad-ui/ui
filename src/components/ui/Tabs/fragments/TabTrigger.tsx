@@ -19,7 +19,7 @@ const TabTrigger = React.forwardRef<React.ElementRef<'button'>, TabTriggerProps>
     ({ value, children, className = '', disabled, asChild = false, id, onClick, onFocus, ...props }, forwardedRef) => {
         const context = useContext(TabsRootContext);
         if (!context) throw new Error('TabTrigger must be used within a TabRoot');
-        const { tabValue: activeValue, handleTabChange, rootClass, orientation, activationMode, baseId, registerTriggerId, triggerElementsRef } = context;
+        const { tabValue: activeValue, handleTabChange, rootClass, orientation, activationMode, baseId, registerTriggerId, customContentIds, triggerElementsRef } = context;
         const { setFocusedItemId } = useContext(RovingFocusGroupContext);
 
         const registerElement = useCallback((element: HTMLButtonElement | null) => {
@@ -31,7 +31,7 @@ const TabTrigger = React.forwardRef<React.ElementRef<'button'>, TabTriggerProps>
 
         const isActive = value !== undefined && value === activeValue;
         const triggerId = id ?? (value !== undefined ? makeTriggerId(baseId, value) : undefined);
-        const contentId = value !== undefined ? makeContentId(baseId, value) : undefined;
+        const contentId = value !== undefined ? customContentIds?.[value] ?? makeContentId(baseId, value) : undefined;
 
         // A consumer id replaces the generated one; tell the panel so its aria-labelledby follows.
         useEffect(() => {

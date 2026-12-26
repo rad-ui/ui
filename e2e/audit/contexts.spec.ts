@@ -109,9 +109,10 @@ test.describe('in a dialog', () => {
         await page.getByTestId('menu').click();
         await page.keyboard.press('Tab');
         await expect(page.getByTestId('menu-content')).toBeHidden();
-        await expect.poll(() => hasFocusWithin(page, 'host')).toBe(true);
-        // Focus came round to the tooltip's trigger. Where that opens it, the first Escape is the tooltip's.
+        // Focus comes round to the first control. That may open its tooltip, which would take the Escape.
+        await expect(page.getByTestId('tooltip')).toBeFocused();
         await page.getByTestId('popover').focus();
+        await expect(page.getByTestId('tooltip-content')).toBeHidden();
         await page.keyboard.press('Escape');
         await expect(page.getByTestId('host')).toBeHidden();
         await expect(page.getByTestId('host-trigger')).toBeFocused();
@@ -205,7 +206,7 @@ test.describe('items that change', () => {
             await page.getByTestId(action).click();
             await page.getByTestId('before').focus();
             await page.keyboard.press('Tab');
-            await expect(page.getByTestId('item-two')).toBeFocused();
+            expect(await focusedId(page)).toBe('item-two');
         });
     }
     test('arrows follow the new order', async ({ page }) => {

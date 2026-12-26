@@ -17,7 +17,10 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         const { isOpen, setIsOpen, rootClass, delay = 0, closeDelay = 150 } = React.useContext(NavigationMenuRootContext);
         const itemRef = React.useRef<HTMLDivElement>(null);
         const triggerRef = React.useRef<HTMLButtonElement>(null);
-        const contentId = React.useId();
+        const generatedContentId = React.useId();
+        // A panel with an `id` of its own, so the trigger points at it.
+        const [customContentId, setContentId] = React.useState<string | undefined>(undefined);
+        const contentId = customContentId ?? generatedContentId;
         const contentNodeRef = React.useRef<HTMLElement | null>(null);
         // The panel may be portaled into NavigationMenu.Viewport, outside this item's DOM.
         const containsNode = (node: Node) => !!itemRef.current?.contains(node) || !!contentNodeRef.current?.contains(node);
@@ -189,7 +192,7 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         };
 
         return (
-            <NavigationMenuItemContext.Provider value={{ itemOpen, handleTrigger, triggerRef, contentId, registerLink, openAndFocusFirstLink, flushPendingFocus, contentNodeRef }}>
+            <NavigationMenuItemContext.Provider value={{ itemOpen, handleTrigger, triggerRef, contentId, setContentId, registerLink, openAndFocusFirstLink, flushPendingFocus, contentNodeRef }}>
                 <div
                     ref={mergeRefs(itemRef, ref)}
                     onMouseEnter={composeEventHandlers(onMouseEnter, handleMouseEnter)}

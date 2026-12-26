@@ -270,7 +270,7 @@ export const fixtures: Record<string, (props: RootProps) => React.ReactElement> 
         </Disclosure.Root>
     ),
     Drawer: (props) => (
-        <Drawer.Root onOpenChange={logged('open')} {...props}>
+        <Drawer.Root swipeDirection="down" onOpenChange={logged('open')} {...props}>
             <Part of={Drawer.Trigger} part="trigger" as="button">Open</Part>
             <Part of={Drawer.SwipeZone} part="swipe-zone" />
             <Drawer.Portal>
