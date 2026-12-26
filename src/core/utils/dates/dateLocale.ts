@@ -56,7 +56,7 @@ export const readDigits = (text: string) => Array.from(text).filter((char) => DI
 }).join('');
 
 // Regions whose week doesn't start on Monday (Unicode CLDR), for browsers without `Intl.Locale` week data.
-const SUNDAY_REGIONS = new Set('AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(' '));
+const SUNDAY_REGIONS = new Set('AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(' '));
 const SATURDAY_REGIONS = new Set('AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' '));
 
 /** First day of the week from the table above, so a server and a browser with different data agree. 0 is Sunday. */
@@ -67,9 +67,11 @@ export const tableWeekStart = (locale: string) => {
     return SUNDAY_REGIONS.has(region) ? 0 : 1;
 };
 
+type WeekInfo = { firstDay: number };
+
 /** First day of the week as the browser knows it. 0 is Sunday. */
 export const localeWeekStart = (locale: string) => cached(`week|${locale}`, () => {
-    const info = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+    const info = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo };
     const firstDay = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
     return firstDay ? firstDay % 7 : tableWeekStart(locale);
 });
