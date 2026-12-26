@@ -50,6 +50,14 @@ const terserPluginInstance = terser();
 const resolvePluginInstance = resolve();
 const bannerPluginInstance = banner2(() => '\'use client\';');
 
+// Peer dependencies and `dependencies` are installed next to the package, so they're imported
+// rather than copied into dist. A copy would ship twice (npm installs them anyway, and an app
+// using Floating UI has its own), couldn't be patched by consumers, and would sit in one shared
+// chunk that every popup component loads whole.
+const { dependencies, peerDependencies } = require('./package.json');
+const externalPackages = Object.keys({ ...dependencies, ...peerDependencies });
+const isExternal = (id) => externalPackages.some((name) => id === name || id.startsWith(`${name}/`));
+
 // Create input object for parallel processing
 const componentInputs = {};
 components.forEach((component) => {
@@ -80,7 +88,7 @@ const jsBundles = {
             preserveModules: false
         }
     ],
-    external: ['react', 'react-dom', 'react/jsx-runtime'],
+    external: isExternal,
     plugins: [
         aliasPluginInstance,
         typescriptPluginInstance,
@@ -105,7 +113,7 @@ const dtsBundles = components.map((component) => {
             format: 'es'
         },
         plugins: [dtsAliasPluginInstance, dtsPluginInstance],
-        external: ['react', 'react-dom']
+        external: isExternal
     };
 });
 
