@@ -7,6 +7,7 @@ import TabsRootContext, { makeContentId, makeTriggerId } from '../context/TabsRo
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import { RovingFocusGroupContext } from '~/core/utils/RovingFocusGroup/context/RovingFocusGroupContext';
 import Primitive from '~/core/primitives/Primitive';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 
 export type TabTriggerProps = React.ComponentPropsWithoutRef<'button'> & {
@@ -52,14 +53,14 @@ const TabTrigger = React.forwardRef<React.ElementRef<'button'>, TabTriggerProps>
             onFocus?.(event);
             if (event.defaultPrevented || disabled || value === undefined) return;
             if (activationMode !== 'manual') {
-                handleTabChange(value);
+                handleTabChange(value, createValueChangeDetails('keyboard', event.nativeEvent));
             }
         };
 
         const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
             onClick?.(event);
             if (event.defaultPrevented || disabled || value === undefined) return;
-            handleTabChange(value);
+            handleTabChange(value, createValueChangeDetails('item-press', event.nativeEvent));
         };
 
         const dataAttributes: Record<string, string> = {};

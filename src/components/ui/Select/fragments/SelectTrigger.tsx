@@ -6,11 +6,15 @@ import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { SelectRootContext } from '../contexts/SelectRootContext';
 import FieldContext from '~/components/ui/Field/contexts/FieldContext';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import type { ListTriggerComponent } from '~/core/primitives/Combobox/utils/genericTypes';
 
 type SelectTriggerElement = React.ElementRef<typeof ComboboxPrimitive.Trigger>;
-export type SelectTriggerProps = React.ComponentPropsWithoutRef<typeof ComboboxPrimitive.Trigger> & {
+type SelectTriggerBaseProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'placeholder'> & {
     customRootClass?: string;
     placeholder?: boolean;
+    [key: string]: any;
+};
+export type SelectTriggerProps = SelectTriggerBaseProps & {
     /** Custom display for the selected value. With `multiple`, it receives the arrays of values and labels. */
     renderValue?: (value: string & string[], label: string & string[]) => React.ReactNode;
 };
@@ -53,7 +57,7 @@ const SelectTrigger = React.forwardRef<SelectTriggerElement, SelectTriggerProps>
 
         </ComboboxPrimitive.Trigger>
     );
-}) as React.ForwardRefExoticComponent<SelectTriggerProps & React.RefAttributes<SelectTriggerElement>>;
+}) as unknown as ListTriggerComponent<SelectTriggerBaseProps, SelectTriggerProps, SelectTriggerElement>;
 
 SelectTrigger.displayName = 'SelectTrigger';
 

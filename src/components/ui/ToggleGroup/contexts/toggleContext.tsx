@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 /**
  * Type definition for the ToggleContext
@@ -10,7 +11,7 @@ export type ToggleContextType = {
     /** Array of currently active/selected toggle values */
     activeToggles: any[];
     /** Function to update the active toggles */
-    setActiveToggles: (toggles: any[]) => void;
+    setActiveToggles: (toggles: any[], details?: ValueChangeDetails) => void;
     /** Root class name */
     rootClass: string;
     /** Whether the toggle group is disabled */

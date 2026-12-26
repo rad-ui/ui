@@ -6,6 +6,7 @@ import Primitive from '../../Primitive';
 import Floater from '../../Floater';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { markAsComboboxSearchPart } from '../contexts/ComboboxSearchPart';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 
 const ComboboxPrimitiveSearch = React.forwardRef<
     React.ElementRef<typeof Primitive.input>,
@@ -26,6 +27,7 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         hiddenIndices,
         disabledIndices,
         multiple,
+        readOnly,
         selectedValues,
         removeValue
     } = context;
@@ -61,11 +63,11 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (activeIndex !== null && event.key === KEYBOARD_KEYS.ENTER) {
             event.preventDefault();
-            handleSelect(activeIndex);
+            handleSelect(activeIndex, event.nativeEvent);
         }
         // Backspace in an empty search removes the last chip, as in tag inputs.
-        if (multiple && event.key === 'Backspace' && !search && selectedValues.length) {
-            removeValue(selectedValues[selectedValues.length - 1]);
+        if (multiple && !readOnly && event.key === 'Backspace' && !search && selectedValues.length) {
+            removeValue(selectedValues[selectedValues.length - 1], event.nativeEvent);
         }
         props.onKeyDown?.(event);
     };
@@ -73,7 +75,7 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     const { onKeyDown: referenceKeyDown, onKeyUp: referenceKeyUp, ...referenceProps } = getReferenceProps({
         ...props,
         value: search,
-        onChange: (e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value),
+        onChange: (e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value, createValueChangeDetails(e.target.value ? 'input-change' : 'input-clear', e.nativeEvent)),
         onKeyDown: handleKeyDown
     }) as Record<string, any>;
 
@@ -90,6 +92,10 @@ const ComboboxPrimitiveSearch = React.forwardRef<
             ref={Floater.useMergeRefs([inputRef, forwardedRef])}
             aria-activedescendant={virtualItemRef.current?.id || (activeIndex !== null ? elementsRef.current[activeIndex]?.id : undefined)}
             {...referenceProps}
+            // These would toggle the popup, as on the trigger: a click in the text would close the list.
+            onPointerDown={props.onPointerDown}
+            onMouseDown={props.onMouseDown}
+            onClick={props.onClick}
             aria-autocomplete="list"
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
                 if (isTextEntryKey(event.key)) {

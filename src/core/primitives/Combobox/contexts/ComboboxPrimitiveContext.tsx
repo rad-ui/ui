@@ -1,6 +1,8 @@
 import type { ActiveIndexStore } from '~/core/utils/activeIndexStore';
 import { createContext } from 'react';
 import type { TransitionStatus } from '~/core/hooks/useTransitionStatus';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
+import type { ItemValues } from '../utils/itemValues';
 
 export type ComboboxPrimitiveContextType = {
     isOpen: boolean,
@@ -9,7 +11,7 @@ export type ComboboxPrimitiveContextType = {
     readOnly?: boolean,
     finalFocus?: import('~/core/utils/focusTarget').FinalFocus,
     setIsOpen: (open: boolean | ((previous: boolean) => boolean)) => void,
-    handleSelect: (index: number | null) => void,
+    handleSelect: (index: number | null, event?: Event) => void,
     refs: {
         reference: React.RefObject<any>;
         floating: React.RefObject<any>;
@@ -36,16 +38,19 @@ export type ComboboxPrimitiveContextType = {
     disabledIndices: number[];
     setDisabledIndices: React.Dispatch<React.SetStateAction<number[]>>;
     selectedLabel: string;
+    /** Key of the selected value; `itemValues.valueOf` gives the value itself. */
     selectedValue: string;
+    /** Maps between values of any type and the string keys used in this context. */
+    itemValues: ItemValues;
     isTypingRef: React.RefObject<boolean>;
     selectedItemRef: React.MutableRefObject<HTMLElement | null>;
     virtualItemRef: React.RefObject<HTMLElement | null>;
     hasSearch: boolean;
     setHasSearch: React.Dispatch<React.SetStateAction<boolean>>;
     search: string;
-    setSearch: (value: string) => void;
+    setSearch: (value: string, details?: ValueChangeDetails) => void;
     /** Clears the selection and the typed text, then focuses the trigger or input. */
-    clearValue: () => void;
+    clearValue: (event?: Event) => void;
     hiddenIndices: number[];
     labelsVersion: number;
     bumpLabelsVersion: () => void;
@@ -56,12 +61,12 @@ export type ComboboxPrimitiveContextType = {
     dir?: string;
     /** Whether several values can be selected. */
     multiple: boolean;
-    /** Every selected value when `multiple`; empty otherwise. */
+    /** Key of every selected value when `multiple`; empty otherwise. */
     selectedValues: string[];
     /** Labels for `selectedValues`, in the same order. */
     selectedLabels: string[];
     /** Deselects one value (multiple only), for chip remove buttons. */
-    removeValue: (value: string) => void;
+    removeValue: (value: string, event?: Event) => void;
     /** True when a text input is the anchor (Autocomplete): focus stays in it while open. */
     referenceIsInput: boolean;
     setReferenceIsInput: React.Dispatch<React.SetStateAction<boolean>>;
@@ -86,7 +91,7 @@ export const ComboboxPrimitiveContext = createContext<ComboboxPrimitiveContextTy
  * every arrow key (the floating and reference prop getters carry the highlighted option), and a
  * long list re-rendered every option each time.
  */
-export type ComboboxItemContextType = Pick<ComboboxPrimitiveContextType, 'handleSelect' | 'isTypingRef' | 'getItemProps' | 'activeIndexStore' | 'selectedIndex' | 'selectedValue' | 'selectedItemRef' | 'hasSearch' | 'search' | 'hiddenIndices' | 'disabledIndices' | 'setDisabledIndices' | 'labelsRef' | 'displayLabelsRef' | 'valuesRef' | 'bumpLabelsVersion' | 'idPrefix' | 'multiple' | 'selectedValues'>;
+export type ComboboxItemContextType = Pick<ComboboxPrimitiveContextType, 'handleSelect' | 'isTypingRef' | 'getItemProps' | 'activeIndexStore' | 'selectedIndex' | 'selectedValue' | 'selectedItemRef' | 'hasSearch' | 'search' | 'hiddenIndices' | 'disabledIndices' | 'setDisabledIndices' | 'labelsRef' | 'displayLabelsRef' | 'valuesRef' | 'bumpLabelsVersion' | 'idPrefix' | 'multiple' | 'selectedValues' | 'itemValues'>;
 export const ComboboxItemContext = createContext<ComboboxItemContextType | null>(null);
 
 /** One item's own state, for parts rendered inside it (item indicators). */

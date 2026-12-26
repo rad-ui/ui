@@ -9,7 +9,7 @@ export type ComboboxPrimitiveValueProps = Omit<React.ComponentPropsWithoutRef<ty
     /** Shown while nothing is selected. */
     placeholder?: React.ReactNode;
     /** Custom display from the selected value and its label. */
-    children?: (value: string, label: string) => React.ReactNode;
+    children?: (value: any, label: string) => React.ReactNode;
 };
 
 /**
@@ -18,12 +18,12 @@ export type ComboboxPrimitiveValueProps = Omit<React.ComponentPropsWithoutRef<ty
  * the label once something is selected.
  */
 const ComboboxPrimitiveValue = React.forwardRef<HTMLSpanElement, ComboboxPrimitiveValueProps>(({ placeholder, children, ...props }, ref) => {
-    const { selectedValue, selectedLabel } = useContext(ComboboxPrimitiveContext);
+    const { selectedValue, selectedLabel, itemValues } = useContext(ComboboxPrimitiveContext);
     const hasValue = Boolean(selectedValue || selectedLabel);
     const label = selectedLabel || selectedValue;
     return (
         <Primitive.span ref={ref} data-placeholder={hasValue ? undefined : ''} {...props}>
-            {hasValue ? (children ? children(selectedValue, label) : label) : placeholder}
+            {hasValue ? (children ? children(itemValues.valueOf(selectedValue), label) : label) : placeholder}
         </Primitive.span>
     );
 });

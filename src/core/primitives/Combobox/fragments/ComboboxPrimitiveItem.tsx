@@ -11,7 +11,8 @@ import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;
-    value: string;
+    /** A string, or any other value (see the Root's `itemToStringValue`). */
+    value: any;
     label?: string;
     disabled?: boolean;
     className?: string;
@@ -21,7 +22,7 @@ export interface ComboboxPrimitiveItemProps {
 const ComboboxPrimitiveItem = React.forwardRef<
     React.ElementRef<typeof Primitive.div>,
     ComboboxPrimitiveItemProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
->(({ children, value, label, disabled, className, ...props }, forwardedRef) => {
+>(({ children, value: itemValue, label, disabled, className, ...props }, forwardedRef) => {
     const context = useContext(ComboboxItemContext);
 
     if (!context) {
@@ -48,11 +49,13 @@ const ComboboxPrimitiveItem = React.forwardRef<
         bumpLabelsVersion,
         idPrefix,
         multiple,
-        selectedValues
+        selectedValues,
+        itemValues
     } = context;
+    const value = itemValues.keyOf(itemValue);
     const itemRef = React.useRef<HTMLButtonElement>(null);
     // Prefer the visible text so the trigger, typeahead, and search all match what users see.
-    const itemLabel = label || getItemText(children).trim() || value;
+    const itemLabel = label || getItemText(children).trim() || itemValues.labelOf(value) || value;
     const { ref, index } = Floater.useListItem({ label: itemLabel });
 
     const isHidden = hiddenIndices.includes(index);
@@ -63,7 +66,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
 
     // Ids are namespaced per root so several comboboxes with the same option values never
     // produce duplicate ids (which would break aria-activedescendant).
-    const itemId = `${idPrefix}-option-${value || index}`;
+    const itemId = `${idPrefix}-option-${typeof itemValue === 'string' && value ? value : index}`;
 
     // With a search field, focus stays in the input (virtual focus), so options are never tab stops.
     const itemTabIndex = disabled || hasSearch ? -1 : isActive ? 0 : -1;
@@ -143,17 +146,17 @@ const ComboboxPrimitiveItem = React.forwardRef<
             data-disabled={disabled ? '' : undefined}
             {...getItemProps({
                 tabIndex: itemTabIndex,
-                onClick: () => !disabled && handleSelect(index),
+                onClick: (event: React.MouseEvent) => !disabled && handleSelect(index, event.nativeEvent),
                 onKeyDown: (event: React.KeyboardEvent) => {
                     if (disabled) return;
                     if (event.key === KEYBOARD_KEYS.ENTER) {
                         event.preventDefault();
-                        handleSelect(index);
+                        handleSelect(index, event.nativeEvent);
                     }
 
                     if (event.key === KEYBOARD_KEYS.SPACE && !isTypingRef.current) {
                         event.preventDefault();
-                        handleSelect(index);
+                        handleSelect(index, event.nativeEvent);
                     }
                 }
             })}

@@ -3,6 +3,7 @@ import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import CheckboxGroupPrimitiveContext from '../context/CheckboxGroupPrimitiveContext';
 import CheckboxGroupPrimitiveTriggerContext from '../context/CheckboxGroupPrimitiveTriggerContext';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -39,21 +40,17 @@ const CheckboxGroupPrimitiveTrigger = forwardRef<CheckboxGroupPrimitiveTriggerEl
         onClick?.(event);
         event.preventDefault();
         event.stopPropagation();
+        // The item's own callback hears about a change only once the group has accepted it.
+        const update = (next: string[]) => {
+            if (setCheckedValues(next, createValueChangeDetails('item-press', event.nativeEvent))) onCheckedChange?.(!isChecked);
+        };
         if (parent) {
             // Values outside allValues (if any) are left as they are.
             const others = checkedValues.filter((item) => !allValues.includes(item));
-            const next = isChecked ? others : [...others, ...allValues];
-            setCheckedValues(next);
-            onCheckedChange?.(!isChecked);
+            update(isChecked ? others : [...others, ...allValues]);
             return;
         }
-        if (checkedValues.includes(value)) {
-            setCheckedValues(checkedValues.filter((v) => v !== value));
-            onCheckedChange?.(false);
-        } else if (!checkedValues.includes(value)) {
-            setCheckedValues([...checkedValues, value]);
-            onCheckedChange?.(true);
-        }
+        update(isChecked ? checkedValues.filter((item) => item !== value) : [...checkedValues, value]);
     };
 
     const role = 'checkbox';

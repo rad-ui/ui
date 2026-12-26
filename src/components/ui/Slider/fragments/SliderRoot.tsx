@@ -8,6 +8,8 @@ import useControllableState from '~/core/hooks/useControllableState';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { useDirection } from '~/core/hooks/useDirection';
 import { clampValue, moveThumb, snapToStep, ThumbCollisionBehavior } from '../utils/sliderMath';
+import { useFormReset } from '~/core/hooks/useFormReset';
+import { callWithDetails, createValueChangeDetails, ValueChangeDetails, ValueCommitDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Slider';
 
@@ -18,8 +20,10 @@ export type SliderRootProps = {
     customRootClass?: string;
     defaultValue?: number | number[];
     value?: number | number[];
-    onValueChange?: (value: number | number[]) => void;
-    onValueCommit?: (value: number | number[]) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: number | number[], details: ValueChangeDetails) => void;
+    /** Called with the settled value when a drag ends or a key changes it. A two-parameter handler also gets the `reason` and DOM `event`. */
+    onValueCommit?: (value: number | number[], details: ValueCommitDetails) => void;
     min?: number;
     max?: number;
     step?: number;
@@ -122,14 +126,32 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
     const latestValueRef = React.useRef(value);
     latestValueRef.current = value;
 
-    const updateValue = useCallback((next: number | number[]) => {
+    /** Returns false when `onValueChange` cancelled the change. */
+    const updateValue = useCallback((next: number | number[], details: ValueChangeDetails) => {
+        if (!setValue(next, details)) return false;
         latestValueRef.current = next;
-        setValue(next);
+        return true;
     }, [setValue]);
 
-    const commitValue = useCallback((next?: number | number[]) => {
-        onValueCommit?.(next === undefined ? latestValueRef.current : next);
+    // Return to the default value when the owning form resets, like a native range input.
+    const initialValueRef = useRef(defaultValue ?? value);
+    useFormReset(
+        () => (form ? document.getElementById(form) as HTMLFormElement | null : internalRef.current?.closest('form')),
+        () => updateValue(initialValueRef.current, createValueChangeDetails('form-reset')),
+        [form, updateValue]
+    );
+
+    const commitValue = useCallback((details: ValueCommitDetails) => {
+        callWithDetails(onValueCommit, latestValueRef.current, details);
     }, [onValueCommit]);
+
+    // Thumbs with their own `disabled`. They stay put, so nothing may push or swap past them.
+    const disabledThumbsRef = useRef(new Set<number>());
+    const setThumbDisabled = useCallback((index: number, thumbDisabled: boolean) => {
+        if (thumbDisabled) disabledThumbsRef.current.add(index);
+        else disabledThumbsRef.current.delete(index);
+    }, []);
+    const getCollisionBehavior = () => (disabledThumbsRef.current.size > 0 ? 'none' : thumbCollisionBehavior);
 
     // Callback to register thumb refs
     const registerThumbRef = useCallback((index: number, thumbRef: React.RefObject<HTMLDivElement>) => {
@@ -160,7 +182,7 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         return clamp(snapToStep(rawValue, step, min));
     };
 
-    const setFromPosition = (e: React.PointerEvent<HTMLDivElement> | PointerEvent) => {
+    const setFromPosition = (e: React.PointerEvent<HTMLDivElement> | PointerEvent, details: ValueChangeDetails) => {
         const newValue = getValueFromPointer(e);
         if (newValue === null) return;
         const current = latestValueRef.current;
@@ -176,12 +198,14 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
                 let best = 0;
                 let bestDistance = Infinity;
                 current.forEach((thumbValue, index) => {
+                    if (disabledThumbsRef.current.has(index)) return;
                     const distance = Math.abs(thumbValue - newValue);
                     if (distance < bestDistance || (distance === bestDistance && newValue > thumbValue)) {
                         best = index;
                         bestDistance = distance;
                     }
                 });
+                if (bestDistance === Infinity) return;
                 // Pointer is exactly on stacked thumbs: wait for movement to pick one.
                 if (bestDistance === 0 && current.filter((thumbValue) => thumbValue === newValue).length > 1) {
                     return;
@@ -192,15 +216,15 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
             }
 
             // Neighbours stop, get pushed along, or swap places, per thumbCollisionBehavior.
-            const moved = moveThumb(current, indexToUpdate, newValue, min, max, minStepsBetweenValues * step, thumbCollisionBehavior);
+            const moved = moveThumb(current, indexToUpdate, newValue, min, max, minStepsBetweenValues * step, getCollisionBehavior());
             if (moved.values.every((entry, i) => entry === current[i])) return;
+            if (!updateValue(moved.values, details)) return;
             if (moved.index !== indexToUpdate) {
                 activeThumbIndexRef.current = moved.index;
                 thumbRefsArray.current[moved.index]?.current?.focus();
             }
-            updateValue(moved.values);
         } else if (newValue !== current) {
-            updateValue(newValue);
+            updateValue(newValue, details);
         }
     };
 
@@ -219,6 +243,11 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         });
 
         const currentValue = latestValueRef.current;
+        // Without this the press can start a text selection, or a native drag of one that covers the
+        // slider, and the browser then cancels the pointer mid-drag.
+        e.preventDefault();
+        // A disabled thumb doesn't move, and neither does a slider whose only thumb is disabled.
+        if (disabledThumbsRef.current.has(pressedThumbIndex === -1 && !Array.isArray(currentValue) ? 0 : pressedThumbIndex)) return;
         const pressedThumbIsStacked = pressedThumbIndex !== -1 && Array.isArray(currentValue) &&
             currentValue.some((thumbValue, index) => index !== pressedThumbIndex && thumbValue === currentValue[pressedThumbIndex]);
 
@@ -235,20 +264,20 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         }
 
         setDragging(true);
-        setFromPosition(e);
+        setFromPosition(e, createValueChangeDetails('track-press', e.nativeEvent));
 
         const handleGlobalPointerMove = (event: PointerEvent) => {
             event.preventDefault();
-            setFromPosition(event);
+            setFromPosition(event, createValueChangeDetails('drag', event));
         };
 
-        const handleGlobalPointerUp = () => {
+        const handleGlobalPointerUp = (event: PointerEvent) => {
             setDragging(false);
             activeThumbIndexRef.current = null;
             document.removeEventListener('pointermove', handleGlobalPointerMove);
             document.removeEventListener('pointerup', handleGlobalPointerUp);
             document.removeEventListener('pointercancel', handleGlobalPointerUp);
-            commitValue();
+            commitValue({ reason: 'drag', event });
         };
 
         document.addEventListener('pointermove', handleGlobalPointerMove);
@@ -276,7 +305,8 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         isRtl,
         thumbAlignment,
         pageStepMultiplier: effectivePageStepMultiplier,
-        thumbCollisionBehavior,
+        getCollisionBehavior,
+        setThumbDisabled,
         form,
         focusThumb: (index: number) => thumbRefsArray.current[index]?.current?.focus(),
         minStepsBetweenValues,

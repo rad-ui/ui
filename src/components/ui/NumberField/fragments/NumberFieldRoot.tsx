@@ -1,6 +1,9 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef, useRef } from 'react';
 import { useControllableState } from '~/core/hooks/useControllableState';
-import NumberFieldContext, { NumberFieldContextType } from '../contexts/NumberFieldContext';
+import { useFormReset } from '~/core/hooks/useFormReset';
+import { callWithDetails, createValueChangeDetails, ValueChangeDetails, ValueCommitDetails } from '~/core/utils/changeDetails';
+import { roundToFormat } from '../utils/numberFormat';
+import NumberFieldContext, { NumberFieldChangeSource, NumberFieldContextType } from '../contexts/NumberFieldContext';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import clsx from 'clsx';
 import FieldContext, { useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
@@ -13,9 +16,17 @@ export type NumberFieldRootProps = {
     name?: string
     defaultValue?: number | ''
     value?: number | ''
-    onValueChange?: (value: number | '') => void
-    /** Amount added or removed by ArrowUp/ArrowDown and the stepper buttons. Defaults to 1. */
-    step?: number
+    /**
+     * Called on every change. A two-parameter handler also gets details: the `reason`
+     * (`input-change`, `keyboard`, `increment-press`, `wheel`, `scrub`...), the DOM `event`,
+     * and `cancel()` to keep the current value.
+     */
+    onValueChange?: (value: number | '', details: ValueChangeDetails) => void
+    /**
+     * Amount added or removed by ArrowUp/ArrowDown and the stepper buttons. Defaults to 1.
+     * `"any"` also steps by 1, but accepts any typed number in form validation.
+     */
+    step?: number | 'any'
     /** Amount used by Shift+Arrow and PageUp/PageDown. Defaults to `step * 10`. */
     largeStep?: number
     /** Amount used by Alt/Option+Arrow, for fine adjustments. Defaults to `step / 10`. */
@@ -33,14 +44,15 @@ export type NumberFieldRootProps = {
      */
     format?: Intl.NumberFormatOptions
     /** Locale for `format`. Defaults to the browser's. */
-    locale?: string
+    locale?: Intl.LocalesArgument
     /** Let the mouse wheel step the value while the input is focused. */
     allowWheelScrub?: boolean
     /**
      * Called with the settled value: on blur or Enter after typing, when a stepper button or
      * scrub is released, and right away for keyboard steps. Fires only when the value changed.
+     * A two-parameter handler also gets the `reason` and DOM `event`.
      */
-    onValueCommit?: (value: number | '') => void
+    onValueCommit?: (value: number | '', details: ValueCommitDetails) => void
     /** Keep typed values outside `min`/`max` instead of clamping them on blur. Buttons and keys still stop at the bounds. */
     allowOutOfRange?: boolean
     /** Stepping first lands on the nearest multiple of the step (counted from `min`), then moves by whole steps. */
@@ -63,7 +75,7 @@ const countDecimals = (value: number | undefined): number => {
     return (text.split('.')[1] || '').length;
 };
 
-const isValidStep = (value: number | undefined): value is number => {
+const isValidStep = (value: number | 'any' | undefined): value is number => {
     return typeof value === 'number' && Number.isFinite(value) && value > 0;
 };
 
@@ -90,6 +102,9 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
     const valueRef = useRef<number | ''>(inputValue);
     valueRef.current = inputValue;
 
+    const visibleInputRef = useRef<HTMLInputElement | null>(null);
+    const [syncCount, setSyncCount] = React.useState(0);
+
     const clamp = (input: number) => {
         let next = input;
         if (max !== undefined && next > max) next = max;
@@ -105,69 +120,96 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         return Number(input.toFixed(decimals));
     };
 
-    const commit = (next: number | '') => {
-        if (next === valueRef.current) return;
+    // The value before the first change since the last commit, so a commit only fires on a real change.
+    const uncommittedFromRef = useRef<{ value: number | '' } | null>(null);
+    const onValueCommitRef = useRef(onValueCommit);
+    onValueCommitRef.current = onValueCommit;
+
+    /** Returns whether the value changed (false too when `onValueChange` cancelled it). */
+    const change = (next: number | '', { reason, event }: NumberFieldChangeSource) => {
+        const previous = valueRef.current;
+        if (next === previous) return false;
+        if (!setInputValue(next, createValueChangeDetails(reason, event))) return false;
         valueRef.current = next;
-        setInputValue(next);
+        uncommittedFromRef.current ??= { value: previous };
+        return true;
+    };
+
+    // For changes that aren't typed: the input shows the new value instead of the typed text.
+    const changeAndSync = (next: number | '', source: NumberFieldChangeSource) => {
+        if (!change(next, source)) return false;
+        setSyncCount((count) => count + 1);
+        return true;
     };
 
     // Typing is not clamped per keystroke (that makes multi-digit entry impossible,
     // e.g. typing "50" with min=10). The value is clamped when it is committed
     // on blur / Enter, and native min/max attributes surface out-of-range state.
-    const handleOnChange = (input: number | '') => {
+    const handleOnChange: NumberFieldContextType['handleOnChange'] = (input, source) => {
         if (input !== '' && !Number.isFinite(input)) return;
-        commit(input);
+        change(input, source);
     };
 
-    // The last value reported to onValueCommit, so a commit only fires on a real change.
-    const lastCommittedRef = useRef<number | ''>(inputValue);
-    const onValueCommitRef = useRef(onValueCommit);
-    onValueCommitRef.current = onValueCommit;
-    const notifyCommit = () => {
+    const notifyCommit: NumberFieldContextType['notifyCommit'] = ({ reason, event }) => {
+        const uncommittedFrom = uncommittedFromRef.current;
+        uncommittedFromRef.current = null;
+        if (!uncommittedFrom || uncommittedFrom.value === valueRef.current) return;
+        callWithDetails(onValueCommitRef.current, valueRef.current, { reason, event });
+    };
+
+    const commitValue: NumberFieldContextType['commitValue'] = (source, typed = false) => {
         const current = valueRef.current;
-        if (current === lastCommittedRef.current) return;
-        lastCommittedRef.current = current;
-        onValueCommitRef.current?.(current);
+        if (current !== '') {
+            const rounded = typed && format ? roundToFormat(current, format) : current;
+            change(allowOutOfRange ? rounded : clamp(rounded), source);
+        }
+        notifyCommit(source);
     };
 
-    const commitValue = () => {
-        const current = valueRef.current;
-        if (current !== '' && !allowOutOfRange) commit(clamp(current));
-        notifyCommit();
-    };
-
-    const handleStep: NumberFieldContextType['handleStep'] = ({ type, direction }) => {
+    const handleStep: NumberFieldContextType['handleStep'] = ({ type, direction, count = 1, ...source }) => {
         if (disabled || readOnly) return false;
-        let amount = type === 'large' ? resolvedLargeStep : type === 'fine' ? resolvedSmallStep : resolvedStep;
-        if (direction === 'decrement') amount *= -1;
+        const size = type === 'large' ? resolvedLargeStep : type === 'fine' ? resolvedSmallStep : resolvedStep;
+        const amount = direction === 'decrement' ? -size : size;
 
         const current = valueRef.current;
         let next: number;
         if (current === '') {
             // Start from 0 (clamped into range) rather than an arbitrary offset.
-            next = clamp(0 + amount);
+            next = clamp(amount * count);
         } else {
             const base = min ?? 0;
-            const unit = Math.abs(amount);
-            const offset = (current - base) / unit;
+            const offset = (current - base) / size;
             const onGrid = Math.abs(offset - Math.round(offset)) < 1e-9;
             const raw = snapOnStep && !onGrid
-                // Off the grid: the first press lands on the next grid line in that direction.
-                ? base + (amount > 0 ? Math.ceil(offset) : Math.floor(offset)) * unit
-                : current + amount;
+                // Off the grid: the first step lands on the next grid line in that direction.
+                ? base + (amount > 0 ? Math.ceil(offset) : Math.floor(offset)) * size + amount * (count - 1)
+                : current + amount * count;
             next = clamp(roundToPrecision(raw, current, resolvedStep, resolvedLargeStep, resolvedSmallStep, min));
         }
-
-        if (next === current) return false;
-        commit(next);
-        return true;
+        return changeAndSync(next, source);
     };
 
-    const setToBound: NumberFieldContextType['setToBound'] = (bound) => {
+    const setToBound: NumberFieldContextType['setToBound'] = (bound, source) => {
         if (disabled || readOnly) return;
         const target = bound === 'min' ? min : max;
-        if (target === undefined) return;
-        commit(target);
+        if (target !== undefined) changeAndSync(target, source);
+    };
+
+    // Return to the default value when the owning form resets, like a native input.
+    const defaultValueRef = useRef(defaultValue);
+    useFormReset(() => visibleInputRef.current?.form, () => {
+        changeAndSync(defaultValueRef.current, { reason: 'form-reset' });
+        uncommittedFromRef.current = null;
+        // Typed text that never became a value (a lone "-") goes too.
+        setSyncCount((count) => count + 1);
+    }, [form]);
+
+    const focusInput = () => {
+        const input = visibleInputRef.current;
+        if (!input || input.ownerDocument.activeElement === input) return;
+        input.focus({ preventScroll: true });
+        // Focus from code puts the caret at the start in some browsers. Number inputs have no caret API.
+        if (input.type === 'text') input.setSelectionRange(input.value.length, input.value.length);
     };
 
     const canIncrement = !disabled && !readOnly && (max === undefined || inputValue === '' || inputValue < max);
@@ -183,13 +225,14 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         commitValue,
         setToBound,
         notifyCommit,
+        syncCount,
         canIncrement,
         canDecrement,
         id,
         name,
         min,
         max,
-        step: resolvedStep,
+        step: step === 'any' ? 'any' : resolvedStep,
         disabled,
         readOnly,
         required,
@@ -201,6 +244,8 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         allowOutOfRange,
         form,
         inputRef,
+        visibleInputRef,
+        focusInput,
         fieldStateAttributes: fieldInteraction.stateAttributes
     };
 

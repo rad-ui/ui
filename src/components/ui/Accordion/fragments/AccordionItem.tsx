@@ -8,6 +8,8 @@ import CollapsiblePrimitive from '~/core/primitives/Collapsible';
 import Primitive from '~/core/primitives/Primitive';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import { usePrefersReducedMotion } from '~/core/hooks/usePrefersReducedMotion';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
+import type { OpenChangeDetails } from '~/core/utils/openChangeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type AccordionItemProps = React.ComponentPropsWithoutRef<'div'> & {
@@ -51,22 +53,23 @@ const AccordionItem = React.forwardRef<React.ElementRef<'div'>, AccordionItemPro
     }, [isOpen]);
 
     const handleOpenChange = useCallback(
-        (nextOpen: boolean) => {
+        (nextOpen: boolean, openDetails: OpenChangeDetails) => {
             if (effectiveDisabled) {
                 return;
             }
+            const details = createValueChangeDetails(openDetails.reason === 'escape-key' ? 'keyboard' : 'item-press', openDetails.event);
             if (isMultiple) {
                 setActiveItems((prev) => {
                     if (nextOpen) {
                         return prev.includes(itemValue) ? prev : [...prev, itemValue];
                     }
                     return prev.filter((item) => item !== itemValue);
-                });
+                }, details);
                 return;
             }
 
             if (nextOpen) {
-                setActiveItems([itemValue]);
+                setActiveItems([itemValue], details);
                 return;
             }
 
@@ -75,7 +78,7 @@ const AccordionItem = React.forwardRef<React.ElementRef<'div'>, AccordionItemPro
                     return prev;
                 }
                 return [];
-            });
+            }, details);
         },
         [effectiveDisabled, isMultiple, itemValue, setActiveItems, collapsible]
     );

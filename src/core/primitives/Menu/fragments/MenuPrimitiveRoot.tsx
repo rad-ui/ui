@@ -66,7 +66,7 @@ export type MenuPrimitiveRootProps = {
   rtl?: boolean
   /** Reading direction. In `rtl`, ArrowLeft/ArrowRight open and close submenus and submenus open on the left. Submenus inherit it. */
   dir?: 'ltr' | 'rtl'
-  /** Also open the menu while the pointer rests on its trigger. Clicking still toggles it. */
+  /** Also open the menu while the pointer rests on its trigger. Clicking still toggles it. Defaults to true for submenus and false otherwise. */
   openOnHover?: boolean
   /** With `openOnHover`, ms the pointer rests before opening. */
   hoverOpenDelay?: number
@@ -106,7 +106,7 @@ type MenuComponentRootProps = MenuPrimitiveRootProps & {
     isSubmenu?: boolean
 };
 
-export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side, align, sideOffset, alignOffset, collisionBoundary = null, collisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover = false, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky = false, disableAnchorTracking, arrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
+export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side, align, sideOffset, alignOffset, collisionBoundary = null, collisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover: openOnHoverProp, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky = false, disableAnchorTracking, arrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
     const hoverOpenDelay = hoverOpenDelayProp ?? 100;
     const hoverCloseDelay = hoverCloseDelayProp ?? 0;
     const resolvedDir = useDirection(dir);
@@ -247,7 +247,7 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     });
     const click = Floater.useClick(floatingContext, {});
     const hover = Floater.useHover(floatingContext, {
-        enabled: isNested || openOnHover,
+        enabled: openOnHoverProp ?? isNested,
         delay: isNested ? { open: hoverOpenDelayProp ?? 75, close: hoverCloseDelayProp ?? 0 } : { open: hoverOpenDelay, close: hoverCloseDelay },
         // Lets the pointer travel from the trigger into the menu without it closing.
         handleClose: Floater.safePolygon({ blockPointerEvents: isNested })
