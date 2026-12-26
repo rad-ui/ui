@@ -17,7 +17,7 @@ const ComboboxPrimitivePortal = React.forwardRef<
     React.ElementRef<typeof Floater.Portal>,
     ComboboxPrimitivePortalProps
 >(({ children, container, forceMount = false, ...props }, _forwardedRef) => {
-    const { transitionMounted } = useContext(ComboboxPrimitiveContext);
+    const { transitionMounted, inline } = useContext(ComboboxPrimitiveContext);
     const themeContext = useContext(ThemeContext);
     const [rootElementFound, setRootElementFound] = useState(false);
     const rootElement = (
@@ -34,6 +34,8 @@ const ComboboxPrimitivePortal = React.forwardRef<
         }
     }, [rootElement]);
 
+    // An inline list stays where it's rendered.
+    if (inline) return <>{children}</>;
     if ((!transitionMounted && !forceMount) || !rootElementFound) return null;
 
     return (

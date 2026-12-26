@@ -1,7 +1,12 @@
 'use client';
 import React from 'react';
+import { useFilteredItems } from '~/core/primitives/Combobox/hooks/useFilteredItems';
+import { useScrollToHighlighted } from '~/core/primitives/Combobox/hooks/useScrollToHighlighted';
 import { useFilter } from '~/core/hooks/useFilter';
 import ComboboxContent from './fragments/ComboboxContent';
+import ComboboxChipRemove from './fragments/ComboboxChipRemove';
+import ComboboxChip from './fragments/ComboboxChip';
+import ComboboxRow from './fragments/ComboboxRow';
 import ComboboxItem from './fragments/ComboboxItem';
 import ComboboxTrigger from './fragments/ComboboxTrigger';
 import ComboboxRoot from './fragments/ComboboxRoot';
@@ -29,8 +34,15 @@ ComboboxBase.displayName = 'Combobox';
 interface ComboboxComponent extends React.ForwardRefExoticComponent<React.RefAttributes<unknown>> {
     /** Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`. */
     useFilter: typeof useFilter;
+    /** The entries of the Root's `items` that match the typed text, to render or hand to a virtualizer. */
+    useFilteredItems: typeof useFilteredItems;
+    /** Calls your virtualizer's scroll function when keys, typing or opening highlight an option. */
+    useScrollToHighlighted: typeof useScrollToHighlighted;
     Root: typeof ComboboxRoot;
     Content: typeof ComboboxContent;
+    ChipRemove: typeof ComboboxChipRemove;
+    Chip: typeof ComboboxChip;
+    Row: typeof ComboboxRow;
     Item: typeof ComboboxItem;
     Trigger: typeof ComboboxTrigger;
     Portal: typeof ComboboxPortal;
@@ -50,9 +62,14 @@ interface ComboboxComponent extends React.ForwardRefExoticComponent<React.RefAtt
 
 const Combobox = ComboboxBase as ComboboxComponent;
 
+Combobox.useFilteredItems = useFilteredItems;
+Combobox.useScrollToHighlighted = useScrollToHighlighted;
 Combobox.Root = ComboboxRoot;
 Combobox.useFilter = useFilter;
 Combobox.Content = ComboboxContent;
+Combobox.ChipRemove = ComboboxChipRemove;
+Combobox.Chip = ComboboxChip;
+Combobox.Row = ComboboxRow;
 Combobox.Item = ComboboxItem;
 Combobox.Trigger = ComboboxTrigger;
 Combobox.Portal = ComboboxPortal;
@@ -74,19 +91,27 @@ export type { ComboboxEmptyProps } from './fragments/ComboboxEmpty';
 export type { ComboboxStatusProps } from './fragments/ComboboxStatus';
 export type { ComboboxClearProps } from './fragments/ComboboxClear';
 export type { ComboboxContentProps } from './fragments/ComboboxContent';
+export type { ComboboxChipRemoveProps } from './fragments/ComboboxChipRemove';
+export type { ComboboxChipProps } from './fragments/ComboboxChip';
+export type { ComboboxRowProps } from './fragments/ComboboxRow';
 export type { ComboboxGroupLabelProps } from './fragments/ComboboxGroupLabel';
 export type { ComboboxSeparatorProps } from './fragments/ComboboxSeparator';
 export type { ComboboxItemProps } from './fragments/ComboboxItem';
 export type { ComboboxTriggerProps } from './fragments/ComboboxTrigger';
 export type { ComboboxSearchProps } from './fragments/ComboboxSearch';
-export type { ComboboxChipsProps, ComboboxChip } from './fragments/ComboboxChips';
+export type { ComboboxChipsProps, ComboboxChipData as ComboboxChip } from './fragments/ComboboxChips';
 export type { ComboboxItemIndicatorProps } from './fragments/ComboboxItemIndicator';
 export type { ComboboxValueProps } from './fragments/ComboboxValue';
 // Named part exports let React Server Components use `import * as Combobox from '@radui/ui/Combobox'`;
 // property access on the default export is undefined across the client boundary.
 export {
+    useFilteredItems,
+    useScrollToHighlighted,
     ComboboxRoot as Root,
     ComboboxContent as Content,
+    ComboboxChipRemove as ChipRemove,
+    ComboboxChip as Chip,
+    ComboboxRow as Row,
     ComboboxItem as Item,
     ComboboxTrigger as Trigger,
     ComboboxPortal as Portal,

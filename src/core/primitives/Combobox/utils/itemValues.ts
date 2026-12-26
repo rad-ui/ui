@@ -35,6 +35,11 @@ export type ItemValues = {
     /** The value behind a key: the option's own object, or the selected one until the option renders. */
     valueOf: (key: string) => any;
     labelOf: (key: string) => string | null;
+    /**
+     * Keys for a whole list of items at once. `isItemEqualToValue` only compares them with the values
+     * in `selectedKeys`: comparing each item with every other would be too slow for a long list.
+     */
+    registerItems: (values: unknown[], selectedKeys: string[]) => string[];
 };
 
 /**
@@ -70,6 +75,20 @@ export const useItemValues = (options: ItemValueOptions): ItemValues => {
         };
         const valueOf = (key: string) => (valuesByKey.has(key) ? valuesByKey.get(key) : key);
         const labelOf = (key: string) => labelFromValue(valueOf(key), optionsRef.current.itemToStringLabel);
-        return { keyOf, valueOf, labelOf };
+        const registerItems = (values: unknown[], selectedKeys: string[]) => {
+            const { isItemEqualToValue, itemToStringValue } = optionsRef.current;
+            const selected = isItemEqualToValue ? selectedKeys.filter((key) => valuesByKey.has(key)).map((key) => [key, valuesByKey.get(key)] as const) : [];
+            return values.map((value) => {
+                if (typeof value === 'string' || value === null || value === undefined) return value ?? '';
+                const cached = isObject(value) ? keysByObject.get(value) : undefined;
+                if (cached !== undefined) return cached;
+                const match = selected.find(([, known]) => isItemEqualToValue?.(value, known));
+                const key = match ? match[0] : serializeItemValue(value, itemToStringValue);
+                if (isObject(value)) keysByObject.set(value, key);
+                valuesByKey.set(key, value);
+                return key;
+            });
+        };
+        return { keyOf, valueOf, labelOf, registerItems };
     })[0];
 };
