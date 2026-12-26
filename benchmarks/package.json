@@ -1,0 +1,29 @@
+{
+  "name": "@radui/benchmarks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible benchmarks of @radui/ui against Radix, Base UI and React Aria Components. Not published.",
+  "scripts": {
+    "prepare:local": "node scripts/prepare-local.mjs",
+    "size": "node scripts/size.mjs",
+    "install-cost": "node scripts/install-cost.mjs",
+    "runtime": "node scripts/runtime.mjs",
+    "commits": "node scripts/commits.mjs",
+    "a11y": "node scripts/a11y.mjs",
+    "report": "node scripts/report.mjs",
+    "test": "node --test scripts/",
+    "bench": "npm run size && npm run install-cost && npm run commits && npm run a11y && npm run runtime && npm run report"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@radui/ui": "1.3.0",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "radix-ui": "1.10.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.3.1"
+  }
+}
