@@ -436,6 +436,7 @@
     "check:clarity": "node scripts/clarity-audit.cjs",
     "check:theme-coverage": "node scripts/theme-coverage.cjs",
     "check:api-surface": "node scripts/check-public-api-surface.mjs --check",
+    "check:dist-dependencies": "node scripts/check-dist-dependencies.mjs",
     "check:consumer-types": "tsc -p scripts/type-tests/tsconfig.json",
     "validate:changesets": "node scripts/validate-changesets.mjs",
     "validate:publish": "node scripts/validate-publish-package.cjs",
