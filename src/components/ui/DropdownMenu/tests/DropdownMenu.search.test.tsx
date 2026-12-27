@@ -187,6 +187,8 @@ describe('submenus', () => {
         await user.keyboard('{End}{ArrowRight}');
         const subInput = await screen.findByRole('searchbox', { name: 'Find in share' });
         await waitFor(() => expect(subInput).toHaveFocus());
+        // Nothing but items and their groups in the menu.
+        expect(within(screen.getByRole('menu', { name: 'File', hidden: true })).queryAllByText('', { selector: '[aria-owns]' })).toEqual([]);
         await user.keyboard('ema');
         expect(input).toHaveValue('');
         expect(active(subInput)).toBe('Email');
