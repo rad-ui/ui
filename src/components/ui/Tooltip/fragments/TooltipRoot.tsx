@@ -162,7 +162,11 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
                     element: arrowRef,
                     padding: positioning.arrowPadding ?? 4
                 }),
-                offset({ mainAxis: positioning.sideOffset ?? 5, crossAxis: positioning.alignOffset ?? 0 }),
+                offset(() => ({
+                    // A Tooltip.Arrow part sticks out of the content, so it gets its own room.
+                    mainAxis: (positioning.sideOffset ?? 5) + (hasArrowPart ? arrowRef.current?.clientHeight ?? 0 : 0),
+                    crossAxis: positioning.alignOffset ?? 0
+                }), [hasArrowPart, positioning.sideOffset, positioning.alignOffset]),
                 ...collisionMiddleware({
                     collisionAvoidance: positioning.collisionAvoidance,
                     padding: collisionPadding,

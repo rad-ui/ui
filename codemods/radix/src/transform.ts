@@ -131,7 +131,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         for (const attribute of element.getAttributes()) {
             if (Node.isJsxAttribute(attribute)) transformAttribute(element, attribute, resolved, part);
         }
-        if (!resolved.wrapper) addDefaults(element, part);
+        if (!resolved.wrapper) addDefaults(element, part, resolved.primitive);
     }
 
     function removeAttribute(attribute: Node) {
@@ -211,7 +211,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     /** Writes out the Radix defaults that Rad UI doesn't share. Before the other props, so a spread still wins. */
-    function addDefaults(element: JsxOpening, part: Part) {
+    function addDefaults(element: JsxOpening, part: Part, primitive: string) {
         const present = new Set(element.getAttributes().flatMap((attribute) => {
             if (!Node.isJsxAttribute(attribute)) return [];
             const name = attribute.getNameNode().getText();
@@ -221,7 +221,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         const missing = (entry: DefaultProp) => !present.has(entry.name) && !entry.unless?.some((name) => present.has(name));
         const text = (part.defaults ?? []).filter(missing)
             .map(({ name, value }) => value === undefined ? name : `${name}=${value.startsWith('"') ? value : `{${value}}`}`);
-        const style = part.style && addStyle(element, part.style);
+        const style = part.style && addStyle(element, part.style, primitive);
         if (style) text.push(style);
         if (text.length === 0) return;
 
@@ -234,13 +234,13 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         edits.insert(end, text.map((entry) => `${separator}${entry}`).join(''));
     }
 
-    function addStyle(element: JsxOpening, style: Record<string, string>): string | null {
+    function addStyle(element: JsxOpening, style: Record<string, string>, primitive: string): string | null {
         const properties = Object.entries(style).map(([name, value]) => `${name}: "${value}"`).join(', ');
         const attribute = element.getAttribute('style');
         if (!attribute || !Node.isJsxAttribute(attribute)) return `style={{ ${properties} }}`;
         const object = attribute.getFirstDescendantByKind(SyntaxKind.ObjectLiteralExpression);
         if (object) edits.insert(object.getStart() + 1, ` ${properties},`);
-        else commentAt(attribute, `this part needs \`${properties}\` in its styles`, 'ScrollArea', true);
+        else commentAt(attribute, `this part needs \`${properties}\` in its styles`, primitive, true);
         return null;
     }
 
@@ -321,6 +321,12 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
                 if (!resolved!.wrapper && !element.getAttribute('alignItemWithTrigger')) edits.insert(element.getTagNameNode().getEnd(), ' alignItemWithTrigger');
             }
         }
+        // Radix makes a list that opens over the trigger at least as wide as the trigger.
+        direct.forEach(({ element }, index) => {
+            if (!isOver[index]) return;
+            const style = addStyle(element, { minWidth: 'var(--rad-ui-floating-reference-width)' }, 'Select');
+            if (style) edits.insert(element.getTagNameNode().getEnd(), ` ${style}`);
+        });
         // A use of the project's own SelectContent that picks a position by itself.
         for (const { element, resolved } of contents) {
             const position = resolved!.wrapper && staticAttribute(element, 'position');
@@ -370,9 +376,25 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             const parent = node.getParent()!;
             siblings.set(parent, [...(siblings.get(parent) ?? []), thumb]);
         }
+        for (const thumb of thumbs) sizeThumb(thumb);
         for (const group of siblings.values()) {
             if (group.length > 1) group.forEach((thumb, index) => edits.insert(thumb.getTagNameNode().getEnd(), ` index={${index}}`));
         }
+    }
+
+    /** Radix measures the thumb; Rad UI is told its size. Read it off a `size-4` or `w-4` class. */
+    function sizeThumb(thumb: JsxOpening) {
+        const className = thumb.getAttribute('className');
+        const root = thumb.getAncestors().filter(Node.isJsxElement).map((ancestor) => ancestor.getOpeningElement())
+            .find((element) => {
+                const resolved = analysis.resolve(file, element.getTagNameNode());
+                return resolved?.primitive === 'Slider' && resolved.part === 'Root' && !resolved.wrapper;
+            });
+        const target = root?.getAttribute('className');
+        if (!className || !target || target.getText().includes('--rad-slider-thumb-size')) return;
+        const size = stringsIn(className).map((literal) => literal.getLiteralText().match(/(?:^|\s)(?:size|w)-(\d+(?:\.5)?)(?=\s|$)/)?.[1]).find(Boolean);
+        const literal = stringsIn(target)[0];
+        if (size && literal) edits.insert(literal.getStart() + 1, `[--rad-slider-thumb-size:${Number(size) / 4}rem] `);
     }
 
     function renameText(text: string): string {

@@ -24,8 +24,27 @@ const Menu = () => (
     </NavigationMenu.Root>
 );
 
+test('wrapper={false} puts className on the nav, and the list groups the triggers', async() => {
+    render(
+        <NavigationMenu.Root wrapper={false} className="menu" data-viewport="false">
+            <NavigationMenu.List className="list">
+                <NavigationMenu.Item><NavigationMenu.Trigger>One</NavigationMenu.Trigger></NavigationMenu.Item>
+                <NavigationMenu.Item><NavigationMenu.Trigger>Two</NavigationMenu.Trigger></NavigationMenu.Item>
+            </NavigationMenu.List>
+        </NavigationMenu.Root>
+    );
+    const nav = screen.getByRole('navigation');
+    expect(nav).toHaveClass('menu');
+    expect(screen.getByRole('group').parentElement).toBe(nav);
+    expect(screen.getByRole('group')).toHaveClass('list');
+    await userEvent.tab();
+    expect(screen.getByText('One')).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByText('Two')).toHaveFocus();
+});
+
 describe('NavigationMenu List, Indicator and Link asChild', () => {
-    test('items without a value open one at a time', async () => {
+    test('items without a value open one at a time', async() => {
         const user = userEvent.setup();
         render(<Menu />);
         await user.click(screen.getByText('One'));
@@ -34,7 +53,7 @@ describe('NavigationMenu List, Indicator and Link asChild', () => {
         expect(screen.getByTestId('list')).toHaveAttribute('data-orientation', 'horizontal');
     });
 
-    test('Link asChild renders the router link once, with a link role', async () => {
+    test('Link asChild renders the router link once, with a link role', async() => {
         const user = userEvent.setup();
         render(<Menu />);
         await user.click(screen.getByText('One'));
@@ -45,7 +64,7 @@ describe('NavigationMenu List, Indicator and Link asChild', () => {
         expect(link.querySelector('a')).toBeNull();
     });
 
-    test('Indicator shows only while a panel is open', async () => {
+    test('Indicator shows only while a panel is open', async() => {
         const user = userEvent.setup();
         render(<Menu />);
         expect(screen.queryByTestId('indicator')).not.toBeInTheDocument();

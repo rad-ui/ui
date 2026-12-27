@@ -23,6 +23,11 @@ export interface NavigationMenuRootProps extends React.ComponentPropsWithoutRef<
     contentLoop?: boolean;
     /** Reading direction. In `rtl`, ArrowLeft moves to the next item. Content inherits it. */
     dir?: 'ltr' | 'rtl';
+    /**
+     * Render the inner `<div>`s that hold the items and take `className` (default). With `false`,
+     * `className` goes on the `<nav>` and the items must be in a NavigationMenu.List.
+     */
+    wrapper?: boolean;
     /** ms the pointer rests on a trigger before its panel opens. Defaults to 0. */
     delay?: number;
     /** ms after the pointer leaves before the panel closes. Defaults to 150. */
@@ -46,6 +51,7 @@ const NavigationMenuRoot = React.forwardRef<NavigationMenuRootElement, Navigatio
             defaultValue = '',
             onValueChange,
             customRootClass,
+            wrapper = true,
             loop = true,
             contentLoop = true,
             dir: dirProp,
@@ -67,16 +73,27 @@ const NavigationMenuRoot = React.forwardRef<NavigationMenuRootElement, Navigatio
         const triggersRef = React.useRef(new Set<HTMLElement>());
         usePopupActions(actionsRef, () => setIsOpen(''));
 
+        const rootClassName = clsx(rootClass && `${rootClass}-root`, className) || undefined;
+
+        const navProps = { ref, dir, 'data-orientation': orientation };
+        const rovingProps = { loop, dir, orientation };
+
         return (
-            <nav ref={ref} dir={dir} data-orientation={orientation} {...props}>
-                <NavigationMenuRootContext.Provider value={{ isOpen, setIsOpen, rootClass, contentLoop, dir, viewport, setViewport, activeContent, setActiveContent, triggersRef, delay, closeDelay, orientation, onOpenChangeComplete }}>
-                    <RovingFocusGroup.Root loop={loop} dir={dir} orientation={orientation}>
-                        <RovingFocusGroup.Group className={clsx(rootClass && `${rootClass}-root`, className)}>
-                            {children}
-                        </RovingFocusGroup.Group>
-                    </RovingFocusGroup.Root>
-                </NavigationMenuRootContext.Provider>
-            </nav>
+            <NavigationMenuRootContext.Provider value={{ isOpen, setIsOpen, rootClass, listIsGroup: !wrapper, contentLoop, dir, viewport, setViewport, activeContent, setActiveContent, triggersRef, delay, closeDelay, orientation, onOpenChangeComplete }}>
+                {wrapper
+                    ? (
+                        <nav {...navProps} {...props}>
+                            <RovingFocusGroup.Root {...rovingProps}>
+                                <RovingFocusGroup.Group className={rootClassName}>{children}</RovingFocusGroup.Group>
+                            </RovingFocusGroup.Root>
+                        </nav>
+                    )
+                    : (
+                        <RovingFocusGroup.Root {...rovingProps} asChild>
+                            <nav {...navProps} className={rootClassName} {...props}>{children}</nav>
+                        </RovingFocusGroup.Root>
+                    )}
+            </NavigationMenuRootContext.Provider>
         );
     }
 );

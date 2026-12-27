@@ -110,6 +110,9 @@ const MENU_CONTENT_PROPS: Record<string, PropRule> = {
     loop: value('loopTrue')
 };
 
+/** Rad UI's items are buttons, which are only as wide as their text and center it. */
+const ITEM_STYLE = { style: { width: '100%', textAlign: 'start' } };
+
 const MENU_ITEM_PROPS: Record<string, PropRule> = {
     textValue: rename('label'),
     onSelect: value('menuSelect')
@@ -121,10 +124,10 @@ const menuParts = (content: Omit<Part, 'target'>): Record<string, Part> => ({
     Portal: part('Portal', { noDom: true }),
     Content: part('Content', { ...content, props: { ...MENU_CONTENT_PROPS, ...content.props } }),
     Label: part('GroupLabel'),
-    Item: part('Item', { props: MENU_ITEM_PROPS }),
-    CheckboxItem: part('CheckboxItem', { props: MENU_ITEM_PROPS }),
-    RadioItem: part('RadioItem', { props: MENU_ITEM_PROPS }),
-    SubTrigger: part('SubTrigger', { props: { textValue: todo('Rad UI takes the submenu trigger\'s text for typeahead') } }),
+    Item: part('Item', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
+    CheckboxItem: part('CheckboxItem', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
+    RadioItem: part('RadioItem', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
+    SubTrigger: part('SubTrigger', { ...ITEM_STYLE, props: { textValue: todo('Rad UI takes the submenu trigger\'s text for typeahead') } }),
     SubContent: part('Content', { props: MENU_CONTENT_PROPS, defaults: [{ name: 'sideOffset', value: '0' }] })
 });
 
@@ -137,7 +140,7 @@ const menuTypes = (name: string): Record<string, string> => ({
 
 const MENU_NOTES = [
     'Arrow keys wrap around at the ends of the menu. Radix stops there unless you set `loop`.',
-    'Items render a `button` instead of a `div`. Tailwind\'s reset already makes them look the same; without it, reset button styles.'
+    'Items render a `button` instead of a `div`. They are written with `width: 100%`; without Tailwind\'s reset, also reset the button\'s font, border and background.'
 ];
 
 const DIALOG_NOTE = 'Closing or opening with a function as `onOpenChange` still works; Rad UI passes a second argument with the reason.';
@@ -192,7 +195,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     ContextMenu: {
         component: 'ContextMenu',
         functionChildren: true,
-        parts: { Root: part('Root', MENU_ROOT), ...menuParts({}) },
+        parts: { Root: part('Root', MENU_ROOT), ...menuParts({ defaults: [{ name: 'side', value: '"right"' }, { name: 'align', value: '"start"' }, { name: 'sideOffset', value: '2' }] }) },
         types: menuTypes('ContextMenu'),
         notes: MENU_NOTES
     },
@@ -288,7 +291,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'NavigationMenu',
         parts: {
             Root: part('Root', {
-                defaults: [{ name: 'delay', value: '200', unless: ['delayDuration'] }],
+                defaults: [{ name: 'wrapper', value: 'false' }, { name: 'delay', value: '200', unless: ['delayDuration'] }],
                 props: {
                     ...NO_AS_CHILD,
                     delayDuration: rename('delay'),

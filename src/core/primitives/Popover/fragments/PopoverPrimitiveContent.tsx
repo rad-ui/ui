@@ -136,15 +136,17 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
     const onCloseAutoFocusRef = React.useRef(onCloseAutoFocus);
     onCloseAutoFocusRef.current = onCloseAutoFocus;
     // When focus would move, the event runs where the target is resolved, so `preventDefault()` can stop it.
-    const asksBeforeFocus = Boolean(onOpenAutoFocus) && resolvedInitialFocus !== -1;
+    // Also without a handler: floating-ui looks for the first tabbable element while the content is still
+    // hidden for positioning, finds none, and would focus the content itself.
+    const movesFocus = resolvedInitialFocus !== -1;
     const managerInitialFocus = React.useMemo(() => {
-        if (!asksBeforeFocus) return resolvedInitialFocus;
+        if (!movesFocus) return resolvedInitialFocus;
         return initialFocusWithEvent(
             () => onOpenAutoFocusRef.current,
             () => typeof resolvedInitialFocus === 'number' ? firstFocusable(refs.floating.current) : resolvedInitialFocus.current,
             () => refs.floating.current
         );
-    }, [asksBeforeFocus, resolvedInitialFocus, refs.floating]);
+    }, [movesFocus, resolvedInitialFocus, refs.floating]);
 
     // A function target is resolved when the popover closes, through a ref the focus manager reads then.
     const finalFocusRef = React.useRef(finalFocus);
@@ -230,7 +232,7 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
             ? document.activeElement
             : null;
 
-        if (!asksBeforeFocus) onOpenAutoFocusRef.current?.(createAutoFocusEvent(refs.floating.current));
+        if (!movesFocus) onOpenAutoFocusRef.current?.(createAutoFocusEvent(refs.floating.current));
         // Once per open.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, refs.floating]);
