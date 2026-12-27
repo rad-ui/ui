@@ -1,8 +1,10 @@
 {
   "environment": {
-    "date": "2026-12-27T07:47:10.626Z",
-    "commit": "5f7743067f667a540031a361dda502be1869c986",
+    "date": "2026-12-27T08:27:42.563Z",
+    "commit": "17538f5acb5dfecc448c3589bda9a7127b6ab448",
+    "libraryCommit": "9fc07e8907102bdebb6949c37c4a99e112b4c216",
     "dirty": false,
+    "build": "2f8c9a3ffe2e0787",
     "node": "v22.24.0",
     "os": "Linux 6.18.44-fc-v5796",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
@@ -390,7 +392,7 @@
                 "help": "ARIA hidden element must not be focusable or contain focusable elements",
                 "wcag": true,
                 "nodes": 1,
-                "example": "<div id=\"root\" data-aria-hidden=\"true\" aria-hidden=\"true\"><main><h1>Test page</h1><button>Before</button><button type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"true\" data-state=\"open\" aria-contro"
+                "example": "<div id=\"root\" data-aria-hidden=\"true\" aria-hidden=\"true\"><main><h1>Test page</h1><h2>Component</h2><button>Before</button><button type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"true\" data-state="
               }
             ]
           }
@@ -1170,15 +1172,13 @@
             "pass": true
           },
           "typeahead-closed": {
-            "pass": false,
-            "reason": "expected Grape to be selected or active, got \"item-6 / item-6\""
+            "pass": true
           },
           "disabled": {
             "pass": true
           },
           "choose": {
-            "pass": false,
-            "reason": "expected \"Banana\" as the value, got \"item-1\""
+            "pass": true
           },
           "selected": {
             "pass": true
@@ -1688,8 +1688,7 @@
             "pass": true
           },
           "hoverable": {
-            "pass": false,
-            "reason": "expected the tooltip to be shown, got false"
+            "pass": true
           }
         }
       },
@@ -1742,29 +1741,11 @@
       "radui": {
         "axe": {
           "closed": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           },
           "open": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           }
         },
@@ -1798,29 +1779,11 @@
       "radix": {
         "axe": {
           "closed": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 data-orientation=\"vertical\" data-state=\"closed\"><button type=\"button\" aria-expanded=\"false\" data-state=\"closed\" data-orientation=\"vertical\" id=\"radix-_r_0_\" data-radix-collection-item=\"\">Section O"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           },
           "open": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 data-orientation=\"vertical\" data-state=\"closed\"><button type=\"button\" aria-expanded=\"false\" data-state=\"closed\" data-orientation=\"vertical\" id=\"radix-_r_0_\" data-radix-collection-item=\"\">Section O"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           }
         },
@@ -1854,29 +1817,11 @@
       "base-ui": {
         "axe": {
           "closed": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" data-closed=\"\"><button type=\"button\" data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" tabindex=\"0\" aria-expanded=\"false\" id=\"base"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           },
           "open": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" data-closed=\"\"><button type=\"button\" data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" tabindex=\"0\" aria-expanded=\"false\" id=\"base"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           }
         },
@@ -1912,16 +1857,7 @@
       "react-aria": {
         "axe": {
           "closed": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"react-aria-Heading\"><button id=\"react-aria3230980395-_r_1_\" class=\"react-aria-Button\" data-rac=\"\" type=\"button\" tabindex=\"0\" data-react-aria-pressable=\"true\" aria-expanded=\"false\" aria-cont"
-              }
-            ],
+            "violations": [],
             "incomplete": [
               {
                 "id": "color-contrast",
@@ -1929,21 +1865,12 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 5,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria3230980395-_r_2_\" role=\"group\" aria-labelledby=\"react-aria3230980395-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria4470803478-_r_2_\" role=\"group\" aria-labelledby=\"react-aria4470803478-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
               }
             ]
           },
           "open": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"react-aria-Heading\"><button id=\"react-aria7429494686-_r_1_\" class=\"react-aria-Button\" data-rac=\"\" type=\"button\" tabindex=\"0\" data-react-aria-pressable=\"true\" aria-expanded=\"false\" aria-cont"
-              }
-            ],
+            "violations": [],
             "incomplete": [
               {
                 "id": "color-contrast",
@@ -1951,7 +1878,7 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 4,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria7429494686-_r_2_\" role=\"group\" aria-labelledby=\"react-aria7429494686-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria2311412462-_r_2_\" role=\"group\" aria-labelledby=\"react-aria2311412462-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
               }
             ]
           }
@@ -1988,29 +1915,11 @@
       "radui-npm": {
         "axe": {
           "closed": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           },
           "open": {
-            "violations": [
-              {
-                "id": "heading-order",
-                "impact": "moderate",
-                "help": "Heading levels should only increase by one",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
-              }
-            ],
+            "violations": [],
             "incomplete": []
           }
         },

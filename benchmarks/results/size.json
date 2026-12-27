@@ -1,14 +1,16 @@
 {
   "environment": {
-    "date": "2026-12-26T13:32:49.317Z",
-    "commit": "a9939ed83514bd01b4152c0e15730e91a2debd45",
-    "dirty": true,
+    "date": "2026-12-27T08:22:22.921Z",
+    "commit": "17538f5acb5dfecc448c3589bda9a7127b6ab448",
+    "libraryCommit": "9fc07e8907102bdebb6949c37c4a99e112b4c216",
+    "dirty": false,
+    "build": "2f8c9a3ffe2e0787",
     "node": "v22.24.0",
-    "os": "Linux 6.18.44-fc-v5705",
+    "os": "Linux 6.18.44-fc-v5796",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
     "cores": 2,
     "ci": false,
-    "machine": "local machine"
+    "machine": "shared cloud machine"
   },
   "results": {
     "radui": {
@@ -481,9 +483,9 @@
           }
         },
         "select": {
-          "min": 155362,
-          "gzip": 55102,
-          "brotli": 48664,
+          "min": 155477,
+          "gzip": 55164,
+          "brotli": 48757,
           "packages": {
             "@base-ui/react": 117570,
             "@base-ui/utils": 14047,
@@ -492,7 +494,7 @@
             "@floating-ui/utils": 3835,
             "@floating-ui/react-dom": 2754,
             "use-sync-external-store": 1707,
-            "fixture": 1159
+            "fixture": 1274
           }
         },
         "switch": {
@@ -533,16 +535,16 @@
           }
         },
         "app": {
-          "min": 276365,
-          "gzip": 93475,
-          "brotli": 79513,
+          "min": 276480,
+          "gzip": 93529,
+          "brotli": 79529,
           "packages": {
             "@base-ui/react": 235412,
             "@base-ui/utils": 14741,
             "@floating-ui/dom": 7370,
             "@floating-ui/core": 6013,
             "@floating-ui/utils": 3835,
-            "fixture": 3636,
+            "fixture": 3751,
             "@floating-ui/react-dom": 2751,
             "use-sync-external-store": 1707
           }
@@ -591,29 +593,29 @@
           }
         },
         "menu": {
-          "min": 161405,
-          "gzip": 52213,
-          "brotli": 45309,
+          "min": 161419,
+          "gzip": 52210,
+          "brotli": 45305,
           "packages": {
             "react-aria": 129008,
             "react-stately": 13849,
             "react-aria-components": 13780,
             "@internationalized/string": 1805,
-            "fixture": 911,
+            "fixture": 925,
             "use-sync-external-store": 836,
             "clsx": 372
           }
         },
         "select": {
-          "min": 189386,
-          "gzip": 59556,
-          "brotli": 51212,
+          "min": 189400,
+          "gzip": 59549,
+          "brotli": 51139,
           "packages": {
             "react-aria": 134534,
             "react-aria-components": 32122,
             "react-stately": 17767,
             "@internationalized/string": 1805,
-            "fixture": 1106,
+            "fixture": 1120,
             "use-sync-external-store": 836,
             "clsx": 372
           }
@@ -644,26 +646,26 @@
           }
         },
         "tooltip": {
-          "min": 57213,
-          "gzip": 19933,
-          "brotli": 18063,
+          "min": 57200,
+          "gzip": 19929,
+          "brotli": 18042,
           "packages": {
             "react-aria": 49737,
             "react-aria-components": 4882,
             "react-stately": 1930,
             "clsx": 372,
-            "fixture": 269
+            "fixture": 256
           }
         },
         "app": {
-          "min": 234343,
-          "gzip": 72492,
-          "brotli": 61158,
+          "min": 234358,
+          "gzip": 72494,
+          "brotli": 61132,
           "packages": {
             "react-aria": 152292,
             "react-aria-components": 51448,
             "react-stately": 23242,
-            "fixture": 3504,
+            "fixture": 3519,
             "@internationalized/string": 1805,
             "use-sync-external-store": 836,
             "clsx": 372
