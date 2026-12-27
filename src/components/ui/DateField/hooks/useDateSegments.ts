@@ -40,17 +40,19 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
     // What's entered, kept while it stands for the current value. A value set from outside, or a change the
     // parent refused, no longer matches and the segments show the value again.
     const [entry, setEntry] = React.useState<{ parts: DateParts; value: ISODate | null; epoch: number } | null>(null);
-    const [typing, setTyping] = React.useState<DateFieldContextValue['typing']>(null);
+    const [typingState, setTyping] = React.useState<{ typing: DateFieldContextValue['typing']; value: ISODate | null; epoch: number } | null>(null);
     const parts = entry && entry.value === value && entry.epoch === epoch ? entry.parts : partsOf(value);
     const partsRef = React.useRef(parts);
     partsRef.current = parts;
+    // Digits being typed are dropped the same way, or they'd cover a value set from outside.
+    const typing = typingState && typingState.value === value && typingState.epoch === epoch ? typingState.typing : null;
     const typingRef = React.useRef(typing);
     typingRef.current = typing;
     const locked = disabled || readOnly;
 
     const setTypingNow = (next: DateFieldContextValue['typing']) => {
         typingRef.current = next;
-        setTyping(next);
+        setTyping(next && { typing: next, value: dateOf(partsRef.current), epoch });
     };
 
     const setParts = (next: DateParts, details: DateChangeDetails) => {

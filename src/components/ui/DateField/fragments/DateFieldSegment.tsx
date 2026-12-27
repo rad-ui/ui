@@ -68,8 +68,9 @@ const EditableSegment = forwardRef<DateFieldSegmentElement, EditableSegmentProps
         const added = typed === null || !raw.startsWith(typed) ? typedText(text, raw) : raw.slice(typed.length);
         const digits = readDigits(added);
         if (digits || deleted) context.typeDigits(unit, all, digits, event);
-        // Typing the separator moves on, for people who type "9/7/2026" straight through.
-        else if (text && /^[\s./,-]$/.test(added)) focusNeighbour(unit, 1);
+        // Typing the separator moves on, for people who type "9/7/2026" straight through. After "09" the next
+        // segment already has focus, with nothing typed in it yet, so its "/" is skipped.
+        else if (typed && /^[\s./,-]$/.test(added)) focusNeighbour(unit, 1);
     };
 
     return (

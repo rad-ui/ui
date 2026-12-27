@@ -88,17 +88,26 @@ export const lastDayOf = (month: ISOMonth): ISODate => {
     const { year, month: number } = splitDate(`${month}-01`);
     return makeDate(year, number, daysInMonth(year, number));
 };
-/** Months from `from` to `to`; negative when `to` is earlier. */
-export const monthsBetween = (from: ISOMonth, to: ISOMonth) => {
-    const a = splitDate(`${from}-01`);
-    const b = splitDate(`${to}-01`);
-    return (b.year - a.year) * 12 + (b.month - a.month);
-};
 
 export const clampDate = (date: ISODate, min?: ISODate, max?: ISODate): ISODate => {
     if (min && date < min) return min;
     if (max && date > max) return max;
     return date;
+};
+
+// Keeps a typed range such as year 202 to 2026 from checking 700,000 days on every render.
+const MAX_REACH_DAYS = 3660;
+
+/** The furthest day from `from` towards `to` with no blocked day on the way, and at most ten years off. */
+export const reachDate = (from: ISODate, to: ISODate, isBlocked: (date: ISODate) => boolean): ISODate => {
+    const step = to < from ? -1 : 1;
+    let last = from;
+    for (let count = 0; last !== to && count < MAX_REACH_DAYS; count += 1) {
+        const next = addDays(last, step);
+        if (isBlocked(next)) break;
+        last = next;
+    }
+    return last;
 };
 
 /** The weeks a month's grid shows, days of the neighbouring months included. */

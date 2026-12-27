@@ -22,7 +22,7 @@ import {
     isISOMonth,
     lastDayOf,
     monthOf,
-    monthsBetween,
+    reachDate,
     splitDate,
     startOfWeek
 } from '~/core/utils/dates/isoDate';
@@ -60,7 +60,7 @@ export type CalendarBaseProps = {
     max?: ISODate;
     /** Dates in between that can't be picked, such as booked days. Called for every visible day, so keep it fast. */
     isDateUnavailable?: (date: ISODate) => boolean;
-    /** Let a range run over unavailable dates, such as weekends. By default it stops before the first one. */
+    /** Let a range run over unavailable dates, such as weekends. By default it stops before the first one, and after ten years. */
     allowUnavailableInRange?: boolean;
     /** First month shown, as `YYYY-MM`. */
     month?: ISOMonth;
@@ -145,6 +145,8 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
     const visibleMonth = monthProp ?? monthState ?? (initialDate && monthOf(initialDate));
     const isPending = !visibleMonth;
     const month = isISOMonth(visibleMonth) ? visibleMonth : PLACEHOLDER_MONTH;
+    // Settled as soon as it's known: picking a day in the second of two months must not scroll it into the first.
+    if (monthState === null && visibleMonth && isISOMonth(visibleMonth)) setMonthState(visibleMonth);
     const lastMonth = addToMonth(month, monthCount - 1);
     const isVisible = (date: ISODate) => monthOf(date) >= month && monthOf(date) <= lastMonth;
 
@@ -174,17 +176,8 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
     const isOutOfBounds = (date: ISODate) => !date || Boolean(min && date < min) || Boolean(max && date > max);
 
     /** While picking a range, the furthest a range can go from its first end towards a date. */
-    const reach = (from: ISODate, to: ISODate): ISODate => {
-        if (allowUnavailableInRange || !isDateUnavailable) return to;
-        const step = to < from ? -1 : 1;
-        let last = from;
-        while (last !== to) {
-            const next = addDays(last, step);
-            if (next === last || isDateUnavailable(next)) break;
-            last = next;
-        }
-        return last;
-    };
+    const reach = (from: ISODate, to: ISODate): ISODate =>
+        (allowUnavailableInRange || !isDateUnavailable ? to : reachDate(from, to, isDateUnavailable));
 
     const firstVisibleDay = `${month}-01`;
     const lastVisibleDay = lastDayOf(lastMonth);
@@ -253,10 +246,17 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
         }
     });
 
+    /** Focuses a day now if it's on screen, or else once it is. */
+    const focusDay = (date: ISODate) => {
+        const node = isVisible(date) ? daysRef.current.get(date) : null;
+        focusRequestRef.current = node ? null : date;
+        node?.focus();
+    };
+
     const moveFocus = (target: ISODate) => {
         let next = clampDate(target, min, max);
         if (anchor) next = reach(anchor, next);
-        focusRequestRef.current = next;
+        focusDay(next);
         setHovered(null);
         setFocused(next);
         reveal(next);
@@ -265,7 +265,8 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
     // --- Picking ---
     const fullDate = (date: ISODate) => formatDate(date, locale, { dateStyle: 'full' });
     const pick = (date: ISODate, event: Event) => {
-        focusRequestRef.current = date;
+        // Safari doesn't focus a button that's clicked.
+        focusDay(date);
         setFocused(date);
         if (readOnly || disabled || isOutOfBounds(date) || isUnavailable(date) || isUnreachable(date)) return;
         if (isRange && !anchor) {
@@ -315,7 +316,11 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
         min,
         max,
         month,
-        setMonth,
+        setMonth: (next) => {
+            // Another part moves the calendar and keeps the focus.
+            focusRequestRef.current = null;
+            setMonth(next);
+        },
         canGoBack: !disabled && !isPending && month > '0001-01' && !(min && monthOf(min) >= month),
         canGoForward: !disabled && !isPending && lastMonth < '9999-12' && !(max && monthOf(max) <= lastMonth),
         tabStop,

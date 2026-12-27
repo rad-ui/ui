@@ -15,7 +15,7 @@ import { stateData } from '~/core/utils/stateAttributes';
 import { createOpenChangeDetails, callOpenChange, OpenChangeDetails } from '~/core/utils/openChangeDetails';
 import { createDateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
 import { DateUnit } from '~/core/utils/dates/dateLocale';
-import { addDays, ISODate } from '~/core/utils/dates/isoDate';
+import { addDays, ISODate, reachDate } from '~/core/utils/dates/isoDate';
 import type { CalendarRangeProps, CalendarSingleProps } from '~/components/ui/Calendar/fragments/CalendarRoot';
 import { DateFieldStatus } from '~/components/ui/DateField/contexts/DateFieldContext';
 import { DateCheck, useDateFormControl, useFieldDefaults } from '~/components/ui/DateField/hooks/useDateFormControl';
@@ -45,7 +45,7 @@ export type DatePickerRootProps = (DatePickerSingleProps | DatePickerRangeProps)
     max?: ISODate;
     /** Dates in between that aren't accepted, such as booked days. */
     isDateUnavailable?: (date: ISODate) => boolean;
-    /** Let a range run over unavailable dates, such as weekends. */
+    /** Let a range run over unavailable dates, such as weekends. Otherwise it can't, nor be longer than ten years. */
     allowUnavailableInRange?: boolean;
     /** BCP 47 language tag. Defaults to the browser's; set it when rendering on a server. */
     locale?: string;
@@ -173,10 +173,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
     const outOfBounds = (date: ISODate | null) => Boolean(date && ((min && date < min) || (max && date > max)));
     const crossesUnavailable = () => {
         if (!isRange || !start || !end || allowUnavailableInRange || !isDateUnavailable) return false;
-        for (let date = addDays(start, 1); date < end; date = addDays(date, 1)) {
-            if (isDateUnavailable(date)) return true;
-        }
-        return false;
+        return start < end && reachDate(start, addDays(end, -1), isDateUnavailable) !== addDays(end, -1);
     };
     const partCheck = (part: DatePickerPart, date: ISODate | null): DateCheck => ({ date, min, max, incomplete: statusOf(part) === 'incomplete', unacceptable: unacceptable(part, date) });
     const startCheck = partCheck('start', start);

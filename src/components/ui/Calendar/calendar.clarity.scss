@@ -22,7 +22,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--rad-ui-density-gap-md);
-    flex: 1 0 100%;
+    // A row of its own above the months, without growing inside a month.
+    flex: none;
+    width: 100%;
     min-height: var(--rad-ui-control-height-sm);
 }
 

@@ -1,5 +1,5 @@
 import {
-    addDays, addMonths, addToMonth, clampDate, dateToISO, daysInMonth, isISODate, isoToDate, lastDayOf, monthsBetween, startOfWeek, weekdayOf, weeksOf
+    addDays, addMonths, addToMonth, clampDate, dateToISO, daysInMonth, isISODate, isoToDate, lastDayOf, reachDate, startOfWeek, weekdayOf, weeksOf
 } from '../isoDate';
 
 describe('isISODate', () => {
@@ -38,7 +38,6 @@ describe('arithmetic', () => {
     test('month helpers', () => {
         expect(lastDayOf('2024-02')).toBe('2024-02-29');
         expect(addToMonth('2026-12', 1)).toBe('2027-01');
-        expect(monthsBetween('2025-11', '2026-02')).toBe(3);
         expect([1900, 2000, 2024, 2026].map((year) => daysInMonth(year, 2))).toEqual([28, 29, 29, 28]);
     });
     test('clamp', () => {
@@ -57,6 +56,21 @@ describe('arithmetic', () => {
             weekday = (weekday + 1) % 7;
         }
         expect(date).toBe('2300-01-01');
+    });
+});
+
+describe('reachDate', () => {
+    test('stops before a blocked day, either way', () => {
+        const isBlocked = (date: string) => date === '2026-03-01';
+        expect(reachDate('2026-02-26', '2026-03-05', isBlocked)).toBe('2026-02-28');
+        expect(reachDate('2026-03-05', '2026-02-26', isBlocked)).toBe('2026-03-02');
+        expect(reachDate('2026-03-05', '2026-03-09', isBlocked)).toBe('2026-03-09');
+    });
+
+    test('checks ten years at most', () => {
+        const isBlocked = jest.fn(() => false);
+        reachDate('0202-01-01', '2026-01-01', isBlocked);
+        expect(isBlocked).toHaveBeenCalledTimes(3660);
     });
 });
 

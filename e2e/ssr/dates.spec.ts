@@ -27,7 +27,7 @@ const bundle = async(contents: string, platform: 'browser' | 'node') => {
     return result.outputFiles[0].text;
 };
 
-const html = (body: string) => `<!doctype html><html lang="en"><head><title>Dates</title><style>${css}</style></head><body data-rad-ui-design-system="clarity"><div id="root">${body}</div></body></html>`;
+const html = (body: string) => `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dates</title><style>${css}</style></head><body data-rad-ui-design-system="clarity"><div id="root">${body}</div></body></html>`;
 
 /** Mounts a component from date-components in the page, without server HTML. */
 const mount = async(page: Page, name: string) => {
@@ -40,7 +40,7 @@ const mount = async(page: Page, name: string) => {
 /** Renders on a "server" in another time zone and language, then hydrates in the page. */
 const hydrate = async(page: Page, name: string, server: { TZ: string; LC_ALL: string }) => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rad-dates-')), 'server.cjs');
-    fs.writeFileSync(file, await bundle(`import { renderToString } from 'react-dom/server'; import { ${name} as App } from './date-components'; process.stdout.write(renderToString(<App />));`, 'node'));
+    fs.writeFileSync(file, await bundle(`import { renderToString } from 'react-dom/server'; import { Done, ${name} as App } from './date-components'; process.stdout.write(renderToString(<><App /><Done /></>));`, 'node'));
     const markup = execFileSync(process.execPath, [file], { env: { ...process.env, ...server }, encoding: 'utf8' });
     fs.rmSync(path.dirname(file), { recursive: true });
     const problems: string[] = [];
@@ -48,10 +48,8 @@ const hydrate = async(page: Page, name: string, server: { TZ: string; LC_ALL: st
     page.on('pageerror', (error) => problems.push(String(error)));
     await page.setContent(html(markup));
     const before = await page.locator('#root').innerHTML();
-    const script = await bundle(`import { hydrateRoot } from 'react-dom/client'; import { useEffect } from 'react'; import { ${name} as App } from './date-components';
-        const Done = () => { useEffect(() => { (window as any).hydrated = true; }, []); return null; };
-        hydrateRoot(document.getElementById('root')!, <App />, { onRecoverableError: (error) => console.error('recovered: ' + error) });
-        setTimeout(() => { (window as any).hydrated = true; }, 100);`, 'browser');
+    const script = await bundle(`import { hydrateRoot } from 'react-dom/client'; import { Done, ${name} as App } from './date-components';
+        hydrateRoot(document.getElementById('root')!, <><App /><Done /></>, { onRecoverableError: (error) => console.error('recovered: ' + error) });`, 'browser');
     await page.addScriptTag({ content: script });
     await page.waitForFunction(() => (window as unknown as { hydrated?: boolean }).hydrated);
     return { before, markup, problems };
@@ -296,6 +294,9 @@ test.describe('touch', () => {
         const box = await popup.boundingBox();
         expect(box!.x).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(360);
+        // Nothing sticks out of the popup.
+        const last = await day(page, '2026-07-31').boundingBox();
+        expect(last!.y + last!.height).toBeLessThanOrEqual(box!.y + box!.height);
         const target = await day(page, '2026-07-14').boundingBox();
         expect(Math.min(target!.width, target!.height)).toBeGreaterThanOrEqual(24);
         await day(page, '2026-07-14').tap();
@@ -371,7 +372,7 @@ test.describe('direction', () => {
 for (const name of ['LightRange', 'DarkRange']) {
     test(`${name}: axe finds nothing, contrast included`, async({ page }) => {
         await mount(page, name);
-        const check = async() => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html.slice(0, 160)).join(' | ')}`);
+        const check = async() => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => `${node.html.slice(0, 160)} ${node.any[0]?.message ?? ''}`).join(' | ')}`);
         expect(await check()).toEqual([]);
         await page.getByTestId('trigger').click();
         await expect(day(page, '2026-07-07')).toBeFocused();

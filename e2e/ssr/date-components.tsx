@@ -33,6 +33,12 @@ const Popup = ({ months = 1 }: { months?: number }) => (
 
 const Icon = () => <svg width="16" height="16" aria-hidden="true"><rect width="16" height="16" /></svg>;
 
+/** Says when hydration is over: effects run once everything above is in the page. */
+export const Done = () => {
+    React.useEffect(() => { (window as unknown as { hydrated: boolean }).hydrated = true; }, []);
+    return null;
+};
+
 /** Nothing given: the locale, today and the month all come from the browser. */
 export const Unknown = () => (
     <Shell>

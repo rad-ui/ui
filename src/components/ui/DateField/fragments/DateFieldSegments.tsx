@@ -14,7 +14,7 @@ export type DateFieldSegmentsProps = Omit<ComponentPropsWithoutRef<typeof Primit
 };
 
 /** Day, month and year in the order the locale writes them, with its separators. */
-const DateFieldSegments = forwardRef<DateFieldSegmentsElement, DateFieldSegmentsProps>(({ className, children, onPointerDown, ...props }, ref) => {
+const DateFieldSegments = forwardRef<DateFieldSegmentsElement, DateFieldSegmentsProps>(({ className, children, onPointerDown, onMouseDown, ...props }, ref) => {
     const { rootClass, layout, layoutDir, focusFirstEmpty, disabled } = useDateFieldContext('Segments');
     return (
         <Primitive.div
@@ -30,11 +30,10 @@ const DateFieldSegments = forwardRef<DateFieldSegmentsElement, DateFieldSegments
                 event.preventDefault();
                 focusFirstEmpty();
             })}
-            onMouseDown={(event: React.MouseEvent<HTMLDivElement>) => {
-                props.onMouseDown?.(event);
+            onMouseDown={composeEventHandlers(onMouseDown, (event: React.MouseEvent<HTMLDivElement>) => {
                 // The browser moves focus on mousedown; keep it where the press above put it.
                 if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
-            }}
+            })}
         >
             {layout.map((segment, index) => (
                 <React.Fragment key={segment.type === 'literal' ? `literal-${index}` : segment.type}>
