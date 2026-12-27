@@ -65,7 +65,11 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
                 if (text) edits.replace(node.getStart(), node.getEnd(), text);
                 continue;
             }
-            if (target.kind === 'element') {
+            const parent = node.getParent();
+            if (primitive === 'Select' && partName(primitive, member) === 'Trigger' && Node.isTypeQuery(parent) && isPicked(parent)) {
+                // Rad UI's Trigger accepts any prop, which `Pick` would turn into required ones.
+                edits.replace(parent.getStart(), parent.getEnd(), '"button"');
+            } else if (target.kind === 'element') {
                 replaceWithElement(node, target.tag);
             } else if (isMember) {
                 continue;
@@ -414,6 +418,8 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         }
     }
 };
+
+const isPicked = (type: Node) => type.getAncestors().some((ancestor) => Node.isTypeReference(ancestor) && ancestor.getTypeName().getText() === 'Pick');
 
 const stringsIn = (node: Node) => [
     ...node.getDescendantsOfKind(SyntaxKind.StringLiteral),
