@@ -344,6 +344,42 @@ describe('Calendar months', () => {
         expect(screen.getAllByRole('grid').map((grid) => grid.getAttribute('aria-label'))).toEqual(['August 2026', 'September 2026']);
     });
 
+    test('picking a day in the second month keeps both months where they are', () => {
+        const onMonthChange = jest.fn();
+        const { rerender } = render(<TestCalendar months={2} onMonthChange={onMonthChange} />);
+        const months = () => Array.from(document.querySelectorAll('[data-month]'), (node) => node.getAttribute('data-month'));
+        fireEvent.click(day('August 5'));
+        expect(months()).toEqual(['2026-07', '2026-08']);
+        // Nor does the clock passing into another month.
+        rerender(<TestCalendar months={2} onMonthChange={onMonthChange} today="2026-09-01" />);
+        expect(months()).toEqual(['2026-07', '2026-08']);
+        expect(onMonthChange).not.toHaveBeenCalled();
+    });
+
+    test('a day that was pressed or reached earlier doesn\'t take focus back later', () => {
+        render(<TestCalendar readOnly max="2026-08-09" />);
+        const browse = () => {
+            const [previous, next] = [screen.getByLabelText('Previous month'), screen.getByLabelText('Next month')];
+            act(() => next.focus());
+            fireEvent.click(next);
+            act(() => previous.focus());
+            fireEvent.click(previous);
+            expect(previous).toHaveFocus();
+        };
+        focusDay('July 9');
+        fireEvent.click(day('July 9'));
+        browse();
+        // At the limit an arrow has nowhere to go.
+        focusDay('July 9');
+        press('PageDown');
+        expect(focused()).toBe('2026-08-09');
+        press('ArrowDown');
+        const previous = screen.getByLabelText('Previous month');
+        act(() => previous.focus());
+        fireEvent.click(previous);
+        browse();
+    });
+
     test('a controlled month waits for the prop', () => {
         const onMonthChange = jest.fn();
         const { rerender } = render(<TestCalendar month="2026-07" onMonthChange={onMonthChange} />);
@@ -466,5 +502,82 @@ describe('Calendar parts', () => {
         const error = jest.spyOn(console, 'error').mockImplementation(() => {});
         expect(() => render(<Calendar.Grid />)).toThrow('Calendar.Grid must be rendered inside Calendar.Root.');
         error.mockRestore();
+    });
+});
+
+describe('Calendar with the consumer\'s own handlers', () => {
+    const handlers = () => ({ onClick: jest.fn(), onKeyDown: jest.fn(), onFocus: jest.fn(), onBlur: jest.fn(), onPointerEnter: jest.fn(), onPointerLeave: jest.fn() });
+    const names = ['root', 'header', 'heading', 'previous', 'next', 'month-select', 'year-select', 'month', 'grid', 'weekdays', 'weeks', 'day'];
+
+    const renderAll = (parts: Record<string, ReturnType<typeof handlers>>, props: Partial<CalendarRootProps> = {}) => render(
+        <Calendar.Root {...({ locale: 'en-US', today: '2026-07-09', ...props } as CalendarRootProps)} {...parts.root}>
+            <Calendar.Header {...parts.header}>
+                <Calendar.Previous {...parts.previous}>‹</Calendar.Previous>
+                <Calendar.Heading {...parts.heading} />
+                <Calendar.MonthSelect {...parts['month-select']} />
+                <Calendar.YearSelect {...parts['year-select']} />
+                <Calendar.Next {...parts.next}>›</Calendar.Next>
+            </Calendar.Header>
+            <Calendar.Month {...parts.month}>
+                <Calendar.Grid {...parts.grid}>
+                    <Calendar.Weekdays {...parts.weekdays} />
+                    <Calendar.Weeks {...parts.weeks}>{(state) => <Calendar.Day day={state} {...parts.day} />}</Calendar.Weeks>
+                </Calendar.Grid>
+            </Calendar.Month>
+        </Calendar.Root>
+    );
+    const all = () => Object.fromEntries(names.map((name) => [name, handlers()]));
+    const part = (name: string) => document.querySelector(`[data-slot="calendar-${name}"]`) as HTMLElement;
+
+    test('every part calls them', () => {
+        const parts = all();
+        renderAll(parts);
+        names.forEach((name) => {
+            const node = part(name);
+            fireEvent.click(node);
+            fireEvent.keyDown(node, { key: 'a' });
+            fireEvent.focus(node);
+            fireEvent.blur(node);
+            fireEvent.pointerEnter(node);
+            fireEvent.pointerLeave(node);
+            Object.entries(parts[name]).forEach(([event, handler]) => expect(`${name} ${event} ${handler.mock.calls.length > 0}`).toBe(`${name} ${event} true`));
+        });
+    });
+
+    test('and still works: keys, hover, picking, Escape, previous and next', () => {
+        const onValueChange = jest.fn();
+        renderAll(all(), { mode: 'range', onValueChange });
+        focusDay('July 9');
+        press('ArrowRight');
+        expect(focused()).toBe('2026-07-10');
+        fireEvent.click(day('July 10'));
+        fireEvent.pointerEnter(day('July 12'));
+        expect(document.querySelectorAll('button[data-selected]')).toHaveLength(3);
+        fireEvent.pointerLeave(part('root'));
+        expect(document.querySelectorAll('button[data-selected]')).toHaveLength(1);
+        press('Escape');
+        expect(document.querySelectorAll('button[data-selected]')).toHaveLength(0);
+        fireEvent.click(day('July 10'));
+        fireEvent.click(day('July 12'));
+        expect(onValueChange).toHaveBeenCalledWith({ start: '2026-07-10', end: '2026-07-12' }, expect.objectContaining({ reason: 'item-press' }));
+        fireEvent.click(part('next'));
+        expect(part('heading')).toHaveTextContent('August 2026');
+        fireEvent.click(part('previous'));
+        expect(part('heading')).toHaveTextContent('July 2026');
+        fireEvent.change(part('month-select'), { target: { value: '3' } });
+        expect(part('heading')).toHaveTextContent('March 2026');
+    });
+
+    test('preventDefault() stops ours', () => {
+        const parts = all();
+        const onValueChange = jest.fn();
+        const stop = (event: { preventDefault: () => void }) => event.preventDefault();
+        parts.next.onClick.mockImplementation(stop);
+        parts.day.onClick.mockImplementation(stop);
+        renderAll(parts, { onValueChange });
+        fireEvent.click(part('next'));
+        fireEvent.click(day('July 10'));
+        expect(part('heading')).toHaveTextContent('July 2026');
+        expect(onValueChange).not.toHaveBeenCalled();
     });
 });

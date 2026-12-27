@@ -68,6 +68,14 @@ describe('DateField typing', () => {
         expect(segment('year')).toHaveFocus();
     });
 
+    test('a separator typed after a segment moved on by itself skips nothing', async() => {
+        const user = userEvent.setup();
+        render(<TestField locale="en-GB" defaultValue="2020-01-02" />);
+        await user.click(segment('day'));
+        await user.keyboard('09/07/2026');
+        expect(shown()).toBe('09 07 2026');
+    });
+
     test('retyping a year reports nothing until it is whole', async() => {
         const user = userEvent.setup();
         const onValueChange = jest.fn();
@@ -282,6 +290,24 @@ describe('DateField state', () => {
         expect(shown()).toBe('01 02 2027');
         rerender(<TestField value={null} onValueChange={() => {}} />);
         expect(shown()).toBe('_ _ _');
+    });
+
+    test('a value set from outside, or a reset, replaces digits still being typed', async() => {
+        const user = userEvent.setup();
+        const Form = ({ value }: { value?: string }) => <form aria-label="f"><TestField value={value} /></form>;
+        const { rerender, unmount } = render(<Form value="2026-07-09" />);
+        await user.click(segment('year'));
+        await user.keyboard('20');
+        expect(shown()).toBe('07 09 20');
+        rerender(<Form value="2027-01-02" />);
+        expect(shown()).toBe('01 02 2027');
+        unmount();
+
+        render(<Form />);
+        await user.click(segment('month'));
+        await user.keyboard('1');
+        act(() => (screen.getByRole('form') as HTMLFormElement).reset());
+        await waitFor(() => expect(shown()).toBe('_ _ _'));
     });
 
     test('controlled with state: partial edits survive the round trip through null', async() => {
@@ -501,5 +527,57 @@ describe('DateField in forms', () => {
         expect(field).toHaveAttribute('data-touched');
         expect(await screen.findByText('Closed that day.')).toBeInTheDocument();
         expect(validate).toHaveBeenLastCalledWith('2026-07-04');
+    });
+});
+
+describe('DateField with the consumer\'s own handlers', () => {
+    const handlers = () => ({ onClick: jest.fn(), onKeyDown: jest.fn(), onFocus: jest.fn(), onBlur: jest.fn(), onPointerDown: jest.fn(), onMouseDown: jest.fn() });
+
+    test('every part calls them and still works', async() => {
+        const user = userEvent.setup();
+        const parts = { root: handlers(), segments: handlers(), clear: handlers() };
+        const own = { ...handlers(), onChange: jest.fn(), onPaste: jest.fn() };
+        render(
+            <DateField.Root aria-label="Birthday" locale="en-US" defaultValue="2026-07-09" max="2026-12-31" {...parts.root}>
+                <DateField.Segments {...parts.segments}>{(data) => <DateField.Segment segment={data} {...own} />}</DateField.Segments>
+                <DateField.Clear {...parts.clear} />
+            </DateField.Root>
+        );
+        const literal = document.querySelector('[data-slot="date-field-literal"]') as HTMLElement;
+        // The press on a separator keeps the browser from taking the focus away again.
+        expect(fireEvent.mouseDown(literal)).toBe(false);
+        await user.click(literal);
+        expect(segment('month')).toHaveFocus();
+        await user.click(segment('month'));
+        await user.keyboard('{ArrowUp}');
+        expect(shown()).toBe('08 09 2026');
+        await user.keyboard('12');
+        expect(segment('day')).toHaveFocus();
+        paste(segment('day'), '2027-01-05');
+        expect(shown()).toBe('01 05 2027');
+        const clear = screen.getByRole('button', { name: 'Clear' });
+        fireEvent.keyDown(clear, { key: 'a' });
+        act(() => clear.focus());
+        // Leaving the field worked too: the date is after `max`.
+        act(() => clear.blur());
+        expect(document.querySelector('[data-slot="date-field-root"]')).toHaveAttribute('data-invalid');
+        await user.click(clear);
+        expect(shown()).toBe('_ _ _');
+        expect(segment('month')).toHaveFocus();
+        Object.entries({ ...parts, segment: own }).forEach(([name, set]) => Object.entries(set).forEach(([event, handler]) =>
+            expect(`${name} ${event} ${handler.mock.calls.length > 0}`).toBe(`${name} ${event} true`)));
+    });
+
+    test('preventDefault() stops ours', async() => {
+        const stop = (event: React.SyntheticEvent) => event.preventDefault();
+        render(
+            <DateField.Root aria-label="Birthday" locale="en-US" defaultValue="2026-07-09">
+                <DateField.Segments>{(data) => <DateField.Segment segment={data} onKeyDown={stop} />}</DateField.Segments>
+                <DateField.Clear onClick={stop} />
+            </DateField.Root>
+        );
+        fireEvent.keyDown(segment('month'), { key: 'ArrowUp' });
+        fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+        expect(shown()).toBe('07 09 2026');
     });
 });

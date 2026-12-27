@@ -23,6 +23,7 @@ type DatePickerComponent = React.ForwardRefExoticComponent<DatePickerRootProps &
     Close: typeof DatePickerClose;
 };
 
+/** In preview: released, but its API may still change. */
 const DatePicker = forwardRef<DatePickerRootElement, DatePickerRootProps>((_props, _ref) => {
     console.warn('Direct usage of DatePicker is not supported. Please use DatePicker.Root, DatePicker.Trigger, etc. instead.');
     return null;

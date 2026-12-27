@@ -85,6 +85,14 @@ describe('DatePicker popup', () => {
         expect(onValueChange).toHaveBeenCalledTimes(1);
     });
 
+    test('returns focus to the trigger when it started open', async() => {
+        render(<TestPicker defaultOpen />);
+        await waitFor(() => expect(focused()).toBe('2026-07-09'));
+        fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+        await waitFor(() => expect(trigger()).toHaveFocus());
+    });
+
     test('Alt + Down opens it from the field', async() => {
         const user = userEvent.setup();
         render(<TestPicker defaultValue="2026-07-20" />);
@@ -200,6 +208,12 @@ describe('DatePicker range', () => {
         await user.click(within(end).getByRole('spinbutton', { name: 'day' }));
         await user.keyboard('15');
         expect(root()).not.toHaveAttribute('data-invalid');
+    });
+
+    test('typing a range of centuries stays quick', () => {
+        const isDateUnavailable = jest.fn(() => false);
+        render(<TestPicker mode="range" value={{ start: '0202-01-01', end: '2026-01-01' }} isDateUnavailable={isDateUnavailable} />);
+        expect(isDateUnavailable.mock.calls.length).toBeLessThan(20000);
     });
 
     test('a typed range can\'t run over an unavailable day', () => {
@@ -328,4 +342,71 @@ test('StrictMode, classes and refs', async() => {
     fireEvent.click(day('July 21,'));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(shown()).toBe('07 21 2026');
+});
+
+describe('DatePicker with the consumer\'s own handlers', () => {
+    const handlers = () => ({ onClick: jest.fn(), onKeyDown: jest.fn(), onFocus: jest.fn(), onBlur: jest.fn() });
+    const Parts = ({ parts, defaultOpen }: { parts: Record<string, Record<string, unknown>>; defaultOpen?: boolean }) => (
+        <DatePicker.Root aria-label="Visit" locale="en-US" today="2026-07-09" defaultValue="2026-07-09" defaultOpen={defaultOpen} {...parts.root}>
+            <DatePicker.Input {...parts.input} />
+            <DatePicker.Trigger {...parts.trigger}><svg /></DatePicker.Trigger>
+            <DatePicker.Clear {...parts.clear} />
+            <DatePicker.Portal>
+                <DatePicker.Content {...parts.content}>
+                    <DatePicker.Calendar {...parts.calendar}><Calendar.Grid /></DatePicker.Calendar>
+                    <DatePicker.Close {...parts.close}>Close</DatePicker.Close>
+                </DatePicker.Content>
+            </DatePicker.Portal>
+        </DatePicker.Root>
+    );
+    const part = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
+
+    test('every part calls them and still works', async() => {
+        const user = userEvent.setup();
+        const slots: Record<string, string> = {
+            root: 'date-picker-root', input: 'date-picker-input', trigger: 'date-picker-trigger', clear: 'date-picker-clear', content: 'date-picker-content', calendar: 'calendar-root', close: 'date-picker-close'
+        };
+        const parts = Object.fromEntries(Object.keys(slots).map((name) => [name, handlers()]));
+        render(<Parts parts={parts} />);
+
+        await user.click(trigger());
+        await waitFor(() => expect(focused()).toBe('2026-07-09'));
+        await user.click(part('date-picker-close'));
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+        await waitFor(() => expect(trigger()).toHaveFocus());
+        // Alt + Down is the root's own key handler.
+        await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+        await waitFor(() => expect(focused()).toBe('2026-07-09'));
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+        await user.click(trigger());
+        await waitFor(() => expect(focused()).toBe('2026-07-09'));
+        Object.entries(slots).forEach(([name, slot]) => {
+            const node = part(slot);
+            fireEvent.keyDown(node, { key: 'a' });
+            fireEvent.focus(node);
+            fireEvent.blur(node);
+            if (name !== 'clear' && name !== 'trigger' && name !== 'close') fireEvent.click(node);
+        });
+        fireEvent.click(day('July 14'));
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+        expect(shown()).toBe('07 14 2026');
+        await user.click(part('date-picker-clear'));
+        expect(shown()).toBe('_ _ _');
+        Object.entries(parts).forEach(([name, set]) => Object.entries(set).forEach(([event, handler]) =>
+            expect(`${name} ${event} ${handler.mock.calls.length > 0}`).toBe(`${name} ${event} true`)));
+    });
+
+    test('preventDefault() stops ours', () => {
+        const stop = { onClick: (event: React.MouseEvent) => event.preventDefault() };
+        const { unmount } = render(<Parts parts={{ trigger: stop, clear: stop }} />);
+        fireEvent.click(trigger());
+        expect(dialog()).not.toBeInTheDocument();
+        fireEvent.click(part('date-picker-clear'));
+        expect(shown()).toBe('07 09 2026');
+        unmount();
+        render(<Parts defaultOpen parts={{ close: stop }} />);
+        fireEvent.click(part('date-picker-close'));
+        expect(part('date-picker-content')).toHaveAttribute('data-state', 'open');
+    });
 });

@@ -27,6 +27,7 @@ type CalendarComponent = React.ForwardRefExoticComponent<CalendarRootProps & Rea
     Day: typeof CalendarDay;
 };
 
+/** In preview: released, but its API may still change. */
 const Calendar = forwardRef<CalendarRootElement, CalendarRootProps>((_props, _ref) => {
     console.warn('Direct usage of Calendar is not supported. Please use Calendar.Root, Calendar.Grid, etc. instead.');
     return null;

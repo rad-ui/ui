@@ -125,3 +125,51 @@ export const InField = () => {
         </Shell>
     );
 };
+
+/** Open in the server HTML, with nothing known about the user. */
+export const StrictOpen = () => (
+    <React.StrictMode>
+        <Shell>
+            <DatePicker.Root aria-label="Visit" defaultOpen>
+                <DatePicker.Input />
+                <DatePicker.Trigger data-testid="trigger"><Icon /></DatePicker.Trigger>
+                <Popup />
+            </DatePicker.Root>
+        </Shell>
+    </React.StrictMode>
+);
+
+/** Every part with handlers of its own, in StrictMode. The page counts the calls. */
+export const Handlers = () => {
+    const own = (part: string) => {
+        const count = (type: string) => () => {
+            const calls = ((window as unknown as { calls?: Record<string, number> }).calls ??= {});
+            calls[`${part} ${type}`] = (calls[`${part} ${type}`] ?? 0) + 1;
+        };
+        return { onClick: count('click'), onKeyDown: count('keydown'), onFocus: count('focus') };
+    };
+    return (
+        <React.StrictMode>
+            <Shell>
+                <DatePicker.Root aria-label="Visit" mode="range" locale="en-US" today="2026-07-09" defaultValue={{ start: '2026-07-07', end: '2026-07-14' }} {...own('root')}>
+                    <DatePicker.Input part="start" {...own('input')}>{(data) => <DateField.Segment segment={data} {...own('segment')} />}</DatePicker.Input>
+                    <DatePicker.Input part="end" />
+                    <DatePicker.Clear {...own('clear')} />
+                    <DatePicker.Trigger data-testid="trigger" {...own('trigger')}><Icon /></DatePicker.Trigger>
+                    <DatePicker.Portal>
+                        <DatePicker.Content data-testid="popup" {...own('content')}>
+                            <DatePicker.Calendar {...own('calendar')}>
+                                <Calendar.Previous {...own('previous')}>‹</Calendar.Previous>
+                                <Calendar.Next {...own('next')}>›</Calendar.Next>
+                                <Calendar.Grid {...own('grid')}>
+                                    <Calendar.Weeks>{(state) => <Calendar.Day day={state} {...own('day')} />}</Calendar.Weeks>
+                                </Calendar.Grid>
+                            </DatePicker.Calendar>
+                            <DatePicker.Close {...own('close')}>Close</DatePicker.Close>
+                        </DatePicker.Content>
+                    </DatePicker.Portal>
+                </DatePicker.Root>
+            </Shell>
+        </React.StrictMode>
+    );
+};

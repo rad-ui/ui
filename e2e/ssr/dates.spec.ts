@@ -82,6 +82,20 @@ test.describe('server HTML from another time zone and language', () => {
         });
     }
 
+    test.describe('a picker that starts open', () => {
+        test.use({ timezoneId: 'America/Los_Angeles', locale: 'ar-EG' });
+        test('hydrates, and focus lands on the browser\'s today', async({ page }) => {
+            await page.clock.setFixedTime(now);
+            const { problems } = await hydrate(page, 'StrictOpen', { TZ: 'Pacific/Kiritimati', LC_ALL: 'de_DE.UTF-8' });
+            await expect(day(page, '2026-07-09')).toBeFocused();
+            expect(problems).toEqual([]);
+            await page.keyboard.press('Enter');
+            await expect(page.getByTestId('popup')).toHaveCount(0);
+            await expect(page.getByTestId('trigger')).toBeFocused();
+            expect(await shown(page)).toBe('٠٩ ٠٧ ٢٠٢٦');
+        });
+    });
+
     test.describe('with the locale and today given', () => {
         test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' });
         test('the server HTML is final', async({ page }) => {
@@ -124,12 +138,11 @@ test.describe('picker with mouse and keyboard', () => {
         await mount(page, 'Required');
         await page.getByTestId('trigger').click();
         await expect(day(page, '2026-07-09')).toBeFocused();
-        const names = [];
-        for (let press = 0; press < 3; press += 1) {
+        // The popup sends focus from its end back to its start a frame later, so each stop is waited for.
+        for (const stop of [page.locator('[data-slot="calendar-previous"]'), page.locator('[data-slot="calendar-next"]'), day(page, '2026-07-09')]) {
             await page.keyboard.press('Tab');
-            names.push(await page.evaluate(() => document.activeElement?.getAttribute('data-slot')));
+            await expect(stop).toBeFocused();
         }
-        expect(names).toEqual(['calendar-previous', 'calendar-next', 'calendar-day']);
         await page.keyboard.press('Escape');
         await expect(page.getByTestId('popup')).toHaveCount(0);
         await expect(page.getByTestId('trigger')).toBeFocused();
@@ -208,6 +221,41 @@ test.describe('picker with mouse and keyboard', () => {
     });
 });
 
+test('handlers of the consumer\'s own run next to ours on every part', async({ page }) => {
+    await mount(page, 'Handlers');
+    await segment(page, 'month').click();
+    await page.keyboard.press('ArrowDown');
+    expect(await shown(page)).toBe('06 07 2026 07 14 2026');
+    await page.getByTestId('trigger').click();
+    await expect(day(page, '2026-06-07')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(day(page, '2026-06-08')).toBeFocused();
+    for (const name of ['Next month', 'Previous month']) {
+        await page.getByRole('button', { name }).click();
+        await page.keyboard.press('Shift');
+    }
+    await day(page, '2026-06-10').click();
+    await day(page, '2026-06-12').hover();
+    await expect(page.locator('button[data-selected]')).toHaveCount(3);
+    await day(page, '2026-06-12').click();
+    await expect(page.getByTestId('popup')).toHaveCount(0);
+    expect(await shown(page)).toBe('06 10 2026 06 12 2026');
+    await expect(page.getByTestId('trigger')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(day(page, '2026-06-10')).toBeFocused();
+    await page.getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('popup')).toHaveCount(0);
+    await expect(page.getByTestId('trigger')).toBeFocused();
+    await page.getByRole('button', { name: 'Clear' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(segment(page, 'month')).toBeFocused();
+    const calls = await page.evaluate(() => (window as unknown as { calls: Record<string, number> }).calls);
+    const expected = ['root', 'input', 'segment', 'clear', 'trigger', 'content', 'calendar', 'previous', 'next', 'grid', 'day', 'close']
+        .flatMap((part) => ['click', 'keydown', 'focus'].map((type) => `${part} ${type}`));
+    expect(expected.filter((name) => !calls[name])).toEqual([]);
+});
+
 test.describe('typing', () => {
     test.use({ locale: 'en-US' });
 
@@ -228,6 +276,11 @@ test.describe('typing', () => {
         expect(await shown(page)).toBe('07 _ 2026');
         await page.keyboard.press('Backspace');
         await expect(segment(page, 'month')).toBeFocused();
+
+        // Segments that fill up move on by themselves; the separators typed after them skip nothing.
+        await segment(page, 'month').click();
+        await page.keyboard.type('03/04/2025');
+        expect(await shown(page)).toBe('03 04 2025');
 
         // Paste through the real clipboard.
         await page.getByLabel('Before').fill('5 Dec 2027');
@@ -267,6 +320,22 @@ test.describe('typing', () => {
         await expect(page.getByTestId('saved')).toHaveText('{"visit":"2026-07-05"}');
         await page.getByRole('button', { name: 'Reset' }).click();
         await expect.poll(() => shown(page)).toBe('_ _ _');
+    });
+
+    test('a day that doesn\'t exist blocks submission until it\'s corrected', async({ page }) => {
+        await mount(page, 'Single');
+        await segment(page, 'month').click();
+        await page.keyboard.type('02302026');
+        const mismatch = () => page.locator('[data-slot="date-form-validation"]').evaluate((node: HTMLInputElement) => node.validity.patternMismatch);
+        expect(await mismatch()).toBe(true);
+        await page.getByRole('button', { name: 'Save' }).click();
+        await expect(page.locator('[data-slot="date-picker-root"]')).toHaveAttribute('data-invalid', '');
+        await expect(page.getByTestId('saved')).toBeEmpty();
+        await segment(page, 'day').click();
+        await page.keyboard.type('28');
+        expect(await mismatch()).toBe(false);
+        await page.getByRole('button', { name: 'Save' }).click();
+        await expect(page.getByTestId('saved')).toHaveText('{"visit":"2026-02-28"}');
     });
 
     test('in a Field: the label focuses it, and Form points at what is missing', async({ page }) => {

@@ -13,6 +13,7 @@ type DateFieldComponent = React.ForwardRefExoticComponent<DateFieldRootProps & R
     Clear: typeof DateFieldClear;
 };
 
+/** In preview: released, but its API may still change. */
 const DateField = forwardRef<DateFieldRootElement, DateFieldRootProps>((_props, _ref) => {
     console.warn('Direct usage of DateField is not supported. Please use DateField.Root, DateField.Segments, etc. instead.');
     return null;
