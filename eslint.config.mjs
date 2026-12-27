@@ -16,6 +16,7 @@ export default [
     {
         ignores: [
             'dist/**',
+            'codemods/**',
             'docs/**',
             'node_modules/**',
             'coverage/**',
