@@ -11,6 +11,10 @@ const [size, install, runtime, commits, a11y] = ['size', 'install', 'runtime', '
     return data;
 });
 
+if (new Set([size, install, runtime, commits, a11y].map(({ environment }) => environment.build)).size > 1) {
+    throw new Error('The results are from different builds of Rad UI. Run them again.');
+}
+
 const lines = [];
 const add = (...text) => lines.push(...text, '');
 const table = (head, rows) => add([head, head.map((_, index) => (index ? '--:' : '---')), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n'));
@@ -58,7 +62,7 @@ add([
 ].join('\n'));
 
 add('## What was measured');
-table(['Library', 'Package', 'Version'], MEASURED.map(({ id, name, install: spec, local }) => [name, `\`${spec}\``, local ? `${size.results[id].version} plus the changes up to commit ${size.environment.commit.slice(0, 7)}` : size.results[id].version]));
+table(['Library', 'Package', 'Version'], MEASURED.map(({ id, name, install: spec, local }) => [name, `\`${spec}\``, local ? `${size.results[id].version} plus the changes up to commit ${size.environment.libraryCommit.slice(0, 7)}` : size.results[id].version]));
 add(`"Rad UI (this commit)" is the package that \`npm pack\` makes from this checkout. "${names['radui-npm']}" is what npm serves today. React ${pkg.dependencies.react}, esbuild ${pkg.dependencies.esbuild}.`);
 
 add('## Bundle size');

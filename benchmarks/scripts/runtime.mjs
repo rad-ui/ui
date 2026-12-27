@@ -6,7 +6,7 @@
 // The `idle` step changes nothing: it shows what the measuring itself costs.
 import { beforeStep, runStep, SCENARIOS } from './scenarios.mjs';
 import { buildHarness, launch, openPage } from './browser.mjs';
-import { environment, MEASURED, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, readResult, requireLocal, versionOf, writeResult } from './lib.mjs';
 import { createRandom, shuffle } from './stats.mjs';
 
 requireLocal();
@@ -16,12 +16,22 @@ const SEED = Number(process.env.SEED ?? 1);
 /** Cycles per block. The 1,000-option select takes much longer per cycle. */
 const cyclesFor = (name) => (name === 'select-1000' ? { warmup: 2, measured: 3 } : { warmup: 5, measured: 5 });
 
-const random = createRandom(SEED);
+const settings = { seed: SEED, cycles: cyclesFor('dialog'), cyclesSelect1000: cyclesFor('select-1000') };
+const now = environment();
+
+// The file is written after every round. RESUME=1 goes on where it stopped, if everything is still the same.
+const previous = process.env.RESUME ? readResult('runtime') : null;
+if (previous) {
+    const same = (key) => previous.environment[key] === now[key];
+    if (!['build', 'cpu', 'node', 'machine'].every(same) || previous.settings.seed !== SEED) {
+        throw new Error('results/runtime.json is from another build, machine or seed. Run without RESUME to start over.');
+    }
+}
 const browser = await launch();
 const chromium = browser.version();
-const samples = {};
-const elements = {};
-const started = Date.now();
+const samples = previous?.samples ?? {};
+const elements = previous?.elements ?? {};
+const done = previous?.settings.rounds ?? 0;
 
 const runBlock = async(library, name, definition, script) => {
     const { page, errors, close } = await openPage(browser, script);
@@ -54,27 +64,34 @@ const runBlock = async(library, name, definition, script) => {
     }
     if (errors.length) throw new Error(`${library.id} ${name}: ${errors.join('; ')}`);
     await close();
-    ((samples[name] ??= {})[library.id] ??= []).push(block);
     (elements[name] ??= {})[library.id] = counts;
+    return block;
 };
+
+const save = (rounds) => writeResult('runtime', {
+    environment: { ...now, chromium },
+    settings: { rounds, ...settings },
+    versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
+    elements,
+    samples
+});
 
 try {
     const jobs = [];
     for (const [name, definition] of Object.entries(SCENARIOS)) {
         for (const library of MEASURED) jobs.push({ library, name, definition, script: await buildHarness(library, definition) });
     }
-    for (let round = 1; round <= ROUNDS; round++) {
-        for (const { library, name, definition, script } of shuffle(jobs, random)) await runBlock(library, name, definition, script);
+    for (let round = done + 1; round <= ROUNDS; round++) {
+        const started = Date.now();
+        // Kept apart until the round is complete, so every library always has the same number of blocks.
+        const blocks = [];
+        for (const { library, name, definition, script } of shuffle(jobs, createRandom(SEED * 1000 + round))) {
+            blocks.push([name, library.id, await runBlock(library, name, definition, script)]);
+        }
+        for (const [name, id, block] of blocks) ((samples[name] ??= {})[id] ??= []).push(block);
+        save(round);
         console.log(`Round ${round}/${ROUNDS}, ${Math.round((Date.now() - started) / 1000)} s`);
     }
 } finally {
     await browser.close();
 }
-
-writeResult('runtime', {
-    environment: { ...environment(), chromium, minutes: Math.round((Date.now() - started) / 60000) },
-    settings: { rounds: ROUNDS, seed: SEED, cycles: cyclesFor('dialog'), cyclesSelect1000: cyclesFor('select-1000') },
-    versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
-    elements,
-    samples
-});

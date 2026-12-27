@@ -16,7 +16,7 @@ npm run prepare:local             # packs the build above the way npm would publ
 npm run bench                     # everything, about an hour
 ```
 
-Each part also runs on its own: `npm run size`, `install-cost`, `commits`, `a11y`, `runtime`, then `npm run report`. `ROUNDS=2 npm run runtime` is a quick try, and its numbers are too noisy to publish. Close other programs before a real run.
+Each part also runs on its own: `npm run size`, `install-cost`, `commits`, `a11y`, `runtime`, then `npm run report`. `ROUNDS=2 npm run runtime` is a quick try, and its numbers are too noisy to publish. The file is written after each round, and `RESUME=1` goes on after an interruption. Close other programs before a real run.
 
 The [Benchmarks workflow](../.github/workflows/benchmarks.yml) runs every week and on demand. It uploads the results as an artifact and commits nothing. Timings from its shared machines vary from run to run, so compare libraries within one run, not runs with each other.
 

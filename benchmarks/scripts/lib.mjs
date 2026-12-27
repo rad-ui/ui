@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,11 +78,24 @@ const git = (...args) => {
     }
 };
 
+/** Identifies the packed build by its contents, so the report can tell that all results measured the same one. */
+const buildHash = () => {
+    const dist = path.join(LOCAL_CONSUMER, 'node_modules', '@radui', 'ui', 'dist');
+    const hash = createHash('sha256');
+    for (const file of fs.readdirSync(dist, { recursive: true }).sort()) {
+        if (/\.c?js$/.test(file)) hash.update(file).update(fs.readFileSync(path.join(dist, file)));
+    }
+    return hash.digest('hex').slice(0, 16);
+};
+
 /** Where and on what a result was measured. */
 export const environment = () => ({
     date: new Date().toISOString(),
     commit: git('rev-parse', 'HEAD'),
-    dirty: Boolean(git('status', '--porcelain', '--', 'src', 'package.json')),
+    // The last commit that changed what is built, and what was built from it.
+    libraryCommit: git('log', '-1', '--format=%H', '--', 'src', 'package.json', 'rollup.config.cjs'),
+    dirty: Boolean(git('status', '--porcelain', '--', 'src', 'package.json', 'rollup.config.cjs')),
+    build: buildHash(),
     node: process.version,
     os: `${os.type()} ${os.release()}`,
     cpu: os.cpus()[0]?.model ?? 'unknown',
