@@ -1,0 +1,1 @@
+A button "Share" opens a popover titled "Share this page" with a read-only text field labelled "Link" holding "https://example.com/p/1" and a button "Done" that closes it. Escape and a press outside close it too.

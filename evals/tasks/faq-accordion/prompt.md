@@ -1,0 +1,1 @@
+An FAQ with the questions "Can I get a refund?" (answer: "Yes, within 30 days.") and "Do you ship abroad?" (answer: "Yes, everywhere."). All answers start closed. Pressing a question opens its answer, pressing it again closes it, and both can be open together.

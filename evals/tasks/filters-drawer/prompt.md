@@ -1,0 +1,1 @@
+A button "Filters" opens a drawer docked on the right edge, titled "Filters", with a checkbox labelled "In stock" and a button "Apply". Apply closes the drawer and shows "In stock only" if the box was ticked, "All items" otherwise. "All items" shows at first.

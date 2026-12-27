@@ -1,0 +1,1 @@
+Checkboxes "Apples" and "Pears" under a checkbox "Select all". "Select all" is mixed while only some are ticked, ticked when all are, and pressing it ticks all or, when all are ticked, none. Apples is ticked at first.
