@@ -84,6 +84,9 @@
     align-items: center;
     gap: var(--rad-ui-density-gap-sm);
     min-width: 0;
+
+    // A narrow column cuts its label off rather than drawing it over what follows.
+    overflow: hidden;
     padding: 0;
     border: 0;
     border-radius: var(--rad-ui-control-radius-sm);

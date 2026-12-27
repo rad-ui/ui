@@ -47,29 +47,31 @@ for (const [name, step] of [['steady scroll, 120 px per frame', 120], ['fast scr
     console.log(`${name}: work ${summary(result.work)}; frame ${summary(result.gaps)}; frames with rows missing ${result.blank} of 150`);
 }
 
-const timed = async(name: string, key: string, times: number) => {
+const timed = async(name: string, keys: string[], times: number) => {
     const values: number[] = [];
     for (let index = 0; index < times; index += 1) {
         await page.evaluate(() => {
             (window as any).__key = new Promise((resolve) => {
-                document.addEventListener('keydown', () => {
+                const once = new AbortController();
+                document.addEventListener('keydown', ({ key }) => {
+                    if (key === 'Control') return;
+                    once.abort();
                     const start = performance.now();
                     requestAnimationFrame(() => setTimeout(() => resolve(performance.now() - start)));
-                }, { once: true, capture: true });
+                }, { capture: true, signal: once.signal });
             });
         });
-        await page.keyboard.press(key);
+        await page.keyboard.press(keys[index % keys.length]);
         values.push(await page.evaluate(() => (window as any).__key));
     }
     console.log(`${name}: key to painted frame ${summary(values)}`);
 };
 await page.getByRole('gridcell').first().click();
-await timed('ArrowRight', 'ArrowRight', 19);
-await timed('ArrowDown', 'ArrowDown', 60);
-await timed('PageDown', 'PageDown', 30);
-await timed('Control+End and Control+Home', 'Control+End', 1);
-await timed('Control+Home', 'Control+Home', 1);
-await timed('select all 10,000 (Control+A)', 'Control+a', 1);
+await timed('ArrowRight', ['ArrowRight'], 19);
+await timed('ArrowDown', ['ArrowDown'], 60);
+await timed('PageDown', ['PageDown'], 30);
+await timed('Control+End, Control+Home', ['Control+End', 'Control+Home'], 20);
+await timed('select all 10,000 (Control+A), first press', ['Control+a'], 1);
 
 const sort = await page.evaluate(async() => {
     const trigger = document.querySelectorAll<HTMLElement>('[data-slot="data-grid-sort-trigger"]')[3];

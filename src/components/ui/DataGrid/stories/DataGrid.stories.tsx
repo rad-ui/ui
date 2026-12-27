@@ -93,6 +93,9 @@ const HideButton = ({ id }: { id: string }) => {
     return <button type="button" aria-label={`Hide ${id}`} className="ms-auto text-xs" style={{ position: 'relative', marginInlineEnd: 8 }} onClick={() => actions.setColumnHidden(id, true)}>Hide</button>;
 };
 
+// Room for the button in the headers.
+const hideableColumns = columns.map((column) => ({ ...column, width: 160 }) as DataGridColumnDefinition<Order>);
+
 const VisibilityExample = () => {
     const [hidden, setHidden] = useState<string[]>(['city']);
     return (
@@ -106,7 +109,7 @@ const VisibilityExample = () => {
                     </label>
                 ))}
             </fieldset>
-            <DataGrid.Root aria-label="Orders" rows={orders} columns={columns} hiddenColumns={hidden} onHiddenColumnsChange={setHidden} style={{ maxHeight: 360 }}>
+            <DataGrid.Root aria-label="Orders" rows={orders} columns={hideableColumns} hiddenColumns={hidden} onHiddenColumnsChange={setHidden} style={{ maxHeight: 360 }}>
                 <DataGrid.Header>
                     {(column) => (
                         <DataGrid.Column>
@@ -205,10 +208,12 @@ const PAGE = 10;
 /** Stands in for a server: sorts and pages, after a delay. */
 const fetchPage = (sort: DataGridSort, page: number) => new Promise<Order[]>((resolve) => {
     const [first] = sort;
-    const sorted = !first ? ALL : [...ALL].sort((a, b) => {
-        const [x, y] = [a, b].map((order) => order[first.columnId as keyof Order] ?? 0);
-        return (x < y ? -1 : x > y ? 1 : 0) * (first.direction === 'ascending' ? 1 : -1);
-    });
+    const sorted = !first
+        ? ALL
+        : [...ALL].sort((a, b) => {
+            const [x, y] = [a, b].map((order) => order[first.columnId as keyof Order] ?? 0);
+            return (x < y ? -1 : x > y ? 1 : 0) * (first.direction === 'ascending' ? 1 : -1);
+        });
     setTimeout(() => resolve(sorted.slice(page * PAGE, (page + 1) * PAGE)), 600);
 });
 

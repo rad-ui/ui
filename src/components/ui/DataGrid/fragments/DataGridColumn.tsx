@@ -20,6 +20,8 @@ const DataGridColumn = React.forwardRef<HTMLDivElement, DataGridColumnProps>(({ 
 
     return (
         <Primitive.div
+            // Without it the name would take in the resize handle's: "Name Resize Name", read out for each cell.
+            aria-label={props['aria-labelledby'] ? undefined : column.label ?? (typeof column.header === 'string' ? column.header : undefined)}
             {...props}
             ref={cell.ref}
             role="columnheader"

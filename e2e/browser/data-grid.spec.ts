@@ -647,6 +647,19 @@ test.describe('touch', () => {
     });
 });
 
+test('the focused cell has a visible ring in both themes', async({ page }) => {
+    for (const theme of ['clarity', 'baremetal']) {
+        await open(page, 'Basic', { theme });
+        await page.getByRole('rowheader', { name: 'Person 1', exact: true }).click();
+        await page.keyboard.press('ArrowRight');
+        const { outline, shadow } = await page.evaluate(() => {
+            const style = getComputedStyle(document.activeElement!);
+            return { outline: style.outlineStyle, shadow: style.boxShadow };
+        });
+        expect(outline !== 'none' || shadow !== 'none').toBe(true);
+    }
+});
+
 for (const theme of ['clarity', 'baremetal']) {
     test(`axe finds nothing (${theme})`, async({ page }) => {
         for (const name of ['Basic', 'Controls', 'Pinned', 'Large', 'Dynamic']) {
