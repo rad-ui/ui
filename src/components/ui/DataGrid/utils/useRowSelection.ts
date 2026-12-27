@@ -16,6 +16,8 @@ type Options = {
     isDisabled: (rowId: string) => boolean;
 };
 
+const sameIds = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every((id) => b.has(id));
+
 type Reason = DataGridSelectionChangeDetails['reason'];
 
 /**
@@ -32,11 +34,13 @@ export const useRowSelection = (options: Options) => {
     const latest = useRef({ ...options, selected });
     latest.current = { ...options, selected };
     const range = useRef<{ anchor: string; end: string; base: ReadonlySet<string> } | null>(null);
+    /** What the last pick or range here came to, to notice a change made or refused elsewhere. */
+    const outcome = useRef<ReadonlySet<string> | null>(null);
 
     const commit = useCallback((next: ReadonlySet<string>, reason: Reason, event: Event) => {
-        const { selected: current } = latest.current;
-        if (next.size === current.size && [...next].every((id) => current.has(id))) return;
-        change([...next], createChangeDetails(reason, event, {}));
+        outcome.current = next;
+        if (sameIds(next, latest.current.selected)) return;
+        change([...next], createChangeDetails(reason, event));
     }, [change]);
 
     const pick = useCallback((rowId: string, only: boolean, reason: Reason, event: Event) => {
@@ -55,6 +59,8 @@ export const useRowSelection = (options: Options) => {
         const { rowIds, indexById, isDisabled, selected: current } = latest.current;
         const known = range.current && indexById.has(range.current.anchor) ? range.current : null;
         const start = known ?? { anchor: from ?? rowId, end: rowId, base: current };
+        // The app cleared or changed the selection since: build on what is selected now.
+        if (!outcome.current || !sameIds(outcome.current, current)) start.base = current;
         const a = indexById.get(start.anchor);
         const b = indexById.get(rowId);
         if (a === undefined || b === undefined) return;

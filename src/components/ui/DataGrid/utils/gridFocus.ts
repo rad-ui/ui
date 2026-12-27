@@ -35,6 +35,8 @@ export class GridFocus {
     stickyHeader = true;
     /** Set while the grid has focus; survives the focused element being removed. */
     hasFocus = false;
+    /** From a pointer press until the focus it causes: scrolling then would move the grid under the pointer. */
+    pressing = false;
 
     private model: Model = { rowIds: [], indexById: new Map(), columns: [], hasHeader: true };
     private active: CellPosition | null = null;
@@ -80,7 +82,7 @@ export class GridFocus {
         const { active, model } = this;
         if (active) {
             const { row, column } = this.indexOf(active);
-            const missingRow = active.rowId !== null && row < 0;
+            const missingRow = row < (model.hasHeader ? -1 : 0);
             if (missingRow || column < 0) {
                 const next = this.clamp(missingRow ? this.lastIndex.row : row, column < 0 ? this.lastIndex.column : column);
                 this.setActive(next);
@@ -90,12 +92,15 @@ export class GridFocus {
         }
         // The default tab stop depends on the rows and columns, not only on the active cell.
         this.notify();
-        // The focused element was removed with its cell: focus the new active cell.
+        this.recoverFocus();
+    }
+
+    /** The focused element was removed, or disabled, while the grid had focus: focus the active cell. */
+    private recoverFocus() {
         const document = this.root?.ownerDocument;
-        if (this.hasFocus && document && (document.activeElement === document.body || !document.activeElement)) {
-            const next = this.getActive();
-            if (next && model.columns.length) this.focusCell(next);
-        }
+        if (!this.hasFocus || !document || (document.activeElement && document.activeElement !== document.body)) return;
+        const next = this.getActive();
+        if (next) this.focusCell(next);
     }
 
     setActive(position: CellPosition | null) {
@@ -184,6 +189,7 @@ export class GridFocus {
                 if (cell) changed.add(cell.element);
             });
             changed.forEach((cell) => this.syncCell(cell));
+            if (changed.size) this.recoverFocus();
         });
         observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['tabindex', 'disabled', 'hidden', 'href'] });
         root.addEventListener('wheel', this.stopFollowing, { passive: true });
@@ -204,18 +210,27 @@ export class GridFocus {
         return this.directWidget(this.widgetsOf(cell)) ?? cell;
     }
 
-    focusCell(position: CellPosition) {
+    focusCell(position: CellPosition, scroll = true) {
+        const { row, column } = this.indexOf(position);
+        // Not in the grid: making it active would leave the grid without a tab stop.
+        if (column < 0 || row < (this.model.hasHeader ? -1 : 0)) return;
         this.following = position;
         const element = this.cells.get(cellKey(position));
         // Not rendered yet (virtualized): making it active renders it, and syncCell then focuses it.
         this.pending = element ? null : position;
         this.setActive(position);
-        if (element) this.focusElement(element);
+        if (element) this.focusElement(element, scroll);
     }
 
-    private focusElement(cell: HTMLElement) {
+    private focusElement(cell: HTMLElement, scroll = true) {
+        // Ours, whatever press led here: the focus handler needn't scroll as well.
+        this.pressing = true;
         this.focusTargetOf(cell).focus({ preventScroll: true });
+        this.pressing = false;
+        if (!scroll) return;
         this.scrollIntoView(cell);
+        // The grid may itself be partly outside the window, or taller than it.
+        cell.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
 
     /** Set by a virtualized body: where a row that isn't rendered is, from the top of the body. */
@@ -342,7 +357,8 @@ export class GridFocus {
     private pageFrom(row: number, direction: 1 | -1) {
         const { root, model } = this;
         const columnId = model.columns[0]?.column.id;
-        const space = (root?.clientHeight ?? 0) - this.headerHeight();
+        // A grid without a height of its own is as tall as its rows: a page is then a window's worth.
+        const space = Math.min(root?.clientHeight ?? 0, root?.ownerDocument.defaultView?.innerHeight ?? Infinity) - this.headerHeight();
         if (row < 0 || space <= 0 || columnId === undefined) return row + direction * FALLBACK_PAGE;
         const heightOf = (index: number) => this.cells.get(cellKey({ rowId: model.rowIds[index], columnId }))?.offsetHeight;
         let used = heightOf(row) ?? 0;

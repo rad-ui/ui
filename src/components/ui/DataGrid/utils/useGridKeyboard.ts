@@ -44,6 +44,8 @@ export const useGridKeyboard = ({ focus, rtl, selectionMode, selection, resizeCo
         case KEYBOARD_KEYS.ESCAPE:
         case 'F2':
             event.preventDefault();
+            // The cell took it, so it must not also close a dialog around the grid.
+            event.stopPropagation();
             focus.focusTargetOf(cell).focus({ preventScroll: true });
             break;
         // Past the last widget Tab leaves the grid, and before the first it returns to the cell.
@@ -54,7 +56,8 @@ export const useGridKeyboard = ({ focus, rtl, selectionMode, selection, resizeCo
         case KEYBOARD_KEYS.ARROW_UP:
         case KEYBOARD_KEYS.ARROW_LEFT:
         case KEYBOARD_KEYS.ARROW_RIGHT:
-            if (needsArrowKeys(target)) break;
+            // With a modifier they are the browser's: Alt+Left goes back.
+            if (needsArrowKeys(target) || event.altKey || event.ctrlKey || event.metaKey) break;
             move(event.key === KEYBOARD_KEYS.ARROW_DOWN || event.key === (rtl ? KEYBOARD_KEYS.ARROW_LEFT : KEYBOARD_KEYS.ARROW_RIGHT) ? 1 : -1);
             break;
         }
@@ -127,25 +130,33 @@ export const useGridKeyboard = ({ focus, rtl, selectionMode, selection, resizeCo
     const onFocus = (event: React.FocusEvent) => {
         if (!inGrid(event)) return;
         focus.hasFocus = true;
+        const { pressing } = focus;
+        focus.pressing = false;
         const cell = focus.cellOf(event.target);
         if (!cell) {
             // The grid itself was focused, by a press on its empty space for example.
             const active = focus.getActive();
-            if (event.target === event.currentTarget && active) focus.focusCell(active);
+            if (event.target === event.currentTarget && active) focus.focusCell(active, !pressing);
             return;
         }
         focus.setActive(cell.position);
         const target = focus.focusTargetOf(cell.element);
         if (event.target === cell.element && target !== cell.element) target.focus({ preventScroll: true });
+        // Tab leaves a cell under the sticky header or a pinned column where it is.
+        if (!pressing) focus.scrollIntoView(cell.element);
     };
 
     const onBlur = (event: React.FocusEvent) => {
-        if (inGrid(event) && !event.currentTarget.contains(event.relatedTarget as Node | null)) focus.hasFocus = false;
+        if (!inGrid(event) || event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+        focus.hasFocus = false;
+        focus.pressing = false;
+        focus.stopFollowing();
     };
 
     const onMouseDown = (event: React.MouseEvent) => {
         if (!inGrid(event)) return;
         focus.stopFollowing();
+        focus.pressing = true;
         const cell = focus.cellOf(event.target);
         if (!cell || cell.position.rowId === null || !event.shiftKey || selectionMode !== 'multiple') return;
         if (isInteractivePress(event.target, cell.element, focus.managed)) return;

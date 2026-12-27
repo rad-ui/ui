@@ -15,8 +15,8 @@ import type {
     AnyColumn, DataGridActions, DataGridColumn, DataGridColumnWidths, DataGridSelectionMode, DataGridSort
 } from '../types';
 import {
-    createChangeDetails,
-    type DataGridResizeChangeDetails, type DataGridSelectionChangeDetails,
+    createColumnChangeDetails,
+    type DataGridResizeChangeDetails, type DataGridResizeCommitDetails, type DataGridSelectionChangeDetails,
     type DataGridSortChangeDetails, type DataGridVisibilityChangeDetails
 } from '../utils/changeDetails';
 import { clampWidth, columnWidth, layoutVariables, placeColumns } from '../utils/columnLayout';
@@ -70,7 +70,7 @@ export type DataGridRootProps<Row> = Omit<React.ComponentPropsWithoutRef<'div'>,
     /** Called on every step of a resize. */
     onColumnWidthsChange?: (widths: DataGridColumnWidths, details: DataGridResizeChangeDetails) => void;
     /** Called once when a resize ends, for saving. */
-    onColumnWidthsCommit?: (widths: DataGridColumnWidths, details: DataGridResizeChangeDetails) => void;
+    onColumnWidthsCommit?: (widths: DataGridColumnWidths, details: DataGridResizeCommitDetails) => void;
 
     /** Ids of the hidden columns (controlled). */
     hiddenColumns?: readonly string[];
@@ -171,18 +171,19 @@ const DataGridRootImpl = <Row, >({
         const column = latest.current.placed.find((entry) => entry.column.id === columnId)?.column;
         const current = readWidths();
         if (!column) return;
+        if (reason === 'escape-key') resized.current = null;
         const next = { ...current };
         if (width === undefined) delete next[columnId];
         else next[columnId] = Math.round(clampWidth(column, width));
         if (next[columnId] === current[columnId]) return;
-        const details = createChangeDetails(reason, event, { columnId });
+        const details = createColumnChangeDetails(reason, event, columnId);
         changeWidths(next, details);
         if (!details.isCanceled) resized.current = reason === 'escape-key' ? null : next;
     }, [changeWidths, readWidths]);
     const commitColumnWidths = useCallback<DataGridContextValue['commitColumnWidths']>((columnId, reason, event) => {
         const final = resized.current;
         resized.current = null;
-        if (final) latest.current.onColumnWidthsCommit?.(final, createChangeDetails(reason, event, { columnId }));
+        if (final) latest.current.onColumnWidthsCommit?.(final, { reason, event, columnId });
     }, []);
 
     const measureColumn = useCallback((columnId: string) => {
@@ -199,7 +200,7 @@ const DataGridRootImpl = <Row, >({
             if (current.includes(columnId) === hide) return;
             changeHidden(
                 hide ? [...current, columnId] : current.filter((id) => id !== columnId),
-                createChangeDetails('imperative-action', undefined, { columnId })
+                createColumnChangeDetails('imperative-action', undefined, columnId)
             );
         }
     }), [focus, changeHidden, readHidden]);
@@ -221,7 +222,7 @@ const DataGridRootImpl = <Row, >({
         toggleAllRows: toggleAll,
         pressSort: (columnId, additive, event) => {
             const multiple = additive && latest.current.sortMode === 'multiple';
-            changeSort(nextSort(readSort(), columnId, multiple), createChangeDetails('trigger-press', event, { columnId }));
+            changeSort(nextSort(readSort(), columnId, multiple), createColumnChangeDetails('trigger-press', event, columnId));
         },
         resizeColumn,
         commitColumnWidths,
@@ -253,6 +254,8 @@ const DataGridRootImpl = <Row, >({
     const ref = useMemo(() => composeRefs<HTMLElement>(rootRef, forwardedRef as React.Ref<HTMLElement>), [forwardedRef]);
     useLayoutEffect(() => {
         focus.root = rootRef.current;
+        // The header's own effect ran first, so without one there is no header at all.
+        if (!focus.header) setHasHeader(false);
         // Parts mount before the grid's element is known; the body needs it to follow the scroll.
         setRootElement(rootRef.current);
         focus.reconcile();

@@ -18,6 +18,8 @@ export type DataGridBodyProps<Row = any> = Omit<React.ComponentPropsWithoutRef<'
     children?: (row: Row, state: DataGridRowState) => React.ReactNode;
 };
 
+const noActiveRow = () => null;
+
 type RowSlotProps = DataGridRowState & Pick<DataGridRowContextValue, 'row' | 'trackRow'> & {
     height?: number;
     marginTop?: number;
@@ -42,16 +44,20 @@ const DataGridBodyImpl = ({ children, className, style, ...props }: DataGridBody
     const { rows, rowIds, indexById, selected, isRowDisabled, rootElement, rowHeight, virtual } = useDataGridState();
     const bodyRef = React.useRef<HTMLElement | null>(null);
     const ref = React.useMemo(() => composeRefs<HTMLElement>(bodyRef, forwardedRef as React.Ref<HTMLElement>), [forwardedRef]);
-    const activeRowId = React.useSyncExternalStore(focus.subscribe, focus.getActiveRowId, focus.getActiveRowId);
+    // Only a virtualized body places the active row itself.
+    const getActiveRowId = virtual ? focus.getActiveRowId : noActiveRow;
+    const activeRowId = React.useSyncExternalStore(focus.subscribe, getActiveRowId, getActiveRowId);
+    const isEmpty = !rows.length;
     const layout = useVirtualRows(virtual, rowIds, indexById, activeRowId, focus, rootElement, bodyRef);
 
     useLayoutEffect(() => {
         focus.body = bodyRef.current;
         return () => { focus.body = null; };
-    }, [focus]);
+        // The element comes and goes with the rows.
+    }, [focus, isEmpty]);
 
     // The empty and loading parts take the place of a body with nothing in it.
-    if (!rows.length) return null;
+    if (isEmpty) return null;
     return (
         <Primitive.div
             {...props}

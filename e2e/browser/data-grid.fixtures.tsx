@@ -1,6 +1,7 @@
 import React, { StrictMode, useState } from 'react';
 import DataGrid, { type DataGridActions, type DataGridColumnDefinition, type DataGridSort } from '~/components/ui/DataGrid/DataGrid';
 import DropdownMenu from '~/components/ui/DropdownMenu/DropdownMenu';
+import Dialog from '~/components/ui/Dialog/Dialog';
 import Theme from '~/components/ui/Theme/Theme';
 
 type Row = { id: string; name: string; age: number; city: string };
@@ -152,4 +153,115 @@ export const Ssr = () => (
             </DataGrid.Root>
         </Theme>
     </StrictMode>
+);
+
+export const Headerless = () => (
+    <Shell>
+        <DataGrid.Root aria-label="Headerless" rows={people} columns={columns} style={{ height: 300 }}>
+            <DataGrid.Body />
+        </DataGrid.Root>
+    </Shell>
+);
+
+/** Taller than the window, so the page scrolls and the grid doesn't. */
+export const PageScroll = () => (
+    <Shell>
+        <DataGrid.Root aria-label="Tall" rows={people} columns={columns} selectionMode="multiple">
+            <DataGrid.Header />
+            <DataGrid.Body />
+        </DataGrid.Root>
+    </Shell>
+);
+
+/** Rows arrive after the first render, as from a server; `__set.setRows` changes them. */
+export const Late = ({ measured }: { measured?: boolean }) => {
+    const [rows, setRows] = useState<Wide[]>([]);
+    const [sort, setSort] = useState<DataGridSort>([]);
+    const [ref] = useState(() => ({ current: null as DataGridActions | null }));
+    Object.assign(window, { __grid: ref, __set: { setRows, setSort, wideRows } });
+    return (
+        <StrictMode>
+            <Shell>
+                <DataGrid.Root
+                    aria-label="Late" rows={rows} columns={wideColumns} sort={sort} onSortChange={setSort} loading={!rows.length} actionsRef={ref}
+                    virtualized rowHeight={measured ? undefined : 32} selectionMode="multiple" onSelectedRowsChange={log('selection')} style={{ height: 400 }}
+                >
+                    <DataGrid.Header />
+                    <DataGrid.Body />
+                    <DataGrid.Loading>Loading rows</DataGrid.Loading>
+                </DataGrid.Root>
+            </Shell>
+        </StrictMode>
+    );
+};
+export const LateMeasured = () => <Late measured />;
+
+const SaveButton = ({ id }: { id: string }) => {
+    const [state, setState] = useState<'idle' | 'disabled' | 'gone'>('idle');
+    if (state === 'gone') return <span>Saved {id}</span>;
+    return <button disabled={state === 'disabled'} onClick={() => setState(id === 'p0' ? 'disabled' : 'gone')}>Save {id}</button>;
+};
+const saveColumns: DataGridColumnDefinition<Row>[] = [
+    { id: 'name', header: 'Name', accessor: 'name', rowHeader: true },
+    { id: 'save', header: 'Save', cell: ({ row }) => <SaveButton id={row.id} /> },
+    { id: 'two', header: 'Two', cell: ({ row }) => <><button>Edit {row.id}</button><button>Delete {row.id}</button></> }
+];
+export const InDialog = () => (
+    <Theme classNamespace="rad-ui">
+        <Dialog.Root>
+            <Dialog.Trigger>Open</Dialog.Trigger>
+            <Dialog.Portal>
+                <Dialog.Content>
+                    <Dialog.Title>People</Dialog.Title>
+                    <DataGrid.Root aria-label="People" rows={people.slice(0, 4)} columns={saveColumns}>
+                        <DataGrid.Header />
+                        <DataGrid.Body />
+                    </DataGrid.Root>
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    </Theme>
+);
+
+/** Counts renders of cells, and calls of a handler passed to every part. */
+export const Handlers = () => {
+    const on = (part: string) => Object.fromEntries(['onClick', 'onKeyDown', 'onFocus', 'onBlur', 'onPointerDown', 'onPointerMove', 'onPointerUp', 'onMouseDown'].map((name) => [name, () => log(`${part} ${name}`)(null)]));
+    return (
+        <Shell>
+            <DataGrid.Root {...on('Root')} aria-label="Handlers" rows={people.slice(0, 6)} columns={columns} selectionMode="multiple" onSelectedRowsChange={log('selection')} onSortChange={log('sort')} onColumnWidthsChange={log('widths')}>
+                <DataGrid.Header {...on('Header')}>
+                    {(column) => (
+                        <DataGrid.Column {...on('Column')}>
+                            {column.id === 'select' ? <DataGrid.SelectAllCheckbox {...on('SelectAllCheckbox')} /> : <DataGrid.SortTrigger {...on('SortTrigger')} />}
+                            {column.resizable && <DataGrid.ResizeHandle {...on('ResizeHandle')} />}
+                        </DataGrid.Column>
+                    )}
+                </DataGrid.Header>
+                <DataGrid.Body {...on('Body')}>
+                    {() => (
+                        <DataGrid.Row {...on('Row')}>
+                            {(column) => <DataGrid.Cell {...on('Cell')}>{column.id === 'select' ? <DataGrid.RowCheckbox {...on('RowCheckbox')} /> : undefined}</DataGrid.Cell>}
+                        </DataGrid.Row>
+                    )}
+                </DataGrid.Body>
+            </DataGrid.Root>
+        </Shell>
+    );
+};
+
+const countedColumns = wideColumns.map((column): DataGridColumnDefinition<Wide> => ({
+    ...column,
+    cell: ({ value }) => {
+        const target = window as unknown as { __cells?: number };
+        target.__cells = (target.__cells ?? 0) + 1;
+        return String(value);
+    }
+} as DataGridColumnDefinition<Wide>));
+export const Counted = () => (
+    <Shell>
+        <DataGrid.Root aria-label="Counted" rows={wideRows} columns={countedColumns} virtualized rowHeight={32} selectionMode="multiple" style={{ height: 400 }}>
+            <DataGrid.Header />
+            <DataGrid.Body />
+        </DataGrid.Root>
+    </Shell>
 );

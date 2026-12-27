@@ -81,7 +81,7 @@ export type {
     DataGridPin, DataGridRowState, DataGridSelectionMode, DataGridSort, DataGridSortDirection
 } from './types';
 export type {
-    DataGridChangeDetails, DataGridResizeChangeDetails, DataGridSelectionChangeDetails,
+    DataGridChangeDetails, DataGridResizeChangeDetails, DataGridResizeCommitDetails, DataGridSelectionChangeDetails,
     DataGridSortChangeDetails, DataGridVisibilityChangeDetails
 } from './utils/changeDetails';
 export { useDataGrid } from './utils/useDataGrid';

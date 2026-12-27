@@ -282,6 +282,15 @@ test.describe('resizing', () => {
         await page.mouse.up();
         await expect.poll(() => width(page, 'Age')).toBe(100);
         expect(await events(page, 'commit')).toEqual([]);
+        // Dragged back to where it began, then given up: the next press has nothing to save.
+        await drag(page, 'Resize Age', 45);
+        await drag(page, 'Resize Age', 30, { release: false });
+        await drag(page, 'Resize Age', -30, { release: false });
+        await page.mouse.move(0, 0);
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        await drag(page, 'Resize Age', 0);
+        expect(await events(page, 'commit')).toHaveLength(1);
     });
 
     test('drag in right-to-left, and from the inner edge of an end-pinned column', async({ page }) => {
@@ -412,6 +421,235 @@ test.describe('virtualization', () => {
         await page.evaluate(() => (window as any).__grid.current.scrollToRow('n2200'));
         await expect(page.getByRole('rowheader', { name: 'Note 2200' })).toBeInViewport();
         await expect(page.getByRole('rowheader', { name: 'Note 1500' })).toBeFocused();
+    });
+});
+
+const inWindow = (page: Page) => page.evaluate(() => {
+    const box = document.activeElement!.getBoundingClientRect();
+    return box.top >= -1 && box.bottom <= window.innerHeight + 1;
+});
+
+test.describe('focus and scrolling', () => {
+    test('without a header the first cell is the tab stop, and rows count from 1', async({ page }) => {
+        await open(page, 'Headerless');
+        expect(await tabStops(page)).toBe(1);
+        await expect(page.getByRole('grid')).toHaveAttribute('aria-rowcount', '40');
+        await page.getByRole('button', { name: 'before' }).focus();
+        await page.keyboard.press('Tab');
+        expect(await focused(page)).toEqual([1, 1]);
+    });
+
+    test('a grid taller than the window scrolls the page to the focused cell', async({ page }) => {
+        await open(page, 'PageScroll');
+        await page.getByRole('rowheader', { name: 'Person 0', exact: true }).click();
+        await page.keyboard.press('Control+End');
+        expect(await focused(page)).toEqual([41, 4]);
+        expect(await inWindow(page)).toBe(true);
+        await page.keyboard.press('Control+Home');
+        expect(await inWindow(page)).toBe(true);
+        // A page is a window's worth, not the whole grid.
+        await page.keyboard.press('PageDown');
+        expect((await focused(page))![0]).toBeLessThan(30);
+        expect(await inWindow(page)).toBe(true);
+    });
+
+    test('Tab back to a cell under the sticky header uncovers it', async({ page }) => {
+        await open(page, 'Basic');
+        await page.getByRole('rowheader', { name: 'Person 4', exact: true }).click();
+        await page.getByRole('button', { name: 'before' }).focus();
+        await page.getByRole('grid').evaluate((root) => {
+            const row = root.querySelectorAll('[data-slot="data-grid-row"]')[4] as HTMLElement;
+            root.scrollTop = row.getBoundingClientRect().top - root.getBoundingClientRect().top;
+        });
+        await settle(page);
+        await page.keyboard.press('Tab');
+        expect(await focused(page)).toEqual([6, 2]);
+        expect(await visibleInGrid(page)).toBe(true);
+    });
+
+    test('a press never scrolls the grid under the pointer', async({ page }) => {
+        await open(page, 'Large');
+        const grid = page.getByRole('grid');
+        await page.getByRole('gridcell').first().click();
+        await grid.evaluate((element) => { element.scrollTop = 5000; });
+        await settle(page);
+        const box = (await grid.boundingBox())!;
+        // The scrollbar track, where there is one, or the edge beside it.
+        await page.mouse.click(box.x + box.width - 4, box.y + 300);
+        await settle(page);
+        expect(await grid.evaluate((element) => element.scrollTop)).toBeGreaterThan(4000);
+        await grid.evaluate((element) => { element.scrollTop = 5000; });
+        await settle(page);
+        await grid.evaluate((element) => {
+            element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+            (element as HTMLElement).focus({ preventScroll: true });
+        });
+        await settle(page);
+        expect(await grid.evaluate((element) => element.scrollTop)).toBe(5000);
+        expect(await focused(page)).toEqual([2, 1]);
+    });
+
+    test('focus stays in the grid when the focused control is disabled or goes away', async({ page }) => {
+        await open(page, 'InDialog');
+        await page.getByRole('button', { name: 'Open' }).click();
+        for (const [row, id] of [[2, 'p0'], [3, 'p1']] as const) {
+            await page.getByRole('button', { name: `Save ${id}` }).focus();
+            await page.keyboard.press('Enter');
+            await expect.poll(() => focused(page)).toEqual([row, 2]);
+            expect(await tabStops(page)).toBe(1);
+        }
+        await page.keyboard.press('ArrowDown');
+        await expect(page.getByRole('button', { name: 'Save p2' })).toBeFocused();
+    });
+
+    test('Escape inside a cell goes back to the cell; the dialog around the grid stays open', async({ page }) => {
+        await open(page, 'InDialog');
+        await page.getByRole('button', { name: 'Open' }).click();
+        await page.getByRole('button', { name: 'Edit p0' }).click();
+        await page.keyboard.press('Escape');
+        expect(await focused(page)).toEqual([2, 3]);
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+
+    test('rows that arrive late: scrollToRow, focusCell, and an unknown row is ignored', async({ page }) => {
+        await open(page, 'Late');
+        await expect(page.getByRole('grid')).toHaveAccessibleDescription('Loading rows');
+        await page.evaluate(() => { const { setRows, wideRows } = (window as any).__set; setRows(wideRows); });
+        await expect(page.getByRole('row').nth(1)).toHaveAttribute('aria-rowindex', '2');
+        await page.evaluate(() => (window as any).__grid.current.scrollToRow('r7000'));
+        await expect(page.locator('[aria-rowindex="7002"]')).toBeInViewport();
+        await page.evaluate(() => (window as any).__grid.current.focusCell('nobody', 'c1'));
+        expect(await tabStops(page)).toBe(1);
+        await page.evaluate(() => (window as any).__grid.current.focusCell('r9000', 'c1'));
+        expect(await focused(page)).toEqual([9002, 2]);
+        expect(await visibleInGrid(page)).toBe(true);
+    });
+
+    test('sorting and filtering keep the focused cell, in view or not', async({ page }) => {
+        await open(page, 'Late');
+        const set = (code: string) => page.evaluate((body) => new Function('set', body)((window as any).__set), code);
+        await set('set.setRows(set.wideRows)');
+        await page.getByRole('gridcell').nth(22).click();
+        expect(await focused(page)).toEqual([3, 3]);
+        await set("set.setSort([{ columnId: 'c0', direction: 'descending' }])");
+        const [row] = (await focused(page))!;
+        expect(row).toBeGreaterThan(1000);
+        expect(await tabStops(page)).toBe(1);
+        await page.keyboard.press('ArrowDown');
+        expect(await focused(page)).toEqual([row + 1, 3]);
+        expect(await visibleInGrid(page)).toBe(true);
+        await set('set.setRows(set.wideRows.slice(0, 50))');
+        const [filtered] = (await focused(page))!;
+        expect(filtered).toBeLessThanOrEqual(51);
+        await page.keyboard.press('ArrowUp');
+        expect((await focused(page))![0]).toBe(filtered - 1);
+        expect(await visibleInGrid(page)).toBe(true);
+    });
+
+    test('the focused row removed while scrolled out of view', async({ page }) => {
+        await open(page, 'Late');
+        await page.evaluate(() => { const { setRows, wideRows } = (window as any).__set; setRows(wideRows); });
+        await page.getByRole('gridcell').nth(22).click();
+        await page.getByRole('grid').evaluate((element) => { element.scrollTop = 50_000; });
+        await settle(page);
+        await page.evaluate(() => { const { setRows, wideRows } = (window as any).__set; setRows(wideRows.filter((row: any) => row.id !== 'r1')); });
+        expect(await focused(page)).toEqual([3, 3]);
+    });
+
+    test('the page can scroll a measured grid after keyboard use', async({ page }) => {
+        await open(page, 'LateMeasured');
+        await page.evaluate(() => { const { setRows, wideRows } = (window as any).__set; setRows(wideRows); });
+        await page.getByRole('gridcell').first().click();
+        await page.keyboard.press('Control+End');
+        await expect.poll(() => visibleInGrid(page)).toBe(true);
+        await page.getByRole('button', { name: 'after' }).focus();
+        await page.getByRole('grid').evaluate((element) => { element.scrollTop = 0; });
+        await settle(page);
+        await settle(page);
+        expect(await page.getByRole('grid').evaluate((element) => element.scrollTop)).toBe(0);
+    });
+});
+
+test.describe('rendering', () => {
+    const cells = (page: Page) => page.evaluate(() => { const count = (window as any).__cells; (window as any).__cells = 0; return count; });
+
+    test('an arrow key renders two cells; selecting a row, one row; a resize, none', async({ page }) => {
+        await open(page, 'Counted');
+        await page.getByRole('gridcell').nth(20).click();
+        await cells(page);
+        for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+            await page.keyboard.press(key);
+            expect(await cells(page)).toBeLessThanOrEqual(2);
+        }
+        await page.keyboard.press('Space');
+        expect(await cells(page)).toBeLessThanOrEqual(20);
+        await page.keyboard.press('Control+Home');
+        await page.keyboard.press('ArrowUp');
+        await cells(page);
+        await page.keyboard.press('Alt+ArrowRight');
+        expect(await cells(page)).toBe(0);
+    });
+});
+
+test('handlers passed to each part run beside the built-in ones', async({ page }) => {
+    await open(page, 'Handlers');
+    await header(page, 'Name').click();
+    await page.keyboard.press('Enter');
+    expect(await events(page, 'sort')).toHaveLength(2);
+    await page.getByRole('checkbox', { name: 'Select row' }).first().click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await page.getByRole('rowheader', { name: 'Person 2' }).click();
+    await page.getByRole('checkbox', { name: 'Select all rows' }).click();
+    expect(await events(page, 'selection')).toHaveLength(4);
+    const box = (await page.getByRole('separator', { name: 'Resize Name' }).boundingBox())!;
+    await page.mouse.move(box.x + 4, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 24, box.y + 8, { steps: 2 });
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'Name' }).focus();
+    await page.keyboard.press('F2');
+    await page.keyboard.press('ArrowRight');
+    expect((await events(page, 'widths')).length).toBeGreaterThan(1);
+    const called = await page.evaluate(() => Array.from(new Set((window as any).__log.map(([name]: [string]) => name))) as string[]);
+    const common = ['onClick', 'onFocus', 'onKeyDown', 'onPointerDown', 'onMouseDown'];
+    for (const part of ['Root', 'Header', 'Column', 'SortTrigger', 'SelectAllCheckbox', 'ResizeHandle', 'Body', 'Row', 'Cell', 'RowCheckbox']) {
+        // The keys here never land on the select-all checkbox, and a handle has no click that isn't a drag's end.
+        const expected = common.filter((name) => !(part === 'SelectAllCheckbox' && name === 'onKeyDown'));
+        expect(expected.filter((name) => !called.includes(`${part} ${name}`)).map((name) => `${part} ${name}`)).toEqual([]);
+    }
+});
+
+test.describe('touch', () => {
+    test.use({ hasTouch: true });
+    /** A finger press, moves and release, through the browser's own input pipeline. */
+    const swipe = async(page: Page, x: number, y: number, dx: number, dy: number) => {
+        const session = await page.context().newCDPSession(page);
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        for (let step = 1; step <= 8; step += 1) {
+            await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * step / 8, y: y + dy * step / 8 }] });
+        }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    test('taps sort and select; a swipe scrolls without selecting; the handle drags', async({ page }) => {
+        await open(page, 'Basic');
+        await header(page, 'City').tap();
+        await expect(header(page, 'City')).toHaveAttribute('aria-sort', 'ascending');
+        await page.getByRole('rowheader').first().tap();
+        await expect.poll(() => events(page, 'selection')).toHaveLength(1);
+
+        const grid = (await page.getByRole('grid').boundingBox())!;
+        await swipe(page, grid.x + 150, grid.y + 250, 0, -180);
+        await expect.poll(() => page.getByRole('grid').evaluate((element) => element.scrollTop)).toBeGreaterThan(50);
+        expect(await events(page, 'selection')).toHaveLength(1);
+
+        const handle = (await page.getByRole('separator', { name: 'Resize Age' }).boundingBox())!;
+        await swipe(page, handle.x + handle.width / 2, handle.y + handle.height / 2, 40, 0);
+        await expect.poll(() => events(page, 'commit')).toEqual([['commit', { age: 140 }, 'drag']]);
+        expect(await events(page, 'sort')).toHaveLength(1);
     });
 });
 

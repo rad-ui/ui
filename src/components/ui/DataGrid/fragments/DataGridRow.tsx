@@ -48,7 +48,8 @@ const DataGridRow = React.forwardRef<HTMLDivElement, DataGridRowProps>(({ childr
                 // Not for a click in a popup opened from this row, which bubbles here through React.
                 if (!selectable || !row.contains(event.target as Node) || isInteractivePress(event.target, row, focus.managed)) return;
                 // Dragging to select text ends in a click too.
-                if (!event.shiftKey && row.ownerDocument.getSelection?.()?.isCollapsed === false) return;
+                const text = row.ownerDocument.getSelection?.();
+                if (!event.shiftKey && text?.isCollapsed === false && (row.contains(text.anchorNode) || row.contains(text.focusNode))) return;
                 pressRow(id, { extend: event.shiftKey, toggle: event.ctrlKey || event.metaKey, event: event.nativeEvent });
                 const cell = event.shiftKey && focus.cellOf(event.target);
                 if (cell) focus.focusCell(cell.position);
