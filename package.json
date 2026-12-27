@@ -68,6 +68,11 @@
       "require": "./dist/components/Button.cjs",
       "types": "./dist/components/Button.d.ts"
     },
+    "./Calendar": {
+      "import": "./dist/components/Calendar.js",
+      "require": "./dist/components/Calendar.cjs",
+      "types": "./dist/components/Calendar.d.ts"
+    },
     "./Callout": {
       "import": "./dist/components/Callout.js",
       "require": "./dist/components/Callout.cjs",
@@ -122,6 +127,16 @@
       "import": "./dist/components/DataList.js",
       "require": "./dist/components/DataList.cjs",
       "types": "./dist/components/DataList.d.ts"
+    },
+    "./DateField": {
+      "import": "./dist/components/DateField.js",
+      "require": "./dist/components/DateField.cjs",
+      "types": "./dist/components/DateField.d.ts"
+    },
+    "./DatePicker": {
+      "import": "./dist/components/DatePicker.js",
+      "require": "./dist/components/DatePicker.cjs",
+      "types": "./dist/components/DatePicker.d.ts"
     },
     "./Dialog": {
       "import": "./dist/components/Dialog.js",
