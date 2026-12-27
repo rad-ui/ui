@@ -310,7 +310,7 @@ Data attributes: `data-slot` (`dropdown-menu-arrow`).
 
 ### Functions
 
-- `DropdownMenu.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside DropdownMenu.Root.
+- `DropdownMenu.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside DropdownMenu.Root.
 
 ## Keyboard
 

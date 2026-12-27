@@ -68,7 +68,7 @@ Renders its only child and merges its own props and ref onto it, the same way Ra
 ### Functions
 
 - `composeRefs`: `<T>(...refs: Array<Ref<T> | undefined>) => RefCallback<T> | undefined`. Combines several refs (callback or object) into one callback ref.
-- `mergeProps`: `AnyProps`. Merges props for building your own components on top of Rad UI. Later objects win, except that `className`s are joined, `style`s are merged and event handlers are chained: the rightmost runs first, and calling `event.preventDefault()` there skips the ones to its left.
+- `mergeProps`: `<T extends AnyProps[]>(...propsList: T) => AnyProps`. Merges props for building your own components on top of Rad UI. Later objects win, except that `className`s are joined, `style`s are merged and event handlers are chained: the rightmost runs first, and calling `event.preventDefault()` there skips the ones to its left.
 
 ## Keyboard
 

@@ -153,7 +153,7 @@ Data attributes: `data-slot` (`hover-card-arrow`).
 
 ### Functions
 
-- `HoverCard.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside HoverCard.Root.
+- `HoverCard.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside HoverCard.Root.
 
 ## Keyboard
 

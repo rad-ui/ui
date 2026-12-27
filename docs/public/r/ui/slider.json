@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Slider with one thumb.",
+  "dependencies": [
+    "@radui/ui@^1.3.0"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/slider.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport SliderPrimitive from \"@radui/ui/Slider\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype SliderProps = Omit<\n  React.ComponentProps<typeof SliderPrimitive.Root>,\n  \"children\" | \"aria-label\" | \"orientation\" | \"value\" | \"defaultValue\" | \"onValueChange\" | \"onValueCommit\"\n> & {\n  /** Names the thumb for screen readers. */\n  \"aria-label\": string\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  onValueCommit?: (value: number) => void\n}\n\nconst only = (value: number | number[]) => (Array.isArray(value) ? value[0] : value)\n\n/** A horizontal slider with one thumb. */\nexport function Slider({\n  className,\n  \"aria-label\": label,\n  onValueChange,\n  onValueCommit,\n  ...props\n}: SliderProps) {\n  return (\n    <SliderPrimitive.Root\n      thumbAlignment=\"edge\"\n      onValueChange={(value) => onValueChange?.(only(value))}\n      onValueCommit={(value) => onValueCommit?.(only(value))}\n      className={cn(\"relative flex h-6 w-full touch-none items-center select-none\", className)}\n      {...props}\n    >\n      <SliderPrimitive.Track className=\"relative h-1.5 w-full grow rounded-full bg-muted\">\n        <SliderPrimitive.Range className=\"absolute h-full rounded-full bg-primary\" />\n      </SliderPrimitive.Track>\n      <SliderPrimitive.Thumb\n        aria-label={label}\n        className=\"block size-5 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50\"\n      />\n    </SliderPrimitive.Root>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/slider.md",
+  "meta": {
+    "accessibility": [
+      "The aria-label is required: it names the thumb."
+    ]
+  }
+}

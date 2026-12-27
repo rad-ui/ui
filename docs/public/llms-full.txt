@@ -464,7 +464,7 @@ export default AlertDialogExample;
 
 The root component for the AlertDialog.
 
-- `children` (required): `react__default.ReactNode | ((state: { payload: unknown }) => react__default.ReactNode)`. Content, or a function of the payload passed by the trigger that opened it (with `handle`).
+- `children` (required): `ReactNode | ((state: { payload: unknown }) => ReactNode)`. Content, or a function of the payload passed by the trigger that opened it (with `handle`).
 - `handle`: `PopupHandle<any>`. Connects detached triggers made with `createHandle()`.
 - `triggerId`: `string | null`. With `handle`: the DOM `id` of the detached trigger the popup belongs to while open. It is anchored to that trigger and gets its payload, also when opened from code.
 - `defaultTriggerId`: `string | null`. Uncontrolled `triggerId`: the trigger used when the popup opens without one (e.g. `defaultOpen`).
@@ -473,7 +473,7 @@ The root component for the AlertDialog.
 - `disablePointerDismissal`: `boolean`. When true, outside pointer events and escape key will not close the dialog.
 - `dismissOnOutsidePress`: `boolean`. When false, pressing outside the content (including the overlay) does not close the dialog, while Escape still does. Used by AlertDialog. Default: `false`.
 - `onOpenChangeComplete`: `(open: boolean) => void`. Called after the open or close animations finish (at once when there are none).
-- `actionsRef`: `react__default.Ref<PopupActions>`. Ref with `close()`, to close the popup from code (reason `'imperative-action'`).
+- `actionsRef`: `Ref<PopupActions>`. Ref with `close()`, to close the popup from code (reason `'imperative-action'`).
 - `modal`: `boolean | 'trap-focus'`. `true` (default): focus is trapped, page scroll is locked and the overlay blocks the page. `'trap-focus'`: focus is trapped but the page still scrolls and takes pointer input. `false`: the rest of the page stays fully usable. Default: `true`.
 - `open`: `boolean`. The boolean to control the open state of the AlertDialogRoot.
 - `onOpenChange`: `(open: boolean, details: OpenChangeDetails) => void`. Called with the next open state. A handler with a second parameter also gets details: reason (trigger-press, outside-press, escape-key, focus-out, close-press…), event, and cancel() to keep the current state.
@@ -849,7 +849,7 @@ Data attributes: `data-disabled`, `data-slot` (`autocomplete-clear`).
 
 #### Functions
 
-- `Autocomplete.useFilter`: `typeof useFilter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
+- `Autocomplete.useFilter`: `({ locale, ignoreAccents }?: FilterOptions | undefined) => Filter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
 
 ### Keyboard
 
@@ -903,6 +903,19 @@ type ComboboxStatusState = {
     count: number;
     /** The typed text. */
     query: string;
+};
+
+type FilterOptions = {
+    /** Locale for case folding, such as `'tr'`. Defaults to the runtime's locale. */
+    locale?: Intl.LocalesArgument;
+    /** Ignore accents, so "cafe" matches "Café". Defaults to true. */
+    ignoreAccents?: boolean;
+};
+
+type Filter = {
+    contains: (text: string, query: string) => boolean;
+    startsWith: (text: string, query: string) => boolean;
+    endsWith: (text: string, query: string) => boolean;
 };
 ```
 
@@ -2224,7 +2237,7 @@ Data attributes: `data-placeholder`, `data-slot` (`combobox-value`).
 
 #### Functions
 
-- `Combobox.useFilter`: `typeof useFilter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
+- `Combobox.useFilter`: `({ locale, ignoreAccents }?: FilterOptions | undefined) => Filter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
 
 ### Keyboard
 
@@ -2286,6 +2299,19 @@ type ComboboxChip = {
     label: string;
     /** Deselects this value. */
     remove: () => void;
+};
+
+type FilterOptions = {
+    /** Locale for case folding, such as `'tr'`. Defaults to the runtime's locale. */
+    locale?: Intl.LocalesArgument;
+    /** Ignore accents, so "cafe" matches "Café". Defaults to true. */
+    ignoreAccents?: boolean;
+};
+
+type Filter = {
+    contains: (text: string, query: string) => boolean;
+    startsWith: (text: string, query: string) => boolean;
+    endsWith: (text: string, query: string) => boolean;
 };
 ```
 
@@ -3195,7 +3221,7 @@ The close component for the Dialog. Takes every `button` attribute. Supports `as
 
 #### Functions
 
-- `Dialog.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Dialog.Root.
+- `Dialog.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Dialog.Root.
 
 ### Keyboard
 
@@ -4025,7 +4051,7 @@ Data attributes: `data-slot` (`dropdown-menu-arrow`).
 
 #### Functions
 
-- `DropdownMenu.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside DropdownMenu.Root.
+- `DropdownMenu.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside DropdownMenu.Root.
 
 ### Keyboard
 
@@ -4714,7 +4740,7 @@ Data attributes: `data-slot` (`hover-card-arrow`).
 
 #### Functions
 
-- `HoverCard.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside HoverCard.Root.
+- `HoverCard.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside HoverCard.Root.
 
 ### Keyboard
 
@@ -6287,7 +6313,7 @@ Data attributes: `data-slot` (`popover-description`).
 
 #### Functions
 
-- `Popover.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Popover.Root.
+- `Popover.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Popover.Root.
 
 ### Keyboard
 
@@ -7606,7 +7632,7 @@ Renders its only child and merges its own props and ref onto it, the same way Ra
 #### Functions
 
 - `composeRefs`: `<T>(...refs: Array<Ref<T> | undefined>) => RefCallback<T> | undefined`. Combines several refs (callback or object) into one callback ref.
-- `mergeProps`: `AnyProps`. Merges props for building your own components on top of Rad UI. Later objects win, except that `className`s are joined, `style`s are merged and event handlers are chained: the rightmost runs first, and calling `event.preventDefault()` there skips the ones to its left.
+- `mergeProps`: `<T extends AnyProps[]>(...propsList: T) => AnyProps`. Merges props for building your own components on top of Rad UI. Later objects win, except that `className`s are joined, `style`s are merged and event handlers are chained: the rightmost runs first, and calling `event.preventDefault()` there skips the ones to its left.
 
 ### Keyboard
 
@@ -9030,8 +9056,8 @@ Extra options of one toast, passed to toast() or manager.add() next to title and
 
 #### Functions
 
-- `Toast.useToastManager`: `typeof useToastManager`.
-- `createToastManager`: `ToastManager`.
+- `Toast.useToastManager`: `() => ToastManagerReturn`.
+- `createToastManager`: `(options?: { timeout?: number | undefined } | undefined) => ToastManager`.
 - `promiseToast`: `<T>(promiseLike: Promise<T>, messages: ToastPromiseMessages<T>, options?: ToastOptions | undefined, manager?: IToastManager | undefined) => Promise<T>`. Track a promise with a persistent loading toast, then success or error. Pass `manager` to target a non-default provider instance.
 - `toast`: `typeof createToast & { success: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; error: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; warning: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; info: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; loading: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; dismiss: (id?: string) => void; dismissAll: () => void; close: (id?: string) => void; promise: typeof promiseToast; message: typeof createToast; custom: (renderFn: (id: string) => ReactNode, options?: Omit<CreateToastInput, 'render'>) => string }`.
 
@@ -9047,6 +9073,34 @@ Extra options of one toast, passed to toast() or manager.add() next to title and
 ```ts
 type ToastPosition = string;
 
+interface ToastManagerReturn {
+    toasts: ToastData[];
+    add: (data: CreateToastInput) => string;
+    /** Dismisses one toast, or every toast when called without an id. */
+    close: (toastId?: string) => void;
+    /** Changes a live toast's content or options. */
+    update: <TData = unknown>(toastId: string, options: ToastManagerUpdateOptions<TData>) => void;
+    promise: <T>(p: Promise<T>, messages: ToastPromiseMessages<T>, options?: ToastOptions) => Promise<T>;
+    /** @deprecated Use `close(id)`. */
+    dismiss: (id?: string) => void;
+    /** @deprecated Use `close()` with no args. */
+    dismissAll: () => void;
+    /** Sonner-like helpers */
+    success?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    error?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    warning?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    info?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    loading?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+}
+
+type CreateToastInput = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
+    id?: string;
+};
+
+type ToastManagerUpdateOptions<TData = unknown> = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
+    data?: TData;
+};
+
 type ToastPromiseMessages<T> = {
     loading: ToastPromiseState;
     success: ToastPromiseState | ((data: T) => ToastPromiseState);
@@ -9057,9 +9111,7 @@ type ToastPromiseMessages<T> = {
 
 type ToastPromiseState = string | Omit<CreateToastInput, 'id' | 'updateKey'>;
 
-type CreateToastInput = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
-    id?: string;
-};
+type ToastOptions = Omit<ToastData, 'id' | 'variant' | 'updateKey' | 'limited'>;
 
 type ToastOptions = Omit<ToastData, 'id' | 'variant' | 'updateKey' | 'limited'>;
 
@@ -9074,10 +9126,6 @@ interface IToastManager {
     dismissAll: () => void;
     close: (id?: string) => void;
 }
-
-type ToastManagerUpdateOptions<TData = unknown> = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
-    data?: TData;
-};
 ```
 
 ## Toggle
@@ -9528,7 +9576,7 @@ Data attributes: `data-activation-direction`, `data-current`, `data-ending-style
 
 #### Functions
 
-- `Tooltip.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Tooltip.Root.
+- `Tooltip.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Tooltip.Root.
 
 ### Keyboard
 

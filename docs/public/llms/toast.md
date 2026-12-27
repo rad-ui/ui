@@ -248,8 +248,8 @@ Extra options of one toast, passed to toast() or manager.add() next to title and
 
 ### Functions
 
-- `Toast.useToastManager`: `typeof useToastManager`.
-- `createToastManager`: `ToastManager`.
+- `Toast.useToastManager`: `() => ToastManagerReturn`.
+- `createToastManager`: `(options?: { timeout?: number | undefined } | undefined) => ToastManager`.
 - `promiseToast`: `<T>(promiseLike: Promise<T>, messages: ToastPromiseMessages<T>, options?: ToastOptions | undefined, manager?: IToastManager | undefined) => Promise<T>`. Track a promise with a persistent loading toast, then success or error. Pass `manager` to target a non-default provider instance.
 - `toast`: `typeof createToast & { success: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; error: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; warning: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; info: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; loading: (titleOrOptions: string | CreateToastInput, options?: CreateToastInput) => string; dismiss: (id?: string) => void; dismissAll: () => void; close: (id?: string) => void; promise: typeof promiseToast; message: typeof createToast; custom: (renderFn: (id: string) => ReactNode, options?: Omit<CreateToastInput, 'render'>) => string }`.
 
@@ -265,6 +265,34 @@ Extra options of one toast, passed to toast() or manager.add() next to title and
 ```ts
 type ToastPosition = string;
 
+interface ToastManagerReturn {
+    toasts: ToastData[];
+    add: (data: CreateToastInput) => string;
+    /** Dismisses one toast, or every toast when called without an id. */
+    close: (toastId?: string) => void;
+    /** Changes a live toast's content or options. */
+    update: <TData = unknown>(toastId: string, options: ToastManagerUpdateOptions<TData>) => void;
+    promise: <T>(p: Promise<T>, messages: ToastPromiseMessages<T>, options?: ToastOptions) => Promise<T>;
+    /** @deprecated Use `close(id)`. */
+    dismiss: (id?: string) => void;
+    /** @deprecated Use `close()` with no args. */
+    dismissAll: () => void;
+    /** Sonner-like helpers */
+    success?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    error?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    warning?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    info?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+    loading?: (data: CreateToastInput | string, options?: CreateToastInput) => string;
+}
+
+type CreateToastInput = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
+    id?: string;
+};
+
+type ToastManagerUpdateOptions<TData = unknown> = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
+    data?: TData;
+};
+
 type ToastPromiseMessages<T> = {
     loading: ToastPromiseState;
     success: ToastPromiseState | ((data: T) => ToastPromiseState);
@@ -275,9 +303,7 @@ type ToastPromiseMessages<T> = {
 
 type ToastPromiseState = string | Omit<CreateToastInput, 'id' | 'updateKey'>;
 
-type CreateToastInput = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
-    id?: string;
-};
+type ToastOptions = Omit<ToastData, 'id' | 'variant' | 'updateKey' | 'limited'>;
 
 type ToastOptions = Omit<ToastData, 'id' | 'variant' | 'updateKey' | 'limited'>;
 
@@ -292,8 +318,4 @@ interface IToastManager {
     dismissAll: () => void;
     close: (id?: string) => void;
 }
-
-type ToastManagerUpdateOptions<TData = unknown> = Omit<ToastData, 'id' | 'updateKey' | 'limited'> & {
-    data?: TData;
-};
 ```

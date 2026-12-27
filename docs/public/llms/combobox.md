@@ -250,7 +250,7 @@ Data attributes: `data-placeholder`, `data-slot` (`combobox-value`).
 
 ### Functions
 
-- `Combobox.useFilter`: `typeof useFilter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
+- `Combobox.useFilter`: `({ locale, ignoreAccents }?: FilterOptions | undefined) => Filter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
 
 ## Keyboard
 
@@ -312,5 +312,18 @@ type ComboboxChip = {
     label: string;
     /** Deselects this value. */
     remove: () => void;
+};
+
+type FilterOptions = {
+    /** Locale for case folding, such as `'tr'`. Defaults to the runtime's locale. */
+    locale?: Intl.LocalesArgument;
+    /** Ignore accents, so "cafe" matches "Café". Defaults to true. */
+    ignoreAccents?: boolean;
+};
+
+type Filter = {
+    contains: (text: string, query: string) => boolean;
+    startsWith: (text: string, query: string) => boolean;
+    endsWith: (text: string, query: string) => boolean;
 };
 ```

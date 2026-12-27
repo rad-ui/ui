@@ -194,7 +194,7 @@ Data attributes: `data-disabled`, `data-slot` (`autocomplete-clear`).
 
 ### Functions
 
-- `Autocomplete.useFilter`: `typeof useFilter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
+- `Autocomplete.useFilter`: `({ locale, ignoreAccents }?: FilterOptions | undefined) => Filter`. Text matchers for a custom `filter`: `contains`, `startsWith`, `endsWith`.
 
 ## Keyboard
 
@@ -248,5 +248,18 @@ type ComboboxStatusState = {
     count: number;
     /** The typed text. */
     query: string;
+};
+
+type FilterOptions = {
+    /** Locale for case folding, such as `'tr'`. Defaults to the runtime's locale. */
+    locale?: Intl.LocalesArgument;
+    /** Ignore accents, so "cafe" matches "Café". Defaults to true. */
+    ignoreAccents?: boolean;
+};
+
+type Filter = {
+    contains: (text: string, query: string) => boolean;
+    startsWith: (text: string, query: string) => boolean;
+    endsWith: (text: string, query: string) => boolean;
 };
 ```

@@ -87,7 +87,7 @@ export default AlertDialogExample;
 
 The root component for the AlertDialog.
 
-- `children` (required): `react__default.ReactNode | ((state: { payload: unknown }) => react__default.ReactNode)`. Content, or a function of the payload passed by the trigger that opened it (with `handle`).
+- `children` (required): `ReactNode | ((state: { payload: unknown }) => ReactNode)`. Content, or a function of the payload passed by the trigger that opened it (with `handle`).
 - `handle`: `PopupHandle<any>`. Connects detached triggers made with `createHandle()`.
 - `triggerId`: `string | null`. With `handle`: the DOM `id` of the detached trigger the popup belongs to while open. It is anchored to that trigger and gets its payload, also when opened from code.
 - `defaultTriggerId`: `string | null`. Uncontrolled `triggerId`: the trigger used when the popup opens without one (e.g. `defaultOpen`).
@@ -96,7 +96,7 @@ The root component for the AlertDialog.
 - `disablePointerDismissal`: `boolean`. When true, outside pointer events and escape key will not close the dialog.
 - `dismissOnOutsidePress`: `boolean`. When false, pressing outside the content (including the overlay) does not close the dialog, while Escape still does. Used by AlertDialog. Default: `false`.
 - `onOpenChangeComplete`: `(open: boolean) => void`. Called after the open or close animations finish (at once when there are none).
-- `actionsRef`: `react__default.Ref<PopupActions>`. Ref with `close()`, to close the popup from code (reason `'imperative-action'`).
+- `actionsRef`: `Ref<PopupActions>`. Ref with `close()`, to close the popup from code (reason `'imperative-action'`).
 - `modal`: `boolean | 'trap-focus'`. `true` (default): focus is trapped, page scroll is locked and the overlay blocks the page. `'trap-focus'`: focus is trapped but the page still scrolls and takes pointer input. `false`: the rest of the page stays fully usable. Default: `true`.
 - `open`: `boolean`. The boolean to control the open state of the AlertDialogRoot.
 - `onOpenChange`: `(open: boolean, details: OpenChangeDetails) => void`. Called with the next open state. A handler with a second parameter also gets details: reason (trigger-press, outside-press, escape-key, focus-out, close-press…), event, and cancel() to keep the current state.

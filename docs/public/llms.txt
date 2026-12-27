@@ -234,7 +234,24 @@ Read the reference of a component before using it: part names and props differ f
 
 ## Styled components (shadcn registry)
 > Rad UI components styled with Tailwind and shadcn/ui's colour tokens, installed as source. `npx shadcn@latest add https://www.rad-ui.com/r/ui/<name>.json`
-
+- [Button](https://www.rad-ui.com/r/ui/button.json): Button with six variants and four sizes, plus buttonVariants() for links.
+- [Dialog](https://www.rad-ui.com/r/ui/dialog.json): Modal dialog with overlay, close button, header and footer.
+- [AlertDialog](https://www.rad-ui.com/r/ui/alert-dialog.json): Confirmation dialog with cancel and action buttons.
+- [Drawer](https://www.rad-ui.com/r/ui/drawer.json): Panel that slides in from any edge and can be dragged away.
+- [Popover](https://www.rad-ui.com/r/ui/popover.json): Floating panel anchored to its trigger.
+- [Tooltip](https://www.rad-ui.com/r/ui/tooltip.json): Short hint on hover and keyboard focus.
+- [DropdownMenu](https://www.rad-ui.com/r/ui/dropdown-menu.json): Menu with checkbox items, radio items, groups and submenus.
+- [Select](https://www.rad-ui.com/r/ui/select.json): Pick one or several values from a list; submits with a form.
+- [Combobox](https://www.rad-ui.com/r/ui/combobox.json): Select with a search field.
+- [Tabs](https://www.rad-ui.com/r/ui/tabs.json): Tabs that switch between views in place.
+- [Accordion](https://www.rad-ui.com/r/ui/accordion.json): Stacked sections that expand one or many at a time.
+- [Checkbox](https://www.rad-ui.com/r/ui/checkbox.json): Checkbox with a mixed state.
+- [RadioGroup](https://www.rad-ui.com/r/ui/radio-group.json): Radio buttons with their labels.
+- [Switch](https://www.rad-ui.com/r/ui/switch.json): On/off switch.
+- [Slider](https://www.rad-ui.com/r/ui/slider.json): Slider with one thumb.
+- [Progress](https://www.rad-ui.com/r/ui/progress.json): Progress bar.
+- [Field](https://www.rad-ui.com/r/ui/field.json): Form field: label, input or textarea, help text and error, wired together.
+- [Toaster](https://www.rad-ui.com/r/ui/toaster.json): Stacked toasts with swipe to dismiss, and the toast() function.
 - [Registry index](https://www.rad-ui.com/r/ui/registry.json)
 
 ## Resources

@@ -25,7 +25,7 @@ const readDoc = (symbol, checker) => oneLine(ts.displayPartsToString(symbol.getD
 const tidyType = (text) => oneLine(text
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/import\("[^"]+"\)\./g, '')
-    .replace(/\bReact(__default|\$\d+)?\./g, '')
+    .replace(/\b[Rr]eact(__default|\$\d+)?\./g, '')
     .replace(/"([^"]*)"/g, "'$1'")
     .replace(/;\s*}/g, ' }'));
 
@@ -60,7 +60,9 @@ const printType = (symbol, checker, location) => {
     }
 
     // A prop that also exists on the DOM element (`defaultValue`) is declared twice; the library's wording is the useful one.
-    const declarations = (symbol.declarations ?? []).filter((node) => node.type && !isPlatformNode(node));
+    const declarations = (symbol.declarations ?? []).filter((node) => node.type && !isPlatformNode(node))
+        // The `type` of a function is what it returns, and `typeof x` names something readers can't see.
+        .filter((node) => !ts.isFunctionLike(node) && !ts.isTypeQueryNode(node.type));
     // Wrapped roots declare `children` again as a plain node; the render-function form is the one worth showing.
     if (symbol.name === 'children' && declarations.length > 1) {
         declarations.splice(0, declarations.length, declarations.find((node) => /=>/.test(node.type.getText())) ?? declarations[0]);
@@ -212,6 +214,6 @@ export const readPackageTypes = () => {
 /** Type aliases and interfaces of a declaration file, so the docs can explain the names props refer to. */
 const readTypeDeclarations = (sourceFile) => Object.fromEntries(sourceFile.statements
     .filter((node) => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node))
-    .map((node) => [node.name.text, stripIndent(node.getText().replace(/\bReact(__default|\$\d+)?\./g, ''))]));
+    .map((node) => [node.name.text, stripIndent(node.getText().replace(/\b[Rr]eact(__default|\$\d+)?\./g, ''))]));
 
 const stripIndent = (text) => text.replace(/^export /, '').replace(/^declare /, '');

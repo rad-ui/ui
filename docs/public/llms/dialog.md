@@ -165,7 +165,7 @@ The close component for the Dialog. Takes every `button` attribute. Supports `as
 
 ### Functions
 
-- `Dialog.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Dialog.Root.
+- `Dialog.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Dialog.Root.
 
 ## Keyboard
 

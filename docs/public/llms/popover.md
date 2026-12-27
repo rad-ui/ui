@@ -193,7 +193,7 @@ Data attributes: `data-slot` (`popover-description`).
 
 ### Functions
 
-- `Popover.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Popover.Root.
+- `Popover.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Popover.Root.
 
 ## Keyboard
 

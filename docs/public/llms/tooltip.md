@@ -137,7 +137,7 @@ Data attributes: `data-activation-direction`, `data-current`, `data-ending-style
 
 ### Functions
 
-- `Tooltip.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Tooltip.Root.
+- `Tooltip.createHandle`: `<P = unknown>() => PopupHandle<P>`. Creates a handle that connects triggers rendered outside Tooltip.Root.
 
 ## Keyboard
 
