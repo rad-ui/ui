@@ -247,6 +247,13 @@
     }
 }
 
+// Above a list in the page there's no popup padding to line up with.
+.rad-ui-combobox-root > .rad-ui-combobox-search {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
 // A list in the page rather than over it: no elevation, and it fills its container.
 .rad-ui-combobox-content[data-inline] {
     z-index: auto;

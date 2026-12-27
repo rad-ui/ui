@@ -113,7 +113,9 @@ export const Inline = () => (
         <Combobox.Root inline>
             <Combobox.Search aria-label="Search languages" placeholder="Search languages" />
             <Combobox.Content aria-label="Languages">
-                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => <Combobox.Item key={name} value={name}>{name}</Combobox.Item>)}
+                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => (
+                    <Combobox.Item key={name} value={name}>{name}<Combobox.ItemIndicator>✓</Combobox.ItemIndicator></Combobox.Item>
+                ))}
             </Combobox.Content>
         </Combobox.Root>
     </SandboxEditor>
@@ -123,7 +125,9 @@ export const InlineWithoutSearch = () => (
     <SandboxEditor>
         <Combobox.Root inline multiple defaultValue={['Go']}>
             <Combobox.Content aria-label="Languages">
-                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => <Combobox.Item key={name} value={name}>{name}</Combobox.Item>)}
+                {['Go', 'JavaScript', 'Python', 'Rust', 'TypeScript'].map((name) => (
+                    <Combobox.Item key={name} value={name}>{name}<Combobox.ItemIndicator>✓</Combobox.ItemIndicator></Combobox.Item>
+                ))}
             </Combobox.Content>
         </Combobox.Root>
     </SandboxEditor>

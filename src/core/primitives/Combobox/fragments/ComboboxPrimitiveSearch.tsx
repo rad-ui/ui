@@ -7,6 +7,7 @@ import Floater from '../../Floater';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { markAsComboboxSearchPart } from '../contexts/ComboboxSearchPart';
 import { createValueChangeDetails } from '~/core/utils/changeDetails';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { useActiveOptionId } from '../hooks/useActiveOptionId';
 
 const ComboboxPrimitiveSearch = React.forwardRef<
@@ -58,9 +59,10 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     }, [setHasSearch, setActiveIndex, setSearch]);
 
     // Keep the highlight on the first visible, enabled option as the query narrows the list,
-    // so Enter always acts on something the user can see.
+    // so Enter always acts on something the user can see. A layout effect, so an Enter that is already
+    // waiting while a long list filters finds the new highlight.
     const isFirstRender = React.useRef(true);
-    React.useEffect(() => {
+    useLayoutEffect(() => {
         if (isFirstRender.current) {
             isFirstRender.current = false;
             return;

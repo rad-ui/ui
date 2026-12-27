@@ -8,6 +8,7 @@ import { useActiveIndex } from '~/core/utils/activeIndexStore';
 import { AutocompleteRootContext } from '../contexts/AutocompleteRootContext';
 import { stateData } from '~/core/utils/stateAttributes';
 import { createValueChangeDetails } from '~/core/utils/changeDetails';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { useActiveOptionId } from '~/core/primitives/Combobox/hooks/useActiveOptionId';
 
 type AutocompleteInputElement = React.ElementRef<typeof Primitive.input>;
@@ -55,7 +56,8 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
 
     // With autoHighlight, highlight the first visible suggestion as the text narrows the list
     // ('always': also with no text). Otherwise nothing is highlighted until the arrow keys move.
-    React.useEffect(() => {
+    // A layout effect, so an Enter that is already waiting finds the new highlight.
+    useLayoutEffect(() => {
         if (!isOpen) return;
         if (!autoHighlight || (autoHighlight !== 'always' && !search)) {
             setActiveIndex(null);
