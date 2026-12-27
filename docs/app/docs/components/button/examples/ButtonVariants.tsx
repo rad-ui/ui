@@ -4,10 +4,10 @@ import { ArrowRight } from 'lucide-react';
 
 import Button from '@radui/ui/Button';
 
-import TooltipWrapper from '@/components/ui/Tooltip';
+import Tooltip from '@radui/ui/Tooltip';
 
 const ButtonVariants = () => {
-  const buttonVariants = ['solid', 'soft', 'outline', 'ghost'];
+  const buttonVariants = ['solid', 'soft', 'outline', 'ghost'] as const;
   const buttonStyleDescription = {
     solid: 'Solid buttons are the most common type of button. They have a solid background color and a border.',
     soft: 'Soft buttons have a soft background color and a border.',
@@ -25,11 +25,14 @@ const ButtonVariants = () => {
               <ArrowRight size={15} strokeWidth={2} />
             </Button>
             <Separator orientation="horizontal" style={{ marginTop: 20 }} />
-            <TooltipWrapper label={buttonStyleDescription[variant]} placement="bottom">
-              <Text className="text-gray-950 font-light inline-block cursor-help">
-                {variant}
-              </Text>
-            </TooltipWrapper>
+            <Tooltip.Root placement="bottom">
+              <Tooltip.Trigger asChild>
+                <Text className="text-gray-950 font-light inline-block cursor-help">
+                  {variant}
+                </Text>
+              </Tooltip.Trigger>
+              <Tooltip.Content>{buttonStyleDescription[variant]}</Tooltip.Content>
+            </Tooltip.Root>
           </span>
         ))}
       </div>

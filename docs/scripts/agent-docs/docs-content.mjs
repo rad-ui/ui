@@ -134,7 +134,8 @@ const findExample = (directory, name) => [
     'docs/example_1.tsx',
     `docs/examples/${name}Example.tsx`,
     `docs/${name}Example.tsx`,
-    `examples/${name}Example.tsx`
+    `examples/${name}Example.tsx`,
+    `docs/examples/${name.toLowerCase()}_example1.tsx`
 ].map((file) => path.join(directory, file)).find((file) => fs.existsSync(file));
 
 const findAnatomy = (directory) => walk(path.join(directory, 'docs')).find((file) => /anatomy\.tsx$/i.test(file));

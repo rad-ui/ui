@@ -4,10 +4,10 @@ export default () => {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>
-        {/* Your trigger element */}
+        Save
       </Tooltip.Trigger>
       <Tooltip.Content>
-        {/* Your tooltip content */}
+        Saves the draft
       </Tooltip.Content>
     </Tooltip.Root>
   );

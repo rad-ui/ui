@@ -3,12 +3,14 @@ import Text from "@radui/ui/Text"
 
 const SeparatorExample = () => (
     <div>
-        <Text>Billing</Text>
+        <Text>Rad UI</Text>
         <Separator />
-        <div style={{ display: "flex", alignItems: "center", gap: 12, height: 24 }}>
-            <Text>Invoices</Text>
+        <div style={{ display: "flex", alignItems: "center" }}>
+            <Text>Modern</Text>
             <Separator orientation="vertical" />
-            <Text>Payment methods</Text>
+            <Text>Accessible</Text>
+            <Separator orientation="vertical" />
+            <Text>Performant</Text>
         </div>
     </div>
 )

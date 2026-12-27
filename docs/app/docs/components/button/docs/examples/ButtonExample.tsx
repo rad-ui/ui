@@ -1,9 +1,9 @@
-"use client"
-
 import Button from "@radui/ui/Button"
 
 const ButtonExample = () => (
-    <Button color="green" onClick={() => console.log("Saved")}>Save changes</Button>
+    <div>
+        <Button color="green">Click Me!</Button>
+    </div>
 )
 
 export default ButtonExample

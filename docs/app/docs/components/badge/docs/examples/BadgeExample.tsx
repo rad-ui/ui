@@ -1,5 +1,9 @@
 import Badge from "@radui/ui/Badge"
 
-const BadgeExample = () => <Badge color="green">Active</Badge>
+const BadgeExample = () => (
+    <div>
+        <Badge>Badge</Badge>
+    </div>
+)
 
 export default BadgeExample

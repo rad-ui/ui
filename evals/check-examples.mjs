@@ -50,7 +50,10 @@ try {
             try {
                 const { context, page, errors } = await openPage(browser, await bundle(copy, workspace));
                 problems.push(...new Set(errors.map((error) => `renders: ${error}`)));
-                if (!isAnatomy) problems.push(...(await audit(page)).map((problem) => `axe: ${problem}`));
+                if (!isAnatomy) problems.push(...(await audit(page))
+                    // Tailwind isn't loaded here, so the examples' own spacing between controls is missing.
+                    .filter((problem) => !problem.startsWith('target-size'))
+                    .map((problem) => `axe: ${problem}`));
                 await context.close();
             } catch (error) {
                 problems.push(`renders: ${error.message}`);

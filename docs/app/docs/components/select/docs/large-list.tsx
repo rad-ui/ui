@@ -31,13 +31,13 @@ const LargeListSelectExample = () => {
 
     return (
         <Select.Root value={value} onValueChange={setValue}>
-            <Select.Trigger>
+            <Select.Trigger aria-label="Item">
                 <span>{selectedLabel || "Select an item..."}</span>
             </Select.Trigger>
             <Select.Portal>
                 <Select.Content
                     style={{ "--rad-select-content-height": "256px" } as React.CSSProperties}
-                    onScroll={(event) => {
+                    onScroll={(event: React.UIEvent<HTMLElement>) => {
                         const target = event.currentTarget
                         const remaining = target.scrollHeight - target.scrollTop - target.clientHeight
 
@@ -45,7 +45,7 @@ const LargeListSelectExample = () => {
                             showMore()
                         }
                     }}
-                    onKeyDownCapture={(event) => {
+                    onKeyDownCapture={(event: React.KeyboardEvent) => {
                         if (!canShowMore || event.key !== "ArrowDown") {
                             return
                         }

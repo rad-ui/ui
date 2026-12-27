@@ -1,7 +1,9 @@
 import Strong from "@radui/ui/Strong"
 
 const StrongExample = () => (
-    <p>Deleting a workspace is <Strong>permanent</Strong>.</p>
+    <div className="text-gray-1000">
+        <p>This is a <Strong>very important</Strong> message.</p>
+    </div>
 )
 
 export default StrongExample
