@@ -8,7 +8,7 @@ Additions that let Radix UI and shadcn/ui code move over with fewer changes. Not
 - Dialog, AlertDialog and the menus: `Content` takes `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`, `onInteractOutside` and `onCloseAutoFocus`, and the dialogs also take `onOpenAutoFocus`. Calling `event.preventDefault()` keeps the popup open, or leaves focus where it is.
 - Popover, Tooltip, HoverCard and the menus set `--rad-ui-floating-available-width`, `--rad-ui-floating-available-height`, `--rad-ui-floating-reference-width`, `--rad-ui-floating-reference-height` and `--rad-ui-floating-transform-origin` on their content, as Select and Combobox do.
 - Tooltip: new `Portal` and `Arrow` parts. Without them the tooltip works as before.
-- Menubar: `children` on `Root` is optional in the types, so `ComponentProps<typeof Menubar.Root>` can be spread.
+- Types: `Dialog.Trigger` and `AlertDialog.Trigger` list the native button props, so `onClick` gets a typed event. `children` is optional on `Menubar.Root`, `Select.Root`, `Combobox.Root` and `Autocomplete.Root`.
 - NavigationMenu: new `List` and `Indicator` parts, `asChild` on `Link`, and `value` on `Item` is optional.
 - Select: the trigger shows the selected item's label before the list first opens, also when items are inside your own components. It showed the raw value before.
 - Select and Combobox: a `Value` inside your own component keeps the trigger's other children, such as its icon, once something is selected. `Value` also takes content as `children`.

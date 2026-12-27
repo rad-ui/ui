@@ -171,6 +171,8 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             removeAttribute(attribute);
         } else if (rule.kind === 'todo') {
             commentAt(attribute, rule.message, primitive, false);
+        } else if (rule.kind === 'warn') {
+            commentAt(attribute, rule.message, primitive, true);
         } else {
             VALUE_TRANSFORMS[rule.transform]({
                 element,

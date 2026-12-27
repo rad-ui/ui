@@ -11,6 +11,8 @@ export type PropRule =
     | { kind: 'drop'; note: string }
     /** Needs a person: the prop is removed and a TODO with its original text takes its place. */
     | { kind: 'todo'; message: string }
+    /** Works differently and needs a person: the prop stays, with a TODO above it. */
+    | { kind: 'warn'; message: string }
     /** Handled in code, by name. See `values.ts`. */
     | { kind: 'value'; transform: ValueTransform };
 
@@ -77,6 +79,7 @@ const same = (...names: string[]) => Object.fromEntries(names.map((name) => [nam
 const rename = (to: string): PropRule => ({ kind: 'rename', to });
 const drop = (note: string): PropRule => ({ kind: 'drop', note });
 const todo = (message: string): PropRule => ({ kind: 'todo', message });
+const warn = (message: string): PropRule => ({ kind: 'warn', message });
 const value = (transform: ValueTransform): PropRule => ({ kind: 'value', transform });
 
 const NO_AS_CHILD: Record<string, PropRule> = { asChild: value('asChildUnsupported') };
@@ -233,7 +236,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         functionChildren: true,
         parts: {
             Root: part('Root', { noDom: true, defaults: [{ name: 'openDelay', value: '700' }, { name: 'closeDelay', value: '300' }] }),
-            Trigger: part('Trigger'),
+            Trigger: part('Trigger', { props: { href: warn('Rad UI\'s HoverCard.Trigger is a `span`, not a link; add `asChild` and put an `<a>` with this `href` inside') } }),
             Portal: part('Portal', { noDom: true }),
             Content: part('Content', {
                 defaults: [{ name: 'sideOffset', value: '0' }],
@@ -303,7 +306,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
                 }
             }),
             Link: part('Link', { props: { onSelect: todo('use `onClick`; set `closeOnClick={false}` to keep the panel open') } }),
-            Viewport: part('Viewport'),
+            Viewport: part('Viewport', { props: { forceMount: todo('the Viewport is only in the page while a panel is open') } }),
             Indicator: part('Indicator')
         },
         types: { NavigationMenuProps: 'NavigationMenuRootProps', NavigationMenuContentProps: 'NavigationMenuContentProps', NavigationMenuLinkProps: 'NavigationMenuLinkProps' },
@@ -350,7 +353,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'ScrollArea',
         parts: {
             Root: part('Root', { props: { scrollHideDelay: drop('Rad UI has a fixed delay') } }),
-            Viewport: part('Viewport', { props: { nonce: drop('no inline <style> is added') }, style: { overflow: 'scroll', scrollbarWidth: 'none' } }),
+            Viewport: part('Viewport', { props: { nonce: drop('no inline <style> is added'), disableImplicitContentElement: drop('Rad UI adds no such element') }, style: { overflow: 'scroll', scrollbarWidth: 'none' } }),
             Scrollbar: part('Scrollbar', { props: { forceMount: drop('use `type="always"` on the Root') } }),
             Thumb: part('Thumb', { props: { forceMount: drop('use `type="always"` on the Root') } }),
             Corner: part('Corner')
@@ -414,18 +417,19 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'Slider',
         parts: {
             Root: part('Root', {
-                defaults: [{ name: 'thumbAlignment', value: '"edge"' }],
+                defaults: [{ name: 'thumbAlignment', value: '"edge"' }, { name: 'thumbCollisionBehavior', value: '"swap"' }],
                 props: {
                     ...NO_AS_CHILD,
                     onValueChange: value('sliderValue'),
                     onValueCommit: value('sliderValue'),
                     minStepsBetweenThumbs: rename('minStepsBetweenValues'),
+                    preserveThumbOrder: todo('set `thumbCollisionBehavior="none"` in Rad UI'),
                     inverted: todo('Rad UI has no `inverted`; map the value yourself (`max - value`)')
                 }
             }),
             Track: part('Track', { props: NO_AS_CHILD }),
-            Range: part('Range', { props: NO_AS_CHILD }),
-            Thumb: part('Thumb')
+            Range: part('Range', { props: { ...NO_AS_CHILD, origin: todo('Rad UI\'s range always starts at `min`') } }),
+            Thumb: part('Thumb', { props: { name: todo('set `name` on the Root in Rad UI') } })
         },
         types: { SliderProps: 'SliderRootProps', SliderTrackProps: 'SliderTrackProps', SliderRangeProps: 'SliderRangeProps', SliderThumbProps: 'SliderThumbProps' },
         notes: ['Rad UI assumes a 20px thumb. For another size set `--rad-slider-thumb-size` on the Root.']
@@ -461,7 +465,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         parts: {
             ...same('Separator', 'Button', 'Link', 'ToggleItem'),
             Root: part('Root', { defaults: [{ name: 'loop' }] }),
-            ToggleGroup: part('ToggleGroup', { props: { onValueChange: value('singleToggleValue') } })
+            ToggleGroup: part('ToggleGroup', { props: { ...NO_AS_CHILD, onValueChange: value('singleToggleValue'), orientation: todo('it follows the Root in Rad UI'), loop: todo('it follows the Root in Rad UI'), rovingFocus: todo('its items are always part of the toolbar\'s arrow keys') } })
         },
         types: { ToolbarProps: 'ToolbarRootProps', ToolbarButtonProps: 'ToolbarButtonProps', ToolbarLinkProps: 'ToolbarLinkProps' }
     },

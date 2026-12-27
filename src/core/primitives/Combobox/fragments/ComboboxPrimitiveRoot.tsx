@@ -27,7 +27,7 @@ type CollisionPadding = number | Partial<Record<Side, number>>;
 type Boundary = Element | null;
 
 export type ComboboxPrimitiveRootProps = {
-    children: React.ReactNode,
+    children?: React.ReactNode,
     className?: string,
     /**
      * Allow several selected values. `value` and `defaultValue` become arrays
