@@ -6,7 +6,8 @@ import Floater from '~/core/primitives/Floater';
 import { COMBOBOX_SEARCH_PART } from '../contexts/ComboboxSearchPart';
 import { ComboboxPrimitivePortalContext } from '../contexts/ComboboxPrimitivePortalContext';
 import { getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
-import { toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
+import useFocusWhenVisible from '~/core/hooks/useFocusWhenVisible';
+import { firstFocusable, toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type ComboboxPrimitiveContentProps = {
@@ -68,6 +69,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
         dir,
         multiple,
         referenceIsInput,
+        selectedItemRef,
         finalFocus,
         transitionMounted,
         transitionStatus,
@@ -138,6 +140,12 @@ const ComboboxPrimitiveContent = React.forwardRef<
         ? childArray.filter((child, index) => isSearchPart(child) && firstListIndex !== -1 && index > firstListIndex)
         : [];
     const listChildren = hasSearchPart ? childArray.filter((child) => !isSearchPart(child)) : [];
+
+    useFocusWhenVisible(
+        isOpen && !isHiddenUntilPositioned && !referenceIsInput,
+        () => refs.floating.current,
+        () => hasSearchPart ? firstFocusable(refs.floating.current) : selectedItemRef.current ?? refs.floating.current
+    );
 
     const floatingProps = (getFloatingProps as (userProps?: Record<string, unknown>) => Record<string, unknown>)({
         ...props,

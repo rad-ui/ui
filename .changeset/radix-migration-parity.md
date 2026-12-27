@@ -21,3 +21,4 @@ Additions that let Radix UI and shadcn/ui code move over with fewer changes. Not
 - Fixed: with `asChild` (and `Slot`), an empty `className`, `style` or event handler on the child removed the one passed down, so `<Button asChild><AlertDialog.Cancel className="" /></Button>` lost its styles.
 - Fixed: the thumb of a vertical Slider was upside down, with 0 at the top, while the range and the pointer counted from the bottom.
 - Fixed: Accordion and Collapsible panels that start open measured 0 when a child is sized with the panel's height variable.
+- Fixed: Popover, Select and Combobox left focus on the trigger when their content had a `transition-duration` for every property, as Tailwind's `duration-100` sets.

@@ -1,0 +1,101 @@
+# Migrating from Radix UI to Rad UI
+
+Rad UI uses the same model as Radix Primitives: `Root`, `Trigger`, `Portal` and `Content` parts, `asChild`, and state in `data-*` attributes. Most code moves by changing imports and a few names. This page lists what isn't the same. If your components come from shadcn/ui, read [Migrating from shadcn/ui](/docs/guides/migrating-from-shadcn) too.
+
+Both libraries can run in one app, so you can move one primitive at a time. Move all parts of a primitive together: a Radix `Trigger` doesn't work in a Rad UI `Root`.
+
+## Imports
+
+```tsx
+// Before
+import * as Dialog from "@radix-ui/react-dialog";
+import { Dialog } from "radix-ui";
+
+// After
+import * as Dialog from "@radui/ui/Dialog";
+```
+
+Label, Separator, Slot, Toggle, AspectRatio and VisuallyHidden are one component, not a `Root` part: `import Label from "@radui/ui/Label"`, then `<Label>`.
+
+TypeScript needs `"moduleResolution": "bundler"` or `"node16"` to find these paths. The old `"node"` setting doesn't work.
+
+## Names that differ
+
+| Radix | Rad UI |
+| --- | --- |
+| `DropdownMenu.Label`, `Select.Label` | `GroupLabel` |
+| `DropdownMenu.SubContent` | `DropdownMenu.Content`, inside `Sub` |
+| `Select.Viewport` | Not needed: put the items in `Content` |
+| `Select.ScrollUpButton`, `ScrollDownButton` | `ScrollUpArrow`, `ScrollDownArrow` |
+| `textValue` on menu items | `label` |
+| Tooltip `delayDuration` | `openDelay` |
+| Tooltip `skipDelayDuration` | `timeout` on `Provider` |
+| Tooltip `disableHoverableContent` | `disableHoverablePopup` on `Root` |
+| NavigationMenu `delayDuration` | `delay` |
+| Progress `max` | `maxValue` |
+| Slider `minStepsBetweenThumbs` | `minStepsBetweenValues` |
+
+What's true for DropdownMenu here is also true for ContextMenu and Menubar.
+
+## Props that moved
+
+- **Menus:** `side`, `align`, `sideOffset` and `alignOffset` go on `Root`, not on `Content`.
+- **Select:** collision options go on `Root`. `Root` also takes `alignItemWithTrigger`, which opens the list over the trigger. That is Radix's default, `position="item-aligned"`.
+- **Tooltip and HoverCard:** `collisionPadding` and `collisionBoundary` go on `Root`.
+- **Tooltip:** `Content` renders its own portal and arrow. Use `container` and `showArrow` instead of `Portal` and `Arrow`.
+- **NavigationMenu:** put items straight in `Root`; there is no `List` or `Indicator`. Every `Item` needs a `value`.
+
+## Values that differ
+
+- `ToggleGroup` and `Toolbar.ToggleGroup` pass an array to `onValueChange`, also with `type="single"`.
+- `Accordion` with `type="single"` passes `undefined` when everything is closed. Radix passes `""`. If you keep the value in state, write `onValueChange={(value) => setValue(value ?? "")}`.
+- `Slider` passes a number or an array, the same as its `value`. With more than one thumb, give each `Slider.Thumb` its `index`.
+
+## Defaults that differ
+
+| | Radix | Rad UI |
+| --- | --- | --- |
+| Checkbox and radio items in a menu | Close the menu | Keep it open; set `closeOnClick` to close |
+| Arrow keys at the end of a menu | Stop | Wrap around; `loop={false}` on `Root` stops |
+| DropdownMenu `modal` | On | Off |
+| Popover on open | Focus moves to the first field | Focus stays on the trigger; `initialFocus` moves it in |
+| Tooltip delay | 700 ms | 600 ms in a `Provider`, none without one |
+| Slider thumb at the ends | Stays inside the track | Set `thumbAlignment="edge"` |
+
+`event.preventDefault()` in `onSelect` keeps a menu open in both. On a Rad UI checkbox or radio item it also stops the item from changing, so use `closeOnClick={false}`.
+
+## Elements that differ
+
+- Menu items are `button`s. Radix renders `div`s. Give them `width: 100%`, and `text-align: start` if they aren't flex containers.
+- Menu and Select Roots render a `div` around their children, so a parent's flex, grid or `>` selector sees that `div`, not the trigger.
+- `HoverCard.Trigger` is a `span`. For a link use `asChild` with an `<a>` inside.
+- ScrollArea adds no inline styles. Set `overflow` on the `Viewport` and position the scrollbars yourself.
+
+## CSS
+
+- `data-state` values are the same, except on Tooltip: `open` replaces `delayed-open` and `instant-open`.
+- Accordion, Collapsible and NavigationMenu set their size variables under Radix's names too, so `--radix-accordion-content-height` keeps working.
+- Select sets `--rad-ui-floating-available-height` and `--rad-ui-floating-reference-width` in place of `--radix-select-content-available-height` and `--radix-select-trigger-width`.
+- There is no `data-motion` on NavigationMenu panels.
+
+## No equivalent
+
+- **Toast** works through a toast manager, not with `open` on each toast. See [Toast](/docs/components/toast).
+- **Form** has a different model: one `errors` object, no `match`. See [Form](/docs/components/form).
+- **One-Time Password Field** is [OTPField](/docs/components/otp-field), with other parts.
+- **Password Toggle Field, Accessible Icon** and the standalone **Portal** don't exist in Rad UI.
+- Typing on a closed Select doesn't pick an option.
+- The checkbox items in menus have no `"indeterminate"` state.
+
+These can stay on Radix next to Rad UI.
+
+## A migration tool
+
+The repository has [a script](https://github.com/rad-ui/ui/tree/main/codemods/radix) that rewrites most of this. It isn't published, and the code it writes doesn't work with version 1.3.0: it needs parts and props from a later release. Until then, move by hand with this page.
+
+## Checklist
+
+- [ ] All parts of a primitive moved together
+- [ ] Type check passes
+- [ ] Every overlay checked with the keyboard: Tab, Esc, focus returns to the trigger
+- [ ] `@radix-ui/*` packages removed when nothing imports them

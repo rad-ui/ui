@@ -193,6 +193,10 @@ export const docsNavigationSections = [
                 path:"/docs/guides/migration-guides"
             },
             {
+                title:"Migrating from Radix UI",
+                path:"/docs/guides/migrating-from-radix"
+            },
+            {
                 title:"Migrating from shadcn/ui",
                 path:"/docs/guides/migrating-from-shadcn"
             },

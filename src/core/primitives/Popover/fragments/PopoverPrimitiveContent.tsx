@@ -15,6 +15,7 @@ import { useStableAnchor } from '~/core/hooks/useFloatingAnchor';
 import { CollisionAvoidance, FloatingAnchor, PositionMethod, transformOrigin } from '~/core/utils/placement';
 import { AutoFocusEvent, createAutoFocusEvent } from '~/core/utils/outsideInteraction';
 import { firstFocusable, initialFocusWithEvent } from '~/core/utils/focusTarget';
+import useFocusWhenVisible from '~/core/hooks/useFocusWhenVisible';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type PopoverFocusTarget = boolean | React.RefObject<HTMLElement | null> | (() => boolean | void | HTMLElement | null);
@@ -139,14 +140,22 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
     // Also without a handler: floating-ui looks for the first tabbable element while the content is still
     // hidden for positioning, finds none, and would focus the content itself.
     const movesFocus = resolvedInitialFocus !== -1;
+    // Where focus should go for this opening. Stays empty when the handler prevented it.
+    const focusTargetRef = React.useRef<HTMLElement | null>(null);
     const managerInitialFocus = React.useMemo(() => {
         if (!movesFocus) return resolvedInitialFocus;
         return initialFocusWithEvent(
             () => onOpenAutoFocusRef.current,
-            () => typeof resolvedInitialFocus === 'number' ? firstFocusable(refs.floating.current) : resolvedInitialFocus.current,
+            () => {
+                const target = typeof resolvedInitialFocus === 'number' ? firstFocusable(refs.floating.current) : resolvedInitialFocus.current;
+                focusTargetRef.current = target ?? refs.floating.current;
+                return target;
+            },
             () => refs.floating.current
         );
     }, [movesFocus, resolvedInitialFocus, refs.floating]);
+
+    useFocusWhenVisible(isOpen && isPositioned && movesFocus, () => refs.floating.current, () => focusTargetRef.current);
 
     // A function target is resolved when the popover closes, through a ref the focus manager reads then.
     const finalFocusRef = React.useRef(finalFocus);
@@ -224,6 +233,7 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
     ]);
 
     React.useEffect(() => {
+        if (!isOpen) focusTargetRef.current = null;
         if (!isOpen || !refs.floating.current) {
             return;
         }
