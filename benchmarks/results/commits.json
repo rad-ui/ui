@@ -1,0 +1,887 @@
+{
+  "environment": {
+    "date": "2026-12-27T07:33:55.079Z",
+    "commit": "fe1ea983b4a13dfa3d5122b22a37490c3000fa72",
+    "dirty": false,
+    "node": "v22.24.0",
+    "os": "Linux 6.18.44-fc-v5796",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "ci": false,
+    "machine": "shared cloud machine"
+  },
+  "arrowPresses": 10,
+  "versions": {
+    "radui": "1.3.0",
+    "radix": "1.10.0",
+    "base-ui": "1.10.0",
+    "react-aria": "1.23.0",
+    "radui-npm": "1.3.0"
+  },
+  "results": {
+    "dialog": {
+      "radui": [
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ],
+      "radix": [
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 1,
+          "open": 7,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 7,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 7,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 1,
+          "open": 3,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 3,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 3,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 4,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ]
+    },
+    "menu": {
+      "radui": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ],
+      "radix": [
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 1,
+          "update": 1,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 1,
+          "update": 1,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 1,
+          "update": 1,
+          "close": 3,
+          "unmount": 2
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 1,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 1,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 1,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 1,
+          "open": 4,
+          "arrow": 2,
+          "update": 2,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "arrow": 2,
+          "update": 2,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "arrow": 2,
+          "update": 2,
+          "close": 3,
+          "unmount": 1
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ]
+    },
+    "select": {
+      "radui": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ],
+      "radix": [
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ]
+    },
+    "select-1000": {
+      "radui": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ],
+      "radix": [
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 7,
+          "arrow": 1,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        },
+        {
+          "mount": 3,
+          "open": 9,
+          "arrow": 1,
+          "update": 1,
+          "close": 10,
+          "unmount": 2
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "arrow": 2.1,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 7,
+          "arrow": 2,
+          "update": 1,
+          "close": 5,
+          "unmount": 2
+        }
+      ]
+    },
+    "tooltip": {
+      "radui": [
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ],
+      "radix": [
+        {
+          "mount": 1,
+          "open": 6,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 6,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 6,
+          "update": 1,
+          "close": 3,
+          "unmount": 1
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 1,
+          "open": 8,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 8,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 8,
+          "update": 1,
+          "close": 5,
+          "unmount": 1
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 4,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "update": 1,
+          "close": 4,
+          "unmount": 2
+        }
+      ]
+    },
+    "tabs": {
+      "radui": [
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        }
+      ],
+      "radix": [
+        {
+          "mount": 2,
+          "open": 2,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 2,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 2,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 2
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 5.8,
+          "update": 1,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 5.8,
+          "update": 1,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 5,
+          "arrow": 5.8,
+          "update": 1,
+          "unmount": 2
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 4,
+          "open": 3,
+          "arrow": 4.1,
+          "update": 2,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 3,
+          "arrow": 4.1,
+          "update": 2,
+          "unmount": 2
+        },
+        {
+          "mount": 4,
+          "open": 3,
+          "arrow": 4.1,
+          "update": 2,
+          "unmount": 2
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 3,
+          "open": 3,
+          "arrow": 2,
+          "update": 1,
+          "unmount": 1
+        }
+      ]
+    },
+    "accordion": {
+      "radui": [
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        }
+      ],
+      "radix": [
+        {
+          "mount": 2,
+          "open": 3,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 3,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 3,
+          "update": 2,
+          "close": 3,
+          "unmount": 2
+        }
+      ],
+      "base-ui": [
+        {
+          "mount": 2,
+          "open": 4,
+          "update": 2,
+          "close": 2,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "update": 2,
+          "close": 2,
+          "unmount": 2
+        },
+        {
+          "mount": 2,
+          "open": 4,
+          "update": 2,
+          "close": 2,
+          "unmount": 2
+        }
+      ],
+      "react-aria": [
+        {
+          "mount": 1,
+          "open": 1,
+          "update": 1,
+          "close": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 1,
+          "update": 1,
+          "close": 1,
+          "unmount": 1
+        },
+        {
+          "mount": 1,
+          "open": 1,
+          "update": 1,
+          "close": 1,
+          "unmount": 1
+        }
+      ],
+      "radui-npm": [
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        },
+        {
+          "mount": 4,
+          "open": 2,
+          "update": 1,
+          "close": 2,
+          "unmount": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // Bundle size per component and for an app that uses all eight, with React left out.
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { bundle, COMPONENTS, environment, LIBRARIES, PUBLISHED, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { bundle, COMPONENTS, environment, MEASURED, requireLocal, versionOf, writeResult } from './lib.mjs';
 
 requireLocal();
 
@@ -32,7 +32,7 @@ const measure = async(library, entry) => {
 };
 
 const results = {};
-for (const library of [...LIBRARIES, PUBLISHED]) {
+for (const library of MEASURED) {
     results[library.id] = { version: versionOf(library), entries: {} };
     for (const entry of [...COMPONENTS, 'app']) {
         const size = await measure(library, entry);

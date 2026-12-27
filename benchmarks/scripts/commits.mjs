@@ -2,7 +2,7 @@
 // Runs apart from the timings because the counter hooks into React.
 import { ARROW_PRESSES, beforeStep, runStep, SCENARIOS } from './scenarios.mjs';
 import { buildHarness, launch, openPage } from './browser.mjs';
-import { environment, LIBRARIES, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, requireLocal, versionOf, writeResult } from './lib.mjs';
 
 requireLocal();
 
@@ -25,7 +25,7 @@ const results = {};
 try {
     for (const [name, definition] of Object.entries(SCENARIOS)) {
         results[name] = {};
-        for (const library of LIBRARIES) {
+        for (const library of MEASURED) {
             const script = await buildHarness(library, definition);
             const runs = [];
             for (let run = 0; run < RUNS; run++) {
@@ -54,6 +54,6 @@ try {
 writeResult('commits', {
     environment: environment(),
     arrowPresses: ARROW_PRESSES,
-    versions: Object.fromEntries(LIBRARIES.map((library) => [library.id, versionOf(library)])),
+    versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
     results
 });

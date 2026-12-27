@@ -4,14 +4,14 @@ import { bundle } from './lib.mjs';
 /** CHROMIUM_PATH uses an installed browser instead of the one Playwright downloads. */
 export const launch = () => chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
-    // The rest keeps the browser from phoning home while it is being timed.
+    // The network flags keep the browser from phoning home while it is being timed.
     args: ['--js-flags=--expose-gc', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run']
 });
 
 export const html = (script) => `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Benchmark</title></head>
-<body><div id="root"></div><script type="module">${script.replaceAll('</script', '<\\/script')}</script></body>
+<head><meta charset="utf-8"><title>Benchmark</title><script type="module">${script.replaceAll('</script', '<\\/script')}</script></head>
+<body><div id="root"></div></body>
 </html>`;
 
 /** A page of its own for one bundle, served from memory. */

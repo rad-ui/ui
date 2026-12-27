@@ -22,8 +22,10 @@ export const LIBRARIES = [
     { id: 'react-aria', name: 'React Aria Components', src: 'react-aria', install: 'react-aria-components' }
 ];
 
-/** The last published Rad UI, for size and install only: shows what this checkout changes. */
+/** The last published Rad UI, measured next to this checkout to show what the checkout changes. */
 export const PUBLISHED = { id: 'radui-npm', name: `Rad UI (npm ${pkg.dependencies['@radui/ui']})`, src: 'radui', install: '@radui/ui' };
+
+export const MEASURED = [...LIBRARIES, PUBLISHED];
 
 export const COMPONENTS = ['accordion', 'checkbox', 'dialog', 'menu', 'select', 'switch', 'tabs', 'tooltip'];
 
@@ -91,7 +93,8 @@ export const environment = () => ({
 export const writeResult = (name, data) => {
     fs.mkdirSync(RESULTS, { recursive: true });
     const file = path.join(RESULTS, `${name}.json`);
-    fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+    // Number lists go on one line: the samples would take thousands of them.
+    fs.writeFileSync(file, `${JSON.stringify(data, null, 2).replace(/\[[\s\d.,-]+\]/g, (list) => list.replace(/\s+/g, ''))}\n`);
     console.log(`Wrote ${path.relative(REPO, file)}`);
 };
 

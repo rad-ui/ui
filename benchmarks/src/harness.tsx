@@ -22,10 +22,12 @@ type State = { open: boolean; value: string | null; rev: number };
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-const findByText = (text: string): HTMLElement | null => {
+/** A text node that contains `text`, or is exactly `text`. The page's own script is in <head>, out of reach. */
+const findByText = (text: string, exact = false): HTMLElement | null => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
-        if (walker.currentNode.nodeValue?.includes(text)) return walker.currentNode.parentElement;
+        const value = walker.currentNode.nodeValue ?? '';
+        if (exact ? value === text : value.includes(text)) return walker.currentNode.parentElement;
     }
     return null;
 };
@@ -68,12 +70,11 @@ export const install = (Fixture: ComponentType<any>, scenario: Scenario) => {
     const run = async(change: () => void, done: () => boolean) => {
         const start = performance.now();
         flushSync(change);
-        let ready = 0;
         while (!done()) {
             if (performance.now() - start > 5000) throw new Error('Timed out waiting for the expected state');
             await frame();
         }
-        ready = performance.now() - start;
+        const ready = performance.now() - start;
         await frame();
         await frame();
         return ready;
@@ -83,6 +84,7 @@ export const install = (Fixture: ComponentType<any>, scenario: Scenario) => {
 
     (window as any).bench = {
         settle: async() => { await frame(); await frame(); },
+        idle: () => run(() => {}, () => true),
         mount: () => run(() => {
             root = createRoot(container);
             root.render(<Host />);
@@ -93,9 +95,9 @@ export const install = (Fixture: ComponentType<any>, scenario: Scenario) => {
         select: (value: string | null, text: string, shown: boolean) => run(update(() => ({ value })), () => isShown(findByText(text)) === shown),
         update: () => {
             const next = latest.rev + 1;
-            return run(update(() => ({ rev: next })), () => findByText(String(next)) !== null);
+            return run(update(() => ({ rev: next })), () => findByText(String(next), true) !== null);
         },
-        unmount: () => run(() => root?.unmount(), () => container.childElementCount === 0),
+        unmount: () => run(() => root?.unmount(), () => container.childElementCount === 0 && !isShown(popup())),
         state: () => latest
     };
 };

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { environment, LIBRARIES, pkg, PUBLISHED, requireLocal, ROOT, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, pkg, requireLocal, ROOT, versionOf, writeResult } from './lib.mjs';
 
 requireLocal();
 
@@ -54,7 +54,7 @@ const baseline = install(base);
 const inBaseline = new Set(baseline.packages.map(({ location }) => location));
 
 const results = {};
-for (const library of [...LIBRARIES, PUBLISHED]) {
+for (const library of MEASURED) {
     const spec = library.local ? `file:${path.join(ROOT, '.local', 'radui-ui.tgz')}` : pkg.dependencies[library.install];
     const { packages, bytes, audit: advisories } = install({ ...base, [library.install]: spec });
     const added = packages.filter(({ location }) => !inBaseline.has(location));
