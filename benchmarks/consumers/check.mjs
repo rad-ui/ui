@@ -236,6 +236,8 @@ for (const react of reacts) {
         const { cwd, remove } = project(react, {
             dependencies: { next: VERSIONS[react].next },
             files: {
+                // What create-next-app writes; without it Next 14 picks the old "node" resolution, which can't read `exports`.
+                'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true, noEmit: true, jsx: 'preserve', module: 'esnext', moduleResolution: 'bundler', esModuleInterop: true, isolatedModules: true, resolveJsonModule: true, skipLibCheck: true, lib: ['dom', 'dom.iterable', 'esnext'], plugins: [{ name: 'next' }] }, include: ['next-env.d.ts', '**/*.ts', '**/*.tsx'], exclude: ['node_modules'] }),
                 'app/layout.tsx': 'import type { ReactNode } from "react"; export const metadata = { title: "Consumer" }; export default function Layout({ children }: { children: ReactNode }) { return <html lang="en"><body>{children}</body></html>; }',
                 // A Server Component that imports the library itself: this only builds if the 'use client' directives survived.
                 'app/page.tsx': 'import { Badge } from "@radui/ui"; import Button from "@radui/ui/Button"; import Demo from "../Demo"; export default function Page() { return <><Badge>New</Badge><Button>From the server</Button><Demo /></>; }',
