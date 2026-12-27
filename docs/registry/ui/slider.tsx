@@ -32,7 +32,7 @@ export function Slider({
       thumbAlignment="edge"
       onValueChange={(value) => onValueChange?.(only(value))}
       onValueCommit={(value) => onValueCommit?.(only(value))}
-      className={cn("relative flex h-6 w-full touch-none items-center select-none", className)}
+      className={cn("relative flex h-6 w-full [--rad-slider-thumb-size:1.25rem] touch-none items-center select-none", className)}
       {...props}
     >
       <SliderPrimitive.Track className="relative h-1.5 w-full grow rounded-full bg-muted">
@@ -40,7 +40,7 @@ export function Slider({
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={label}
-        className="block size-5 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+        className="absolute top-1/2 block size-5 -translate-y-1/2 cursor-grab rounded-full border-2 border-primary bg-background shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
       />
     </SliderPrimitive.Root>
   )

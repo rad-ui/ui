@@ -6,8 +6,30 @@ import ComboboxPrimitive from "@radui/ui/Combobox"
 
 import { cn } from "@/lib/utils"
 
-/** `value`, `onValueChange`, `multiple` and `name` go here. */
-export const Combobox = ComboboxPrimitive.Root
+type Labels = { value: string; label: string }[]
+
+/** The options written as children, so the trigger can show a label before the list has ever been open. */
+function readLabels(children: React.ReactNode): Labels {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) return []
+    const { value, children: content } = child.props
+    if (child.type !== ComboboxItem) return readLabels(content)
+    return value !== undefined && typeof content === "string" ? [{ value, label: content }] : []
+  })
+}
+
+/**
+ * `value`, `onValueChange`, `multiple` and `name` go here.
+ * Pass `items` ({ value, label } pairs) when an option isn't plain text or comes from
+ * your own component; otherwise the trigger shows the raw value until the first open.
+ */
+export function Combobox({ items, children, ...props }: React.ComponentProps<typeof ComboboxPrimitive.Root>) {
+  return (
+    <ComboboxPrimitive.Root items={items ?? readLabels(children)} {...props}>
+      {children}
+    </ComboboxPrimitive.Root>
+  )
+}
 export const ComboboxGroup = ComboboxPrimitive.Group
 
 /** Needs a name: put it in a `Field` with a `FieldLabel`, or pass `aria-label`. */

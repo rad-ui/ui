@@ -3,7 +3,7 @@ import path from 'node:path';
 import ts from 'typescript';
 
 /** Type-checks all files in one program with an app's strict settings. Returns `Map<file, string[]>`. */
-export const typecheck = (files, workspace, { ignore = new Set() } = {}) => {
+export const typecheck = (files, workspace, { ignore = new Set(), paths } = {}) => {
     const ambient = path.join(workspace.directory, 'env.d.ts');
     fs.writeFileSync(ambient, 'declare module "*.css";\n');
 
@@ -17,6 +17,7 @@ export const typecheck = (files, workspace, { ignore = new Set() } = {}) => {
         noEmit: true,
         skipLibCheck: true,
         esModuleInterop: true,
+        paths,
         typeRoots: [path.join(workspace.directory, 'node_modules', '@types')],
         types: ['react', 'react-dom']
     });

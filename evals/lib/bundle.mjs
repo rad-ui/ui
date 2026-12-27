@@ -7,7 +7,7 @@ import { build } from 'esbuild';
  * installation guide says: theme stylesheet, `Theme classNamespace="rad-ui"`,
  * StrictMode, and React's development build so its warnings show up.
  */
-export const bundle = async (file, workspace, { theme = true } = {}) => {
+export const bundle = async (file, workspace, { theme = true, alias } = {}) => {
     const entry = path.join(workspace.directory, `${path.basename(file, '.tsx')}.entry.tsx`);
     const mounted = theme
         ? '<Theme classNamespace="rad-ui" appearance="light"><main><Solution /></main></Theme>'
@@ -23,6 +23,7 @@ export const bundle = async (file, workspace, { theme = true } = {}) => {
     const result = await build({
         entryPoints: [entry],
         bundle: true,
+        alias,
         write: false,
         outdir: workspace.directory,
         format: 'iife',

@@ -6,6 +6,11 @@ import ToastPrimitive, { type ToastData } from "@radui/ui/Toast"
 
 import { cn } from "@/lib/utils"
 
+// @radui/ui 1.3.0 starts a swipe on any press inside a toast, and the browser
+// then sends the click to the toast instead of the button. Keeping the press
+// from the toast gives the buttons their click.
+const keepPress = (event: React.PointerEvent) => event.stopPropagation()
+
 function Toasts() {
   const { toasts } = ToastPrimitive.useToastManager()
   return toasts.map((item: ToastData) => (
@@ -29,10 +34,14 @@ function Toasts() {
           </ToastPrimitive.Description>
         )}
         {item.actionProps && (
-          <ToastPrimitive.Action className="mt-2 inline-flex h-8 w-fit cursor-pointer items-center rounded-md border border-input px-3 font-medium outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50" />
+          <ToastPrimitive.Action
+            onPointerDown={keepPress}
+            className="mt-2 inline-flex h-8 w-fit cursor-pointer items-center rounded-md border border-input px-3 font-medium outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
         )}
         <ToastPrimitive.Close
           aria-label="Dismiss"
+          onPointerDown={keepPress}
           className="absolute top-2 right-2 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <X aria-hidden="true" className="size-4" />
