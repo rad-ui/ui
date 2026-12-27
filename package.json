@@ -118,6 +118,11 @@
       "require": "./dist/components/ContextMenu.cjs",
       "types": "./dist/components/ContextMenu.d.ts"
     },
+    "./DataGrid": {
+      "import": "./dist/components/DataGrid.js",
+      "require": "./dist/components/DataGrid.cjs",
+      "types": "./dist/components/DataGrid.d.ts"
+    },
     "./DataList": {
       "import": "./dist/components/DataList.js",
       "require": "./dist/components/DataList.cjs",
