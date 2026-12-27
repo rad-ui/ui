@@ -33,14 +33,15 @@ type AccordionRootSingleProps = {
     collapsible?: boolean;
     value?: AccordionItemValue;
     defaultValue?: AccordionItemValue;
-    onValueChange?: (value: AccordionItemValue | undefined) => void;
+    /** Written as a method so a handler for your own union of strings type-checks. */
+    onValueChange?(value: AccordionItemValue | undefined): void;
 };
 
 type AccordionRootMultipleProps = {
     type: 'multiple';
     value?: AccordionItemValue[];
     defaultValue?: AccordionItemValue[];
-    onValueChange?: (value: AccordionItemValue[]) => void;
+    onValueChange?(value: AccordionItemValue[]): void;
     collapsible?: boolean;
 };
 

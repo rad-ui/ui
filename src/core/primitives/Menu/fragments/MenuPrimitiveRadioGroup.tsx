@@ -9,7 +9,8 @@ export type MenuPrimitiveRadioGroupProps = Omit<React.ComponentPropsWithoutRef<t
     /** Initial selected value when uncontrolled. */
     defaultValue?: string;
     /** Called with the newly selected value. */
-    onValueChange?: (value: string) => void;
+    /** Written as a method so a handler for your own union of strings type-checks. */
+    onValueChange?(value: string): void;
     /** Disable every radio item in the group. */
     disabled?: boolean;
 };

@@ -5,6 +5,7 @@ import Floater from '~/core/primitives/Floater';
 import Primitive from '~/core/primitives/Primitive';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import { stateData } from '~/core/utils/stateAttributes';
+import { firstFocusable } from '~/core/utils/focusTarget';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { AutoFocusEvent, createAutoFocusEvent, DismissHandlers } from '~/core/utils/outsideInteraction';
 
@@ -20,15 +21,6 @@ export type DialogPrimitiveContentProps = React.ComponentPropsWithoutRef<typeof 
     /** Called when the dialog closes, before focus returns. `preventDefault()` leaves focus where it is. */
     onCloseAutoFocus?: (event: AutoFocusEvent) => void;
 } & DismissHandlers;
-
-const FIRST_FOCUSABLE = [
-    'button:not([disabled])',
-    '[href]',
-    'input:not([disabled]):not([type="hidden"])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])'
-].join(',');
 
 const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContentProps>(({
     children,
@@ -59,7 +51,7 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
     // The auto-focus events run where the focus target is resolved, so `preventDefault()` can stop the move.
     const initialFocus: typeof initialFocusProp = onOpenAutoFocus
         ? () => {
-            const event = createAutoFocusEvent();
+            const event = createAutoFocusEvent(refs.floating?.current as HTMLElement | null);
             onOpenAutoFocus(event);
             if (event.defaultPrevented) return false;
             if (typeof initialFocusProp === 'function') return initialFocusProp();
@@ -97,7 +89,7 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
 
         const resolveFinalFocus = () => {
             if (onCloseAutoFocusRef.current) {
-                const event = createAutoFocusEvent();
+                const event = createAutoFocusEvent(refs.floating?.current as HTMLElement | null);
                 onCloseAutoFocusRef.current(event);
                 if (event.defaultPrevented) return null;
             }
@@ -150,7 +142,7 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
             if (typeof initialFocus === 'function') {
                 const result = initialFocus();
                 if (result instanceof HTMLElement) target = result;
-                else if (result === true) target = content?.querySelector<HTMLElement>(FIRST_FOCUSABLE) ?? null;
+                else if (result === true) target = firstFocusable(content);
             } else if (typeof initialFocus === 'object' && initialFocus !== null) {
                 target = initialFocus.current;
             }

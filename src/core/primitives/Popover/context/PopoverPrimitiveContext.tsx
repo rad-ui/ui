@@ -1,5 +1,6 @@
 'use client';
 
+import type { OutsideInteractionEvent } from '~/core/utils/outsideInteraction';
 import { createContext } from 'react';
 
 export type PopoverSide = 'top' | 'right' | 'bottom' | 'left';
@@ -27,11 +28,7 @@ export type PopoverPositioning = {
 /** Hover options a Trigger sets for itself, over the Root's. */
 export type PopoverTriggerHover = { openOnHover?: boolean; delay?: number; closeDelay?: number };
 
-export type PopoverOutsideInteractionEvent<T extends Event> = {
-    originalEvent: T;
-    defaultPrevented: boolean;
-    preventDefault: () => void;
-};
+export type PopoverOutsideInteractionEvent<T extends Event> = OutsideInteractionEvent<T>;
 
 type PopoverPrimitiveContextType = {
     isOpen: boolean;

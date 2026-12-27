@@ -13,7 +13,8 @@ export type RadioGroupPrimitiveRootElement = React.ElementRef<typeof Primitive.d
 export type RadioGroupPrimitiveRootProps = React.ComponentPropsWithoutRef<typeof Primitive.div> & {
     value?: string;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    /** Written as a method so a handler for your own union of strings type-checks. */
+    onValueChange?(value: string): void;
     disabled?: boolean;
     /** Show the selection without letting the user change it. Radios stay focusable. */
     readOnly?: boolean;

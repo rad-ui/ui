@@ -70,6 +70,23 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
         else context.warn('Rad UI passes an array here, also with `type="single"`, where Radix passes a string');
     },
 
+    /** With everything closed, Radix passes `""` and Rad UI `undefined`, which would make `value` uncontrolled. */
+    accordionValue(context) {
+        const type = staticAttribute(context.element, 'type');
+        if (type === 'multiple') return;
+        if (type === 'single') wrapCallback(context, 'value ?? ""');
+        else context.warn('with `type="single"` Rad UI passes `undefined` when everything is closed, where Radix passes `""`');
+    },
+
+    /** Rad UI's type also covers `multiple`, so it takes no handler for a union of strings. */
+    selectValue({ attribute, edits }) {
+        const value = valueOf(attribute);
+        const type = inlineFunction(value)?.getParameters()[0]?.getTypeNode()?.getText();
+        if (!value || !type || /^(?:string|any)(?:\[\])?$/.test(type)) return;
+        edits.insert(value.getStart(), '(');
+        edits.insert(value.getEnd(), ') as (value: string) => void');
+    },
+
     /** Radix always passes an array; Rad UI passes what `value` is, so its type is a union. */
     sliderValue(context) {
         wrapCallback(context, context.typescript ? 'value as number[]' : 'value');

@@ -24,9 +24,10 @@ export const formatReport = (migration: Migration, { dry }: { dry: boolean }): s
     section('Left on Radix: no equivalent in Rad UI', unsupported.map(({ primitive, files: users, reason }) => `${primitive} (${plural(users.length, 'file')}): ${reason}`));
     section('To decide by hand (each has a TODO(rad-ui) comment)', todos.map(({ file, line, message }) => `${relative(file)}:${line} ${message}`));
     section('Removed, nothing to do', dropped.map(({ text, count }) => `${text} ×${count}`));
-    section('package.json', packages.flatMap(({ file, added, removed, reactTooOld }) => [
+    section('package.json', packages.flatMap(({ file, added, removed, reactTooOld, oldModuleResolution }) => [
         `${relative(file)}: ${[added && 'added @radui/ui', removed.length > 0 && `removed ${removed.join(', ')}`].filter(Boolean).join('; ')}`,
-        ...(reactTooOld ? [`  React ${reactTooOld} is too old: Rad UI needs React 18.2 or later`] : [])
+        ...(reactTooOld ? [`  React ${reactTooOld} is too old: Rad UI needs React 18.2 or later`] : []),
+        ...(oldModuleResolution ? ['  tsconfig.json: set "moduleResolution" to "bundler" (TypeScript 5) or "node16"; with "node" TypeScript can\'t find @radui/ui/…'] : [])
     ]));
     section('Behaviour to check', migrated.flatMap(({ primitive, notes }) => notes.map((note) => `${primitive}: ${note}`)));
     section('Failed, left as they were', failures.map(({ file, error }) => `${relative(file)}: ${error}`));

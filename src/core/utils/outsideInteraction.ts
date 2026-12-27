@@ -1,17 +1,15 @@
 import type { OpenChangeReason } from '~/core/utils/openChangeDetails';
 
-/** Passed to `onPointerDownOutside`, `onFocusOutside` and `onInteractOutside`; `preventDefault()` keeps the popup open. */
-export type OutsideInteractionEvent<T extends Event> = {
+/**
+ * Passed to `onPointerDownOutside`, `onFocusOutside` and `onInteractOutside`; `preventDefault()` keeps
+ * the popup open. `target` is the element outside, and the DOM event is `originalEvent`.
+ */
+export type OutsideInteractionEvent<T extends Event> = CustomEvent<{ originalEvent: T }> & {
     originalEvent: T;
-    defaultPrevented: boolean;
-    preventDefault: () => void;
 };
 
-/** Passed to `onOpenAutoFocus` and `onCloseAutoFocus`; `preventDefault()` leaves focus where it is. */
-export type AutoFocusEvent = {
-    defaultPrevented: boolean;
-    preventDefault: () => void;
-};
+/** Passed to `onOpenAutoFocus` and `onCloseAutoFocus`; `preventDefault()` leaves focus where it is. `target` is the content. */
+export type AutoFocusEvent = Event;
 
 /** What a popup's Content can listen to before the popup closes. */
 export type DismissHandlers = {
@@ -25,23 +23,16 @@ export type DismissHandlers = {
     onInteractOutside?: (event: OutsideInteractionEvent<PointerEvent | FocusEvent>) => void;
 };
 
-const createPreventable = <T extends object>(extra: T): T & AutoFocusEvent => {
-    let defaultPrevented = false;
-    return {
-        ...extra,
-        get defaultPrevented() {
-            return defaultPrevented;
-        },
-        preventDefault() {
-            defaultPrevented = true;
-        }
-    };
+const define = <T extends Event, E extends object>(event: T, values: E): T & E => {
+    for (const [name, value] of Object.entries(values)) Object.defineProperty(event, name, { value, enumerable: true });
+    return event as T & E;
 };
 
-export const createAutoFocusEvent = (): AutoFocusEvent => createPreventable({});
+export const createAutoFocusEvent = (content?: Element | null): AutoFocusEvent =>
+    define(new Event('autofocus', { cancelable: true }), { target: content ?? null });
 
 export const createOutsideInteractionEvent = <T extends Event>(originalEvent: T): OutsideInteractionEvent<T> =>
-    createPreventable({ originalEvent });
+    define(new CustomEvent('outsideinteraction', { cancelable: true, detail: { originalEvent } }), { originalEvent, target: originalEvent.target });
 
 /** Reports an outside press to the Content's handlers. False when one of them prevented it. */
 export const allowsOutsidePress = (handlers: DismissHandlers, event: Event): boolean => {

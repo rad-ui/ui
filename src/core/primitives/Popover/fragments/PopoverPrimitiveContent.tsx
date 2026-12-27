@@ -13,6 +13,8 @@ import { PopoverPrimitivePortalContext } from '../context/PopoverPrimitivePortal
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import { useStableAnchor } from '~/core/hooks/useFloatingAnchor';
 import { CollisionAvoidance, FloatingAnchor, PositionMethod, transformOrigin } from '~/core/utils/placement';
+import { AutoFocusEvent, createAutoFocusEvent } from '~/core/utils/outsideInteraction';
+import { firstFocusable, initialFocusWithEvent } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type PopoverFocusTarget = boolean | React.RefObject<HTMLElement | null> | (() => boolean | void | HTMLElement | null);
@@ -39,8 +41,10 @@ export type PopoverPrimitiveContentProps = React.ComponentPropsWithoutRef<typeof
     collisionAvoidance?: CollisionAvoidance;
     /** Don't re-position when the anchor's layout shifts; scroll and resize still update it. */
     disableAnchorTracking?: boolean;
-    onOpenAutoFocus?: (event: { defaultPrevented: boolean; preventDefault: () => void }) => void;
-    onCloseAutoFocus?: (event: { defaultPrevented: boolean; preventDefault: () => void }) => void;
+    /** Called when the popover opens, before focus moves into it. `preventDefault()` leaves focus where it is. */
+    onOpenAutoFocus?: (event: AutoFocusEvent) => void;
+    /** Called when the popover closes, before focus returns. `preventDefault()` leaves focus where it is. */
+    onCloseAutoFocus?: (event: AutoFocusEvent) => void;
     /**
      * Where focus goes on open: `true` the first tabbable element, `false` stay on the trigger,
      * a ref to an element, or a function returning one of those. Defaults to the first tabbable
@@ -126,6 +130,22 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
         return initialFocus as React.MutableRefObject<HTMLElement | null>;
     }, [initialFocus, modal]);
 
+    // Handlers are read when they're needed: a new inline function on every render must not run again.
+    const onOpenAutoFocusRef = React.useRef(onOpenAutoFocus);
+    onOpenAutoFocusRef.current = onOpenAutoFocus;
+    const onCloseAutoFocusRef = React.useRef(onCloseAutoFocus);
+    onCloseAutoFocusRef.current = onCloseAutoFocus;
+    // When focus would move, the event runs where the target is resolved, so `preventDefault()` can stop it.
+    const asksBeforeFocus = Boolean(onOpenAutoFocus) && resolvedInitialFocus !== -1;
+    const managerInitialFocus = React.useMemo(() => {
+        if (!asksBeforeFocus) return resolvedInitialFocus;
+        return initialFocusWithEvent(
+            () => onOpenAutoFocusRef.current,
+            () => typeof resolvedInitialFocus === 'number' ? firstFocusable(refs.floating.current) : resolvedInitialFocus.current,
+            () => refs.floating.current
+        );
+    }, [asksBeforeFocus, resolvedInitialFocus, refs.floating]);
+
     // A function target is resolved when the popover closes, through a ref the focus manager reads then.
     const finalFocusRef = React.useRef(finalFocus);
     finalFocusRef.current = finalFocus;
@@ -210,43 +230,24 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
             ? document.activeElement
             : null;
 
-        if (!onOpenAutoFocus) {
-            return;
-        }
+        if (!asksBeforeFocus) onOpenAutoFocusRef.current?.(createAutoFocusEvent(refs.floating.current));
+        // Once per open.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, refs.floating]);
 
-        const event = {
-            defaultPrevented: false,
-            preventDefault() {
-                this.defaultPrevented = true;
-            }
-        };
-
-        onOpenAutoFocus(event);
-    }, [isOpen, onOpenAutoFocus, refs.floating]);
-
+    const wasOpenRef = React.useRef(isOpen);
     React.useEffect(() => {
-        if (isOpen || !onCloseAutoFocus) {
-            return;
-        }
+        const wasOpen = wasOpenRef.current;
+        wasOpenRef.current = isOpen;
+        const handler = onCloseAutoFocusRef.current;
+        if (isOpen || !wasOpen || !handler) return;
 
-        const event = {
-            defaultPrevented: false,
-            preventDefault() {
-                this.defaultPrevented = true;
-            }
-        };
-
-        onCloseAutoFocus(event);
-
-        if (!event.defaultPrevented) {
-            const focusTarget = triggerNode ?? previousFocusedElementRef.current;
-            if (focusTarget) {
-                requestAnimationFrame(() => {
-                    focusTarget.focus();
-                });
-            }
-        }
-    }, [isOpen, onCloseAutoFocus, triggerNode]);
+        const event = createAutoFocusEvent(refs.floating.current);
+        handler(event);
+        if (event.defaultPrevented) return;
+        const focusTarget = triggerNode ?? previousFocusedElementRef.current;
+        if (focusTarget) requestAnimationFrame(() => focusTarget.focus());
+    }, [isOpen, triggerNode, refs.floating]);
 
     if (!shouldRender) {
         return null;
@@ -296,7 +297,7 @@ const PopoverPrimitiveContent = forwardRef<HTMLDivElement, PopoverPrimitiveConte
             context={floatingContext}
             disabled={!isOpen}
             modal={modal !== false}
-            initialFocus={resolvedInitialFocus}
+            initialFocus={managerInitialFocus}
             returnFocus={resolvedReturnFocus}
             restoreFocus={true}
             outsideElementsInert={modal === true}

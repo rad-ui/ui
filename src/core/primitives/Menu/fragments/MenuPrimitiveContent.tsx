@@ -82,11 +82,13 @@ const MenuPrimitiveContent = forwardRef<HTMLDivElement, MenuPrimitiveContentProp
         const onCloseAutoFocusRef = React.useRef(onCloseAutoFocus);
         onCloseAutoFocusRef.current = onCloseAutoFocus;
         const domReference = context?.refs.domReference;
+        const floating = context?.refs.floating;
         const closeFocusTarget = React.useMemo(() => returnFocusWithEvent(
             () => onCloseAutoFocusRef.current,
             () => (domReference?.current ?? null) as HTMLElement | null,
-            () => !isOpenRef.current
-        ), [domReference]);
+            () => !isOpenRef.current,
+            () => floating?.current ?? null
+        ), [domReference, floating]);
         if (!context) return null;
         const isOpen = context.isOpen;
         if (!context.transitionMounted && !forceMount && !portalForceMount) return null;

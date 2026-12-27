@@ -11,7 +11,8 @@ export type CheckboxPrimitiveRootProps = {
     children?: React.ReactNode;
     checked?: boolean | 'indeterminate' | null;
     defaultChecked?: boolean | 'indeterminate' | null;
-    onCheckedChange?: (value: boolean | 'indeterminate' | null) => void;
+    /** Written as a method so a handler that only takes a `boolean` type-checks. */
+    onCheckedChange?(value: boolean | 'indeterminate' | null): void;
     name?: string;
     value?: string;
     id?: string;

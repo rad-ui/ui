@@ -21,6 +21,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     const extra: ExtraImports = new Map();
     /** Primitive to local name, for files that import everything as one namespace. */
     const umbrellaImports = new Map<string, string>();
+    const { usages } = file.usages();
     const typescript = /\.[cm]?tsx?$/.test(file.path);
     const isBlocked = (primitive: string) => analysis.isBlocked(primitive);
     const keepsDeclared = (name: string) => analysis.usesLibraryKeyframes(file.path, `${name}-down`);
@@ -47,7 +48,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
 
     /** Part names, types and parts that are plain elements, wherever the file refers to them. */
     function renameReferences() {
-        for (const { node, primitive, member, nameNode } of file.usages().usages) {
+        for (const { node, primitive, member, nameNode } of usages) {
             if (isBlocked(primitive)) continue;
             const isMember = node === nameNode;
             const namespace = isMember ? null : node.getText().slice(0, node.getText().lastIndexOf('.')).trim();
@@ -267,10 +268,22 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             if (!type || !pattern || !Node.isObjectBindingPattern(pattern)) continue;
             if (!pattern.getElements().some((element) => (element.getPropertyNameNode() ?? element.getNameNode()).getText() === 'children')) continue;
             if (ownProps(source, value, type).has('children')) continue;
-            if (![type, ...type.getDescendants()].some(isRootType)) continue;
+            if (!mentionsRootType(type, new Set())) continue;
             const text = '{ children?: React.ReactNode }'.replace('React', reactName);
             edits.insert(type.getEnd(), ` & ${text}`);
         }
+    }
+
+    /** Follows the file's own aliases and interfaces: `interface CommandDialogProps extends DialogProps {}`. */
+    function mentionsRootType(type: Node, seen: Set<Node>): boolean {
+        if (seen.has(type)) return false;
+        seen.add(type);
+        return [type, ...type.getDescendants()].some((node) => {
+            if (isRootType(node)) return true;
+            const name = Node.isTypeReference(node) ? node.getTypeName().getText() : Node.isExpressionWithTypeArguments(node) ? node.getExpression().getText() : null;
+            const declared = name && (source.getTypeAlias(name) ?? source.getInterface(name));
+            return declared ? mentionsRootType(declared, seen) : false;
+        });
     }
 
     function isRootType(node: Node): boolean {
@@ -279,8 +292,9 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             const resolved = analysis.resolve(file, node.getExprName());
             return Boolean(resolved && resolved.part === 'Root' && takesFunction(resolved.primitive) && !resolved.wrapper?.own.has('children'));
         }
-        if (!Node.isTypeReference(node)) return false;
-        const usage = file.usages().usages.find((entry) => entry.node === node.getTypeName());
+        const name = Node.isTypeReference(node) ? node.getTypeName() : Node.isExpressionWithTypeArguments(node) ? node.getExpression() : null;
+        if (!name) return false;
+        const usage = usages.find((entry) => entry.node === name);
         return Boolean(usage && takesFunction(usage.primitive) && usage.member === `${usage.primitive}Props`);
     }
 
@@ -380,7 +394,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
                 const quote = declaration.getModuleSpecifier().getText()[0];
                 const semicolon = declaration.getText().endsWith(';') ? ';' : '';
                 const name = declaration.getNamespaceImport()!.getText();
-                const staysOnRadix = file.usages().usages.some(({ node, primitive }) => node.getText().startsWith(`${name}.`) && isBlocked(primitive));
+                const staysOnRadix = usages.some(({ node, primitive }) => node.getText().startsWith(`${name}.`) && isBlocked(primitive));
                 lines[0] = [
                     ...(staysOnRadix ? [declaration.getText()] : []),
                     ...[...umbrellaImports].map(([primitive, local]) => {

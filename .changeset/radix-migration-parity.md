@@ -12,3 +12,6 @@ Additions that let Radix UI and shadcn/ui code move over with fewer changes. Not
 - NavigationMenu: new `List` and `Indicator` parts, `asChild` on `Link`, and `value` on `Item` is optional.
 - Select: the trigger shows the selected item's label before the list first opens, also when items are inside your own components. It showed the raw value before.
 - Slider: `data-disabled` is only present on a disabled slider. It was `data-disabled="false"` otherwise, so `[data-disabled]` styles always applied. `Track`, `Range` and `Thumb` have `data-orientation`, and the thumb is positioned without the theme's CSS.
+- Popover: `onOpenAutoFocus` can stop `initialFocus` with `event.preventDefault()`. Fixed: an inline `onOpenAutoFocus` or `onCloseAutoFocus` ran again on every render, and `onCloseAutoFocus` also ran before the popover had opened, taking focus to the trigger.
+- The events passed to `onOpenAutoFocus`, `onCloseAutoFocus`, `onPointerDownOutside`, `onFocusOutside` and `onInteractOutside` are DOM events now. `target` is the content or the element outside. `originalEvent` stays.
+- Checkbox, RadioGroup, Tabs, Accordion and the menus' `RadioGroup` accept change handlers typed for a `boolean` or for your own union of strings.

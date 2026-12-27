@@ -17,7 +17,8 @@ export type TabRootProps = React.ComponentPropsWithoutRef<'div'> & {
     value?: string;
     color?: string;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    /** Written as a method so a handler for your own union of strings type-checks. */
+    onValueChange?(value: string): void;
     orientation?: 'horizontal' | 'vertical';
     dir?: 'ltr' | 'rtl';
     loop?: boolean;

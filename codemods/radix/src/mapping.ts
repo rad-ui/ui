@@ -16,6 +16,8 @@ export type PropRule =
 
 export type ValueTransform =
     | 'singleToggleValue'
+    | 'accordionValue'
+    | 'selectValue'
     | 'sliderValue'
     | 'stickyBoolean'
     | 'loopTrue'
@@ -145,7 +147,7 @@ const DIALOG_NOTE = 'Closing or opening with a function as `onOpenChange` still 
 export const PRIMITIVES: Record<string, Primitive> = {
     Accordion: {
         component: 'Accordion',
-        parts: { ...same('Root', 'Item', 'Header', 'Trigger'), Content: part('Content', { sizeVariable: '--rad-accordion-content-height' }) },
+        parts: { ...same('Item', 'Header', 'Trigger'), Root: part('Root', { props: { onValueChange: value('accordionValue') } }), Content: part('Content', { sizeVariable: '--rad-accordion-content-height' }) },
         types: {
             AccordionSingleProps: 'AccordionRootProps',
             AccordionMultipleProps: 'AccordionRootProps',
@@ -365,7 +367,8 @@ export const PRIMITIVES: Record<string, Primitive> = {
     Select: {
         component: 'Select',
         parts: {
-            ...same('Root', 'Value', 'Icon', 'Separator'),
+            ...same('Value', 'Icon', 'Separator'),
+            Root: part('Root', { props: { onValueChange: value('selectValue') } }),
             Trigger: part('Trigger'),
             Portal: part('Portal', { noDom: true }),
             Content: part('Content', {

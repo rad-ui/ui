@@ -46,17 +46,48 @@ export const focusFinal = (finalFocus: FinalFocus | undefined, trigger: HTMLElem
 export const returnFocusWithEvent = (
     getHandler: () => ((event: AutoFocusEvent) => void) | undefined,
     getTarget: () => HTMLElement | null,
-    isClosing: () => boolean
+    isClosing: () => boolean,
+    getContent: () => Element | null = () => null
 ): React.MutableRefObject<HTMLElement | null> => ({
     get current() {
         const target = getTarget();
         const handler = getHandler();
         if (!handler || !isClosing()) return target;
-        const event = createAutoFocusEvent();
+        const event = createAutoFocusEvent(getContent());
         handler(event);
         if (!event.defaultPrevented) return target;
         const active = document.activeElement;
         return active instanceof HTMLElement ? active : null;
+    },
+    set current(_value) {}
+});
+
+const FIRST_FOCUSABLE = [
+    'button:not([disabled])',
+    '[href]',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+].join(',');
+
+/** The first focusable element inside a popup's content. */
+export const firstFocusable = (content: Element | null | undefined) => content?.querySelector<HTMLElement>(FIRST_FOCUSABLE) ?? null;
+
+/**
+ * `initialFocus` for floating-ui that asks `onOpenAutoFocus` first, once per open. When it's
+ * prevented, focus stays wherever the handler left it.
+ */
+export const initialFocusWithEvent = (
+    getHandler: () => ((event: AutoFocusEvent) => void) | undefined,
+    getTarget: () => HTMLElement | null,
+    getContent: () => HTMLElement | null
+): React.MutableRefObject<HTMLElement | null> => ({
+    get current() {
+        const event = createAutoFocusEvent(getContent());
+        getHandler()?.(event);
+        // Focusing an element outside the document does nothing, which is what floating-ui is told to do.
+        return event.defaultPrevented ? document.createElement('span') : getTarget();
     },
     set current(_value) {}
 });
