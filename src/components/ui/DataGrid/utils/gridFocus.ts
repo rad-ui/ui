@@ -98,7 +98,11 @@ export class GridFocus {
     /** The focused element was removed, or disabled, while the grid had focus: focus the active cell. */
     private recoverFocus() {
         const document = this.root?.ownerDocument;
-        if (!this.hasFocus || !document || (document.activeElement && document.activeElement !== document.body)) return;
+        if (!this.hasFocus || !document) return;
+        const focused = document.activeElement;
+        // A control that was just disabled or hidden still counts as focused until the browser's next frame.
+        const losing = focused !== null && this.root?.contains(focused) && (focused.matches(':disabled') || focused.closest('[hidden], [inert]') !== null);
+        if (focused && focused !== document.body && !losing) return;
         const next = this.getActive();
         if (next) this.focusCell(next);
     }
