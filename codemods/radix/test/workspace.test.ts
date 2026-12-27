@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { Workspace } from '../src/workspace';
+import { Workspace } from '../src/workspace.js';
 
 test('fills in every * of a package export, as Node does', (t) => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-')));
