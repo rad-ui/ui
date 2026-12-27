@@ -437,14 +437,14 @@ const accordion = {
             await t.isActive('Section Two');
             await t.press('ArrowUp');
             await t.isActive('Section One');
-        }, { required: false, note: 'The APG removed arrow keys from this pattern in later versions; kept as optional.' }),
+        }, { required: false, note: 'An extra: the APG doesn\'t list these keys for accordions.' }),
         check('home-end', 'Home and End go to the first and last button', async(t) => {
             await t.focus(accordion.header(t, 'Two'));
             await t.press('End');
             await t.isActive('Section Five');
             await t.press('Home');
             await t.isActive('Section One');
-        }, { required: false })
+        }, { required: false, note: 'An extra: the APG doesn\'t list these keys for accordions.' })
     ]
 };
 

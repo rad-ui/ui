@@ -146,7 +146,7 @@ add(`Closed components: ${closedIssues.length ? `${closedIssues.length} WCAG fai
     '',
     '`aria-hidden-focus` means that something focusable sits inside a part that is hidden from assistive tech. Here that is the page behind the popup and the invisible elements that hold focus in; focus can\'t stay on them while the popup is open.');
 add('### Keyboard and ARIA checklist');
-add('Based on the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/). One script for all libraries. "Optional" is what the guide calls optional or recommended.');
+add('Based on the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/). One script for all libraries. "Optional" is what the guide calls optional or recommended, and a few extras that it doesn\'t list.');
 table(['Component', ...LIBRARIES.map(({ name }) => name)], Object.entries(a11y.checklist).map(([component, checks]) => [title(component), ...LIBRARIES.map(({ id }) => {
     const count = (required) => checks.filter((check) => check.required === required).length;
     return `${checksOf(id, component, true)}/${count(true)}, optional ${checksOf(id, component, false)}/${count(false)}`;

@@ -1,7 +1,7 @@
 {
   "environment": {
-    "date": "2026-12-27T08:37:03.783Z",
-    "commit": "9fdd006e7531181f916c181b33c0ac8b198080bc",
+    "date": "2026-12-27T09:25:10.932Z",
+    "commit": "359c3cb77ea696331fbcd13eb095a9a27b9469e8",
     "versions": {
       "radui": "1.3.0",
       "radix": "1.10.0",
@@ -317,12 +317,13 @@
         "id": "arrows",
         "title": "Arrow Down and Up move between buttons",
         "required": false,
-        "note": "The APG removed arrow keys from this pattern in later versions; kept as optional."
+        "note": "An extra: the APG doesn't list these keys for accordions."
       },
       {
         "id": "home-end",
         "title": "Home and End go to the first and last button",
-        "required": false
+        "required": false,
+        "note": "An extra: the APG doesn't list these keys for accordions."
       }
     ]
   },
@@ -1574,7 +1575,7 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 5,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria366197551-_r_2_\" role=\"group\" aria-labelledby=\"react-aria366197551-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosure-"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria6907643264-_r_2_\" role=\"group\" aria-labelledby=\"react-aria6907643264-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
               }
             ]
           },
@@ -1587,7 +1588,7 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 4,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria147352708-_r_2_\" role=\"group\" aria-labelledby=\"react-aria147352708-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosure-"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria1383784374-_r_2_\" role=\"group\" aria-labelledby=\"react-aria1383784374-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
               }
             ]
           }

@@ -40,11 +40,11 @@ Where the comparison isn't like for like is listed in [CAVEATS.md](CAVEATS.md) a
 
 A failed check can be the test's fault, so each one was repeated by hand in Chromium while looking at the page. What was seen, with the versions in `package.json`:
 
-- **Rad UI, typing on a closed select:** nothing happens before its list has been opened, because it doesn't know the options yet. Radix, Base UI and React Aria select the option.
+- **Rad UI, typing on a closed select:** nothing happens, also after the list has been opened and closed once. Radix, Base UI and React Aria select the option.
 - **Radix, Arrow Up on a menu button:** the menu stays closed. Arrow Down, Enter and Space work.
 - **Base UI, tooltip:** has no `role` and the trigger has no `aria-describedby`. Its docs say to give the trigger an `aria-label` that matches the text instead.
 - **React Aria, select:** the trigger is a plain button with `aria-haspopup="listbox"`.
-- **Base UI and React Aria, accordion:** arrow keys, Home and End don't move between headers. The APG treats that as optional.
+- **Base UI and React Aria, accordion:** arrow keys, Home and End don't move between headers. The APG doesn't list those keys for accordions, so this isn't a fault.
 
 If a new version fails a check, look at the page before believing the script. `ONLY=select npm run a11y` runs one component without writing results.
 

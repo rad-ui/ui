@@ -306,7 +306,7 @@ Closed components: no WCAG failures in any library. axe's best-practice rules (`
 
 ### Keyboard and ARIA checklist
 
-Based on the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/). One script for all libraries. "Optional" is what the guide calls optional or recommended.
+Based on the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/). One script for all libraries. "Optional" is what the guide calls optional or recommended, and a few extras that it doesn't list.
 
 | Component | Rad UI | Radix | Base UI | React Aria Components |
 | --- | --: | --: | --: | --: |
@@ -324,8 +324,8 @@ Every check that a library doesn't pass:
 - Select, optional: Typing a letter while closed selects or opens on the option. Not in Rad UI.
 - Tooltip, **required**: It has the role tooltip. Not in Base UI.
 - Tooltip, **required**: The trigger is described by it. Not in Base UI.
-- Accordion, optional: Arrow Down and Up move between buttons. Not in Base UI and React Aria Components. The APG removed arrow keys from this pattern in later versions; kept as optional.
-- Accordion, optional: Home and End go to the first and last button. Not in Base UI and React Aria Components.
+- Accordion, optional: Arrow Down and Up move between buttons. Not in Base UI and React Aria Components. An extra: the APG doesn't list these keys for accordions.
+- Accordion, optional: Home and End go to the first and last button. Not in Base UI and React Aria Components. An extra: the APG doesn't list these keys for accordions.
 
 Each of these was also checked by hand in the browser; [../README.md](../README.md#accessibility) says what was seen.
 
