@@ -100,6 +100,9 @@ test.describe('keyboard', () => {
         await expect(page.getByRole('button', { name: 'Delete p0' })).toBeFocused();
         await page.keyboard.press('ArrowLeft');
         await expect(page.getByRole('button', { name: 'Edit p0' })).toBeFocused();
+        // Alt+Right is the browser's.
+        await page.keyboard.press('Alt+ArrowRight');
+        await expect(page.getByRole('button', { name: 'Edit p0' })).toBeFocused();
         await page.keyboard.press('Escape');
         expect(await focused(page)).toEqual([2, 3]);
         expect(await page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('gridcell');
@@ -236,6 +239,21 @@ test.describe('selection', () => {
         expect((await last(page))[1]).toEqual([]);
     });
 
+    test('text selected elsewhere on the page does not block a row press', async({ page }) => {
+        await open(page, 'Basic');
+        await page.evaluate(() => {
+            const note = document.body.appendChild(document.createElement('p'));
+            note.textContent = 'Some text';
+            // Rows that can't start a text selection don't clear one either.
+            document.querySelector<HTMLElement>('[role="grid"]')!.style.userSelect = 'none';
+            getSelection()!.selectAllChildren(note);
+        });
+        // Without the browser clearing the selection first.
+        await page.getByRole('rowheader', { name: 'Person 1', exact: true }).dispatchEvent('click');
+        expect(await page.evaluate(() => getSelection()!.toString())).toBe('Some text');
+        expect((await last(page))[1]).toEqual(['p1']);
+    });
+
     test('dragging over text selects the text, not the row', async({ page }) => {
         await open(page, 'Basic');
         const box = (await page.getByRole('rowheader', { name: 'Person 1', exact: true }).boundingBox())!;
@@ -284,9 +302,12 @@ test.describe('resizing', () => {
         expect(await events(page, 'commit')).toEqual([]);
         // Dragged back to where it began, then given up: the next press has nothing to save.
         await drag(page, 'Resize Age', 45);
+        await expect.poll(() => width(page, 'Age')).toBe(145);
+        const box = (await page.getByRole('separator', { name: 'Resize Age' }).boundingBox())!;
         await drag(page, 'Resize Age', 30, { release: false });
-        await drag(page, 'Resize Age', -30, { release: false });
-        await page.mouse.move(0, 0);
+        await expect.poll(() => width(page, 'Age')).toBe(175);
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await expect.poll(() => width(page, 'Age')).toBe(145);
         await page.keyboard.press('Escape');
         await page.mouse.up();
         await drag(page, 'Resize Age', 0);
