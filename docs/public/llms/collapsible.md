@@ -86,10 +86,6 @@ Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-state` (`clo
 
 The button that toggles the collapsible open/closed. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-state` (`closed`, `open`).
 
 ### Collapsible.Content

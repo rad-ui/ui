@@ -20,12 +20,12 @@ import Button from '@radui/ui/Button'
 ## Example
 
 ```tsx
-"use client"
-
 import Button from "@radui/ui/Button"
 
 const ButtonExample = () => (
-    <Button color="green" onClick={() => console.log("Saved")}>Save changes</Button>
+    <div>
+        <Button color="green">Click Me!</Button>
+    </div>
 )
 
 export default ButtonExample
@@ -44,7 +44,6 @@ An interactive component used to trigger an action or event, such as submitting 
 - `highContrast`: `boolean`. A solid button filled with the text colour and labelled in the background colour, so it reads as the one main action without an accent hue (light on dark, dark on light). Applies to the default and `solid` variants. Sets `data-high-contrast`. Default: `false`.
 - `label`: `string`. Sets aria-label, for buttons whose content doesn't name them (icon-only buttons).
 - `description`: `string`. Sets aria-description, extra context read after the button's name.
-- `required`: `boolean`.
 
 Data attributes: `data-color`, `data-disabled`, `data-high-contrast`, `data-size`, `data-variant`.
 

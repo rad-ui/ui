@@ -22,7 +22,10 @@ const publicDir = path.join(__dirname, '..', 'public');
 const { version } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'node_modules', '@radui', 'ui', 'package.json'), 'utf8'));
 
 const { reference, problems } = buildReference(componentList);
+const isCheck = process.argv.includes('--check');
 if (problems.length) {
+  // What the package doesn't accept is left out of the output either way, so a
+  // build (Vercel, or docs against an unreleased library) goes on; CI doesn't.
   console.error(`The docs and the published @radui/ui ${version} disagree:\n`);
   problems.forEach((problem: string) => console.error(`  ${problem}`));
   console.error('\nFix the docs page (docs/app/docs/components/) and run `pnpm llms:build` again.');
@@ -174,7 +177,7 @@ const read = (file: string) => {
 const generatedDir = path.join(publicDir, 'llms');
 const stale = (fs.existsSync(generatedDir) ? fs.readdirSync(generatedDir) : []).map((file) => `llms/${file}`).filter((file) => !outputs.has(file));
 
-if (process.argv.includes('--check')) {
+if (isCheck) {
   const outdated = [...stale, ...[...outputs].filter(([file, content]) => read(file) !== content).map(([file]) => file)];
   if (outdated.length) {
     console.error(`Out of date in docs/public/: ${outdated.join(', ')}\nRun \`pnpm llms:build\` in docs/ and commit the result.`);

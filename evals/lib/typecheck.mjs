@@ -3,7 +3,7 @@ import path from 'node:path';
 import ts from 'typescript';
 
 /** Type-checks all files in one program with an app's strict settings. Returns `Map<file, string[]>`. */
-export const typecheck = (files, workspace) => {
+export const typecheck = (files, workspace, { ignore = new Set() } = {}) => {
     const ambient = path.join(workspace.directory, 'env.d.ts');
     fs.writeFileSync(ambient, 'declare module "*.css";\n');
 
@@ -23,7 +23,8 @@ export const typecheck = (files, workspace) => {
 
     return new Map(files.map((file) => {
         const source = program.getSourceFile(file);
-        const diagnostics = [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)];
+        const diagnostics = [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]
+            .filter((diagnostic) => !ignore.has(diagnostic.code));
         return [file, diagnostics.map((diagnostic) => {
             const { line } = source.getLineAndCharacterOfPosition(diagnostic.start ?? 0);
             return `line ${line + 1}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`;

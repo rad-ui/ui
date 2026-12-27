@@ -51,7 +51,7 @@ const columns = [
   { name: 'Ability', id: 'ability' },
   { name: 'Ship', id: 'ship' },
   { name: 'Status', id: 'status' }
-];
+] as const;
 
 const data = [
   { 

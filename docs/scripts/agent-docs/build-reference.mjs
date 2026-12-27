@@ -10,8 +10,12 @@ import { readPackageTypes } from './package-types.mjs';
 /** Props that behave the same on every part, so listing them each time only adds noise. */
 const UNIVERSAL = new Set(['className', 'customRootClass', 'style', 'asChild']);
 const isPlainChildren = (prop) => prop.name === 'children' && !/=>/.test(prop.type);
-/** `ButtonPrimitive` leaks these into every part built on it; `aria-label` and friends are the real API. */
-const isButtonLeak = (prop) => prop.type === 'any' && prop.name === 'onChange';
+/** `ButtonPrimitive` gives these to every part built on it. `label` reads like visible text but only sets `aria-label`; the ARIA attributes are the clearer way to say it. */
+const BUTTON_LEAKS = new Map([['label', 'string'], ['description', 'string'], ['required', 'boolean'], ['onChange', 'any']]);
+const isButtonLeak = (prop, part) => BUTTON_LEAKS.get(prop.name) === prop.type
+    && !prop.description
+    && ['label', 'description', 'required', 'onChange'].every((name) => part.acceptedProps.has(name))
+    && part.element === 'HTMLButtonElement';
 
 const toKebabCase = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').toLowerCase();
 
@@ -32,7 +36,7 @@ const mergeProps = (part, table, problems, label) => {
         : part.props;
 
     return own
-        .filter((prop) => !UNIVERSAL.has(prop.name) && !isPlainChildren(prop) && !isButtonLeak(prop))
+        .filter((prop) => !UNIVERSAL.has(prop.name) && !isPlainChildren(prop) && !(isButtonLeak(prop, part) && !documented.has(prop.name)))
         .map((prop) => ({
             name: prop.name,
             type: prop.type,

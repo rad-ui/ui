@@ -96,9 +96,6 @@ Data attributes: `data-color`, `data-disabled`, `data-readonly`, `data-size`, `d
 Takes every `button` attribute. Supports `asChild`.
 
 - `value` (required): `string | (string & readonly string[])`.
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-checked`, `data-disabled`, `data-slot` (`radio-group-item`), `data-state` (`checked`, `unchecked`), `data-unchecked`.
 

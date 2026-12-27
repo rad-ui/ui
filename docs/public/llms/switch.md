@@ -39,13 +39,11 @@ export default function SwitchExample() {
 Root component for the Switch component. Takes every `button` attribute. Supports `asChild`.
 
 - `form`: `string`. id of a form elsewhere in the page.
-- `label`: `string`.
 - `defaultChecked`: `boolean`. Initial checked state for uncontrolled usage. Default: `false`.
 - `color`: `string`. Accent color token for the switch.
 - `disabled`: `boolean`. Disables the switch. Default: `false`.
 - `name`: `string`. Form field name.
 - `value`: `string`. Form field value.
-- `description`: `string`.
 - `required`: `boolean`. Marks the switch as required in forms. Default: `false`.
 - `variant`: `string`. Visual variant token for the switch.
 - `size`: `string`. Visual size token for the switch.

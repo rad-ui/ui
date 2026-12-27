@@ -29,10 +29,10 @@ export default () => {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>
-        {/* Your trigger element */}
+        Save
       </Tooltip.Trigger>
       <Tooltip.Content>
-        {/* Your tooltip content */}
+        Saves the draft
       </Tooltip.Content>
     </Tooltip.Root>
   );
@@ -49,7 +49,7 @@ import Tooltip from "@radui/ui/Tooltip"
 
 // The trigger must be focusable so keyboard users get the tooltip too:
 // a Button (or Tooltip.Trigger's own default button) does that for free.
-const TooltipExample = () => {
+const TooltipExample1 = () => {
     return (
         <Tooltip.Root>
             <Tooltip.Trigger asChild>
@@ -62,7 +62,7 @@ const TooltipExample = () => {
     )
 }
 
-export default TooltipExample;
+export default TooltipExample1;
 ```
 
 ## API
@@ -103,9 +103,6 @@ Data attributes: `data-slot` (`tooltip-root`).
 
 The element that triggers the tooltip. Must be an interactive element. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `handle`: `PopupHandle<any>`. Open the tooltip connected to this handle, even when rendered outside its Root.
 - `payload`: `unknown`. Data for the tooltip's content, such as the cell this trigger belongs to.
 - `delay`: `number`. With `handle`, ms the pointer rests before opening. Focus opens immediately. Default: `0`.

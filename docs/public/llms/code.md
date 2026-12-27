@@ -20,7 +20,11 @@ import Code from '@radui/ui/Code'
 ```tsx
 import Code from "@radui/ui/Code"
 
-const CodeExample = () => <Code>npm install @radui/ui</Code>
+const CodeExample = () => (
+    <div>
+        <Code>console.log('This is some code')</Code>
+    </div>
+)
 
 export default CodeExample
 ```

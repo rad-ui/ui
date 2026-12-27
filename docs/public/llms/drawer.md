@@ -148,10 +148,6 @@ A text part for describing the drawer content. Takes every HTML attribute. Suppo
 
 A button-like part that closes the drawer intentionally. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 ### Drawer.Handle
 
 An optional draggable handle that lets users dismiss the drawer by dragging outward.

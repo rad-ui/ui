@@ -165,17 +165,9 @@ A layout container for alert dialog actions. Takes every `div` attribute. Suppor
 
 The cancel component for the AlertDialog. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 ### AlertDialog.Action
 
 The action component for the AlertDialog. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 ### Functions
 

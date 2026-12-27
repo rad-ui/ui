@@ -109,9 +109,6 @@ A single tree node rendered from an item object. Takes every `button` attribute.
 - `onToggleSelect`: `(id: string, item: any) => void`. Called with the internal item id and node data when an item is selected.
 - `getIsSelected`: `(item: any) => boolean`. Returns whether a child item should be marked selected.
 - `onChildRefReady`: `(childRef: RefObject<HTMLButtonElement>) => void`.
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-has-children`, `data-level`, `data-parent-id`, `data-selected`, `data-toggled`.
 

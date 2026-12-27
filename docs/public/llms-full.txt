@@ -542,17 +542,9 @@ A layout container for alert dialog actions. Takes every `div` attribute. Suppor
 
 The cancel component for the AlertDialog. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 #### AlertDialog.Action
 
 The action component for the AlertDialog. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 #### Functions
 
@@ -640,15 +632,14 @@ import AspectRatio from '@radui/ui/AspectRatio'
 import AspectRatio from "@radui/ui/AspectRatio"
 
 const AspectRatioExample = () => (
-    <div style={{ width: 320 }}>
-        <AspectRatio ratio="16/9">
-            <img
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                src="https://images.pexels.com/photos/346529/pexels-photo-346529.jpeg?auto=compress&cs=tinysrgb&w=640"
-                alt="A lake between mountains at sunset"
-            />
-        </AspectRatio>
-    </div>
+    <AspectRatio ratio="16/9">
+        <img
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            className="Image"
+            src="https://images.pexels.com/photos/346529/pexels-photo-346529.jpeg?cs=srgb&dl=pexels-bri-schneiter-28802-346529.jpg&fm=jpg"
+            alt="Landscape photograph"
+        />
+    </AspectRatio>
 )
 
 export default AspectRatioExample
@@ -1009,8 +1000,8 @@ export default () => {
     return (
         <AvatarGroup.Root>
             <AvatarGroup.Item>
-                <AvatarGroup.Avatar />
-                <AvatarGroup.Fallback />
+                <AvatarGroup.Avatar src="/ada.png" alt="Ada" />
+                <AvatarGroup.Fallback>AL</AvatarGroup.Fallback>
             </AvatarGroup.Item>
         </AvatarGroup.Root>
     )
@@ -1106,7 +1097,11 @@ import Badge from '@radui/ui/Badge'
 ```tsx
 import Badge from "@radui/ui/Badge"
 
-const BadgeExample = () => <Badge color="green">Active</Badge>
+const BadgeExample = () => (
+    <div>
+        <Badge>Badge</Badge>
+    </div>
+)
 
 export default BadgeExample
 ```
@@ -1268,12 +1263,12 @@ import Button from '@radui/ui/Button'
 ### Example
 
 ```tsx
-"use client"
-
 import Button from "@radui/ui/Button"
 
 const ButtonExample = () => (
-    <Button color="green" onClick={() => console.log("Saved")}>Save changes</Button>
+    <div>
+        <Button color="green">Click Me!</Button>
+    </div>
 )
 
 export default ButtonExample
@@ -1292,7 +1287,6 @@ An interactive component used to trigger an action or event, such as submitting 
 - `highContrast`: `boolean`. A solid button filled with the text colour and labelled in the background colour, so it reads as the one main action without an accent hue (light on dark, dark on light). Applies to the default and `solid` variants. Sets `data-high-contrast`. Default: `false`.
 - `label`: `string`. Sets aria-label, for buttons whose content doesn't name them (icon-only buttons).
 - `description`: `string`. Sets aria-description, extra context read after the button's name.
-- `required`: `boolean`.
 
 Data attributes: `data-color`, `data-disabled`, `data-high-contrast`, `data-size`, `data-variant`.
 
@@ -1530,12 +1524,10 @@ The root checkbox element. Takes every `button` attribute. Supports `asChild`.
 - `variant`: `string`. Style variant.
 - `size`: `string`. Size variant.
 - `form`: `string`. id of a form elsewhere in the page.
-- `label`: `string`.
 - `defaultChecked`: `boolean | 'indeterminate' | null`. Initial checked state (uncontrolled). Default: `false`.
 - `id`: `string`.
 - `name`: `string`.
 - `value`: `string`.
-- `description`: `string`.
 - `required`: `boolean`. Marks the checkbox as required in a form. Default: `false`.
 - `readOnly`: `boolean`. Show the state without letting the user change it; stays focusable and in the form, with aria-readonly. Default: `false`.
 - `inputRef`: `Ref<HTMLInputElement>`. Ref to the hidden checkbox input.
@@ -1851,7 +1843,11 @@ import Code from '@radui/ui/Code'
 ```tsx
 import Code from "@radui/ui/Code"
 
-const CodeExample = () => <Code>npm install @radui/ui</Code>
+const CodeExample = () => (
+    <div>
+        <Code>console.log('This is some code')</Code>
+    </div>
+)
 
 export default CodeExample
 ```
@@ -1955,10 +1951,6 @@ Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-state` (`clo
 #### Collapsible.Trigger
 
 The button that toggles the collapsible open/closed. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-state` (`closed`, `open`).
 
@@ -3197,10 +3189,6 @@ A layout container for dialog actions. Takes every `div` attribute. Supports `as
 
 The close component for the Dialog. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 #### Functions
 
 - `Dialog.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Dialog.Root.
@@ -3290,7 +3278,7 @@ import DirectionProvider from "@radui/ui/DirectionProvider"
 export default () => {
     return (
         <DirectionProvider dir="rtl">
-            {/* your app */}
+            <main>Your app</main>
         </DirectionProvider>
     )
 }
@@ -3615,10 +3603,6 @@ A text part for describing the drawer content. Takes every HTML attribute. Suppo
 #### Drawer.Close
 
 A button-like part that closes the drawer intentionally. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 #### Drawer.Handle
 
@@ -4547,12 +4531,14 @@ import Heading from '@radui/ui/Heading'
 ```tsx
 import Heading from "@radui/ui/Heading"
 
-// `as` sets the level; without it Heading renders an h1.
 const HeadingExample = () => (
     <div>
-        <Heading as="h1">Account</Heading>
-        <Heading as="h2">Profile</Heading>
-        <Heading as="h3">Contact details</Heading>
+        <Heading>Heading 1</Heading>
+        <Heading as="h2">Heading 2</Heading>
+        <Heading as="h3">Heading 3</Heading>
+        <Heading as="h4">Heading 4</Heading>
+        <Heading as="h5">Heading 5</Heading>
+        <Heading as="h6">Heading 6</Heading>
     </div>
 )
 
@@ -4815,7 +4801,7 @@ import Kbd from '@radui/ui/Kbd'
 import Kbd from "@radui/ui/Kbd"
 
 const KbdExample = () => (
-    <p>Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.</p>
+    <Kbd>Ctrl + C</Kbd>
 )
 
 export default KbdExample
@@ -6193,12 +6179,9 @@ Data attributes: `data-closed`, `data-open`, `data-slot` (`popover-root`), `data
 
 The button that toggles the popover open and closed. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
 - `disabled`: `boolean`.
 - `handle`: `PopupHandle<any>`. Open the Root connected to this handle, from anywhere in the page.
 - `payload`: `unknown`. Data for the content, such as the row this trigger belongs to.
-- `description`: `string`.
-- `required`: `boolean`.
 - `delay`: `number`. With hover opening, ms before it opens.
 - `openOnHover`: `boolean`. Also open while the pointer rests on this trigger; overrides the Root's openOnHover.
 - `closeDelay`: `number`. With hover opening, ms before it closes.
@@ -6265,10 +6248,6 @@ Data attributes: `data-activation-direction`, `data-current`, `data-ending-style
 #### Popover.Close
 
 Closes the popover and returns focus to the trigger. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-slot` (`popover-close`).
 
@@ -6682,10 +6661,7 @@ Data attributes: `data-color`, `data-disabled`, `data-readonly`, `data-size`, `d
 
 Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
 - `value` (required): `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-checked`, `data-disabled`, `data-state` (`checked`, `unchecked`), `data-unchecked`.
 
@@ -6796,9 +6772,6 @@ Data attributes: `data-color`, `data-disabled`, `data-readonly`, `data-size`, `d
 Takes every `button` attribute. Supports `asChild`.
 
 - `value` (required): `string | (string & readonly string[])`.
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-checked`, `data-disabled`, `data-slot` (`radio-group-item`), `data-state` (`checked`, `unchecked`), `data-unchecked`.
 
@@ -7286,12 +7259,14 @@ import Text from "@radui/ui/Text"
 
 const SeparatorExample = () => (
     <div>
-        <Text>Billing</Text>
+        <Text>Rad UI</Text>
         <Separator />
-        <div style={{ display: "flex", alignItems: "center", gap: 12, height: 24 }}>
-            <Text>Invoices</Text>
+        <div style={{ display: "flex", alignItems: "center" }}>
+            <Text>Modern</Text>
             <Separator orientation="vertical" />
-            <Text>Payment methods</Text>
+            <Text>Accessible</Text>
+            <Separator orientation="vertical" />
+            <Text>Performant</Text>
         </div>
     </div>
 )
@@ -7934,7 +7909,9 @@ import Strong from '@radui/ui/Strong'
 import Strong from "@radui/ui/Strong"
 
 const StrongExample = () => (
-    <p>Deleting a workspace is <Strong>permanent</Strong>.</p>
+    <div className="text-gray-1000">
+        <p>This is a <Strong>very important</Strong> message.</p>
+    </div>
 )
 
 export default StrongExample
@@ -7987,13 +7964,11 @@ export default function SwitchExample() {
 Root component for the Switch component. Takes every `button` attribute. Supports `asChild`.
 
 - `form`: `string`. id of a form elsewhere in the page.
-- `label`: `string`.
 - `defaultChecked`: `boolean`. Initial checked state for uncontrolled usage. Default: `false`.
 - `color`: `string`. Accent color token for the switch.
 - `disabled`: `boolean`. Disables the switch. Default: `false`.
 - `name`: `string`. Form field name.
 - `value`: `string`. Form field value.
-- `description`: `string`.
 - `required`: `boolean`. Marks the switch as required in forms. Default: `false`.
 - `variant`: `string`. Visual variant token for the switch.
 - `size`: `string`. Visual size token for the switch.
@@ -8166,7 +8141,7 @@ const columns = [
   { name: 'Ability', id: 'ability' },
   { name: 'Ship', id: 'ship' },
   { name: 'Status', id: 'status' }
-];
+] as const;
 
 const data = [
   { 
@@ -8505,11 +8480,9 @@ import Text from '@radui/ui/Text'
 ```tsx
 import Text from "@radui/ui/Text"
 
-// `as` picks the element; without it Text renders a p.
 const TextExample = () => (
     <div>
-        <Text>We only email you about your account.</Text>
-        <Text as="span">Last updated yesterday</Text>
+        <Text>Lorem ipsum</Text>
     </div>
 )
 
@@ -9120,16 +9093,15 @@ import Toggle from '@radui/ui/Toggle'
 "use client"
 
 import { useState } from "react"
+import { ArrowUp } from "lucide-react"
 import Toggle from "@radui/ui/Toggle"
 
-// An icon-only toggle needs an aria-label. Keep the label the same in both
-// states: aria-pressed already announces whether it is on.
 const ToggleExample = () => {
-    const [bold, setBold] = useState(false)
+    const [pressed, setPressed] = useState(false)
 
     return (
-        <Toggle aria-label="Bold" pressed={bold} onPressedChange={setBold}>
-            <span aria-hidden="true">B</span>
+        <Toggle aria-label="Sort ascending" pressed={pressed} onPressedChange={setPressed}>
+            <ArrowUp size={15} strokeWidth={2} aria-hidden="true" />
         </Toggle>
     )
 }
@@ -9145,10 +9117,7 @@ Takes every `button` attribute. Supports `asChild`.
 
 - `color`: `string`. Accent color for the toggle. Default: `null`.
 - `onPressedChange`: `(isPressed: boolean) => void`. Callback fired when toggle state changes.
-- `label`: `string`.
 - `disabled`: `boolean`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 
@@ -9235,10 +9204,7 @@ Item component for the ToggleGroup component. Takes every `button` attribute. Su
 
 - `value`: `any`. Value associated with this toggle item, used for selection state. Default: `null`.
 - `iconOnly`: `boolean`. Use square fixed dimensions (icon-only controls). Omit for labeled or mixed content. Default: `false`.
-- `label`: `string`.
 - `disabled`: `boolean`. Disables this toggle item. Default: `false`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 - `onPressedChange`: `(isPressed: boolean) => void`.
@@ -9343,9 +9309,6 @@ Data attributes: `data-orientation`.
 
 An action button inside the toolbar. Must be rendered within Toolbar.Root. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `focusableWhenDisabled`: `boolean`. Keep a disabled button in the arrow-key order (it announces as disabled and ignores presses), so users can still find it. Defaults to false. Default: `false`.
 
 Data attributes: `data-disabled`.
@@ -9381,11 +9344,8 @@ Groups toggle items so only one or many can be pressed at a time. Takes every `d
 
 A pressable item inside a ToggleGroup. Must be rendered within Toolbar.ToggleGroup. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
 - `disabled`: `boolean`. Disables this item. Default: `false`.
 - `value` (required): `any`. The value this item contributes to the group's value when pressed.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 - `onPressedChange`: `(isPressed: boolean) => void`.
@@ -9446,10 +9406,10 @@ export default () => {
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>
-        {/* Your trigger element */}
+        Save
       </Tooltip.Trigger>
       <Tooltip.Content>
-        {/* Your tooltip content */}
+        Saves the draft
       </Tooltip.Content>
     </Tooltip.Root>
   );
@@ -9466,7 +9426,7 @@ import Tooltip from "@radui/ui/Tooltip"
 
 // The trigger must be focusable so keyboard users get the tooltip too:
 // a Button (or Tooltip.Trigger's own default button) does that for free.
-const TooltipExample = () => {
+const TooltipExample1 = () => {
     return (
         <Tooltip.Root>
             <Tooltip.Trigger asChild>
@@ -9479,7 +9439,7 @@ const TooltipExample = () => {
     )
 }
 
-export default TooltipExample;
+export default TooltipExample1;
 ```
 
 ### API
@@ -9520,9 +9480,6 @@ Data attributes: `data-slot` (`tooltip-root`).
 
 The element that triggers the tooltip. Must be an interactive element. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `handle`: `PopupHandle<any>`. Open the tooltip connected to this handle, even when rendered outside its Root.
 - `payload`: `unknown`. Data for the tooltip's content, such as the cell this trigger belongs to.
 - `delay`: `number`. With `handle`, ms the pointer rests before opening. Focus opens immediately. Default: `0`.
@@ -9739,9 +9696,6 @@ A single tree node rendered from an item object. Takes every `button` attribute.
 - `onToggleSelect`: `(id: string, item: any) => void`. Called with the internal item id and node data when an item is selected.
 - `getIsSelected`: `(item: any) => boolean`. Returns whether a child item should be marked selected.
 - `onChildRefReady`: `(childRef: RefObject<HTMLButtonElement>) => void`.
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-has-children`, `data-level`, `data-parent-id`, `data-selected`, `data-toggled`.
 

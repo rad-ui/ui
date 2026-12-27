@@ -73,10 +73,7 @@ Item component for the ToggleGroup component. Takes every `button` attribute. Su
 
 - `value`: `any`. Value associated with this toggle item, used for selection state. Default: `null`.
 - `iconOnly`: `boolean`. Use square fixed dimensions (icon-only controls). Omit for labeled or mixed content. Default: `false`.
-- `label`: `string`.
 - `disabled`: `boolean`. Disables this toggle item. Default: `false`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 - `onPressedChange`: `(isPressed: boolean) => void`.

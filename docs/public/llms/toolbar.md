@@ -84,9 +84,6 @@ Data attributes: `data-orientation`.
 
 An action button inside the toolbar. Must be rendered within Toolbar.Root. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `focusableWhenDisabled`: `boolean`. Keep a disabled button in the arrow-key order (it announces as disabled and ignores presses), so users can still find it. Defaults to false. Default: `false`.
 
 Data attributes: `data-disabled`.
@@ -122,11 +119,8 @@ Groups toggle items so only one or many can be pressed at a time. Takes every `d
 
 A pressable item inside a ToggleGroup. Must be rendered within Toolbar.ToggleGroup. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
 - `disabled`: `boolean`. Disables this item. Default: `false`.
 - `value` (required): `any`. The value this item contributes to the group's value when pressed.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 - `onPressedChange`: `(isPressed: boolean) => void`.

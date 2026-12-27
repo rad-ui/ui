@@ -21,16 +21,15 @@ import Toggle from '@radui/ui/Toggle'
 "use client"
 
 import { useState } from "react"
+import { ArrowUp } from "lucide-react"
 import Toggle from "@radui/ui/Toggle"
 
-// An icon-only toggle needs an aria-label. Keep the label the same in both
-// states: aria-pressed already announces whether it is on.
 const ToggleExample = () => {
-    const [bold, setBold] = useState(false)
+    const [pressed, setPressed] = useState(false)
 
     return (
-        <Toggle aria-label="Bold" pressed={bold} onPressedChange={setBold}>
-            <span aria-hidden="true">B</span>
+        <Toggle aria-label="Sort ascending" pressed={pressed} onPressedChange={setPressed}>
+            <ArrowUp size={15} strokeWidth={2} aria-hidden="true" />
         </Toggle>
     )
 }
@@ -46,10 +45,7 @@ Takes every `button` attribute. Supports `asChild`.
 
 - `color`: `string`. Accent color for the toggle. Default: `null`.
 - `onPressedChange`: `(isPressed: boolean) => void`. Callback fired when toggle state changes.
-- `label`: `string`.
 - `disabled`: `boolean`.
-- `description`: `string`.
-- `required`: `boolean`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 

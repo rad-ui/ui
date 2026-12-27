@@ -93,12 +93,9 @@ Data attributes: `data-closed`, `data-open`, `data-slot` (`popover-root`), `data
 
 The button that toggles the popover open and closed. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
 - `disabled`: `boolean`.
 - `handle`: `PopupHandle<any>`. Open the Root connected to this handle, from anywhere in the page.
 - `payload`: `unknown`. Data for the content, such as the row this trigger belongs to.
-- `description`: `string`.
-- `required`: `boolean`.
 - `delay`: `number`. With hover opening, ms before it opens.
 - `openOnHover`: `boolean`. Also open while the pointer rests on this trigger; overrides the Root's openOnHover.
 - `closeDelay`: `number`. With hover opening, ms before it closes.
@@ -165,10 +162,6 @@ Data attributes: `data-activation-direction`, `data-current`, `data-ending-style
 ### Popover.Close
 
 Closes the popover and returns focus to the trigger. Takes every `button` attribute. Supports `asChild`.
-
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
 
 Data attributes: `data-slot` (`popover-close`).
 

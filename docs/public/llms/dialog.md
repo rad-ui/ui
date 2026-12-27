@@ -163,10 +163,6 @@ A layout container for dialog actions. Takes every `div` attribute. Supports `as
 
 The close component for the Dialog. Takes every `button` attribute. Supports `asChild`.
 
-- `label`: `string`.
-- `description`: `string`.
-- `required`: `boolean`.
-
 ### Functions
 
 - `Dialog.createHandle`: `typeof createPopupHandle`. Creates a handle that connects triggers rendered outside Dialog.Root.

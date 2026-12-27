@@ -31,6 +31,34 @@ const examples = [...new Set(walk(componentsRoot)
     .filter((file) => !values.only || file.includes(values.only))
     .sort();
 
+// Code blocks of the guides and code kept in strings are often fragments, so
+// they are only type-checked, and only for what they say about the library:
+// names and modules a fragment leaves out (`YourApp`, `./actions`) are fine.
+const MISSING_CONTEXT = new Set([2304, 2307, 2552, 2503, 18004, 7006, 7031, 7005, 7034, 2741, 2300, 2440, 2448, 2451, 2454]);
+const packageDirectory = path.join(repoRoot, 'docs', 'node_modules', '@radui', 'ui', 'dist', 'components');
+const componentNames = fs.readdirSync(packageDirectory).map((name) => name.match(/^([A-Z]\w+)\.d\.ts$/)?.[1]).filter(Boolean);
+
+const readFragments = (file) => {
+    const text = fs.readFileSync(file, 'utf8');
+    const blocks = file.endsWith('.mdx')
+        ? [...text.matchAll(/^```(?:tsx|jsx)\b[^\n]*\n([\s\S]*?)^```/gm)]
+        : [...text.matchAll(/\bcode: ?`((?:[^`\\$]|\\.)*)`/g)];
+    return blocks
+        .map((match) => ({ line: text.slice(0, match.index).split('\n').length, code: match[1] }))
+        .filter(({ code }) => code.includes('@radui/ui') || componentNames.some((name) => code.includes(`<${name}`)))
+        .map(({ line, code }) => {
+            // Bare elements between statements get wrapped, so the block parses.
+            const statements = code.replaceAll('…', '').split(/\n(?=<[^/]|[^\s<})\]>/])/)
+                .map((part) => /^<[^/]/.test(part) ? `void (<>${part}</>);` : part).join('\n');
+            const missing = componentNames.filter((name) => new RegExp(`<${name}\\b`).test(code) && !new RegExp(`\\b(import|const|function)\\b[^;\\n]*\\b${name}\\b`).test(code));
+            const imports = missing.map((name) => `import ${name} from '@radui/ui/${name}'`).join('\n');
+            return { name: `${path.relative(repoRoot, file)}:${line}`, code: `${imports}\n${statements}\nexport {}\n` };
+        });
+};
+const fragments = values.only ? [] : walk(path.join(repoRoot, 'docs', 'app'))
+    .filter((file) => /\.mdx$|codeusage\.js$|app\/page\.tsx$/i.test(file))
+    .flatMap(readFragments);
+
 usePreinstalledChromium();
 const workspace = createWorkspace(values.against);
 const browser = await launch();
@@ -41,7 +69,17 @@ try {
         fs.copyFileSync(path.join(componentsRoot, example), copy);
         return [example, copy];
     }));
+    const fragmentCopies = new Map(fragments.map((fragment, index) => {
+        const copy = path.join(workspace.directory, `fragment-${index}.tsx`);
+        fs.writeFileSync(copy, fragment.code);
+        return [fragment.name, copy];
+    }));
     const typeErrors = typecheck([...copies.values()], workspace);
+    const fragmentErrors = typecheck([...fragmentCopies.values()], workspace, { ignore: MISSING_CONTEXT });
+    for (const [name, copy] of fragmentCopies) {
+        const problems = fragmentErrors.get(copy);
+        if (problems.length) failures.push(`${name}\n${problems.map((problem) => `    types: ${problem}`).join('\n')}`);
+    }
 
     for (const [example, copy] of copies) {
         const problems = typeErrors.get(copy).map((problem) => `types: ${problem}`);
@@ -67,7 +105,7 @@ try {
 }
 
 if (failures.length) {
-    console.error(`${failures.length} of ${examples.length} examples have problems:\n\n${failures.join('\n')}`);
+    console.error(`${failures.length} of ${examples.length + fragments.length} examples have problems:\n\n${failures.join('\n')}`);
     process.exit(1);
 }
-console.log(`All ${examples.length} docs examples type-check and render without warnings against @radui/ui ${workspace.version}.`);
+console.log(`All ${examples.length} docs examples type-check and render without warnings, and ${fragments.length} code blocks in guides type-check, against @radui/ui ${workspace.version}.`);
