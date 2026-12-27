@@ -13,6 +13,7 @@
     "a11y": "node scripts/a11y.mjs",
     "consumers": "node consumers/check.mjs",
     "report": "node scripts/report.mjs",
+    "types": "tsc",
     "test": "node --test \"scripts/*.test.mjs\"",
     "bench": "npm run size && npm run install-cost && npm run commits && npm run a11y && npm run runtime && npm run report"
   },
@@ -26,5 +27,10 @@
     "react": "19.3.1",
     "react-aria-components": "1.23.0",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.8.3"
   }
 }
