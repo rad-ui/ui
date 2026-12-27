@@ -13,6 +13,7 @@ const bundle = async(contents: string, options: BuildOptions) => {
         stdin: { contents, resolveDir: directory, loader: 'tsx', sourcefile: 'entry.tsx' },
         bundle: true,
         write: false,
+        logLevel: 'error',
         jsx: 'automatic',
         // Production React, so timings mean something.
         define: { 'process.env.NODE_ENV': '"production"' },
@@ -21,6 +22,8 @@ const bundle = async(contents: string, options: BuildOptions) => {
     });
     return result.outputFiles![0].text;
 };
+
+const PAGE_URL = 'http://component.test/';
 
 const cache = new Map<string, Promise<string>>();
 const cached = (key: string, make: () => Promise<string>) => {
@@ -52,9 +55,11 @@ export const mount = async(page: Page, fixtures: string, name: string, { theme =
             : `${imports} import { createRoot } from 'react-dom/client'; createRoot(document.getElementById('root')!).render(element);`,
         { platform: 'browser', format: 'iife', ...(hydrate ? { define: { 'process.env.NODE_ENV': '"development"' } } : null) }
     ));
-    // A new document each time: setContent alone reuses the old one, and pointer capture then fails.
-    await page.goto('about:blank');
-    await page.setContent(`<!doctype html><html lang="en"><head><title>Test</title><style>${theme ? await themeCss(theme) : ''}</style></head><body ${theme ? `data-rad-ui-design-system="${theme}"` : ''}><main id="root">${html}</main></body></html>`);
+    const document = `<!doctype html><html lang="en"><head><title>Test</title><style>${theme ? await themeCss(theme) : ''}</style></head><body ${theme ? `data-rad-ui-design-system="${theme}"` : ''}><main id="root">${html}</main></body></html>`;
+    // A real navigation, answered here: after a second setContent, Chromium ignores setPointerCapture.
+    await page.unrouteAll();
+    await page.route(PAGE_URL, (route) => route.fulfill({ contentType: 'text/html', body: document }));
+    await page.goto(PAGE_URL);
     await page.addScriptTag({ content: script });
     return html;
 };
