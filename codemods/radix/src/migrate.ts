@@ -44,7 +44,7 @@ export const migrate = (root: string): Migration => {
         if (seen.has(file)) continue;
         const before = workspace.read(file);
         if (!before.includes('radix') && !/(?:delayed|instant)-open/.test(before)) continue;
-        const result = replaceTextIn(before, (primitive) => !moved(primitive));
+        const result = replaceTextIn(before, (primitive) => !moved(primitive), (name) => analysis.usesLibraryKeyframes(file, `${name}-down`));
         const todos: Todo[] = [];
         let after = result.text;
         if (workspace.styles.includes(file) && analysis.used.size > 0) after = commentStyles(file, after, todos);

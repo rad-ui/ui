@@ -3,7 +3,7 @@ import { Analysis, componentFunction, FileAnalysis, topLevelValues, ownProps, Re
 import { Edits } from './edits.ts';
 import { ExtraImports, isSingle, rewriteImport, typeText } from './imports.ts';
 import { DefaultProp, MANUAL_TEXT, Part, partName, PRIMITIVES, TEXT_RULES } from './mapping.ts';
-import { VALUE_TRANSFORMS } from './values.ts';
+import { staticAttribute, VALUE_TRANSFORMS } from './values.ts';
 
 type JsxOpening = JsxOpeningElement | JsxSelfClosingElement;
 
@@ -23,6 +23,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     const umbrellaImports = new Map<string, string>();
     const typescript = /\.[cm]?tsx?$/.test(file.path);
     const isBlocked = (primitive: string) => analysis.isBlocked(primitive);
+    const keepsDeclared = (name: string) => analysis.usesLibraryKeyframes(file.path, `${name}-down`);
     const addTodo = (node: Node, message: string, primitive: string | null) => {
         todos.push({ file: file.path, line: node.getStartLineNumber(), message, primitive });
         return `${TODO} ${message.replaceAll('*/', '* /')}`;
@@ -36,6 +37,8 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     renameReferences();
     for (const element of file.jsxElements()) transformElement(element);
     renameWrapperProps();
+    narrowChildren();
+    alignSelects();
     numberThumbs();
     replaceText();
     replaceImports();
@@ -68,15 +71,24 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             } else if (target.kind === 'self') {
                 edits.replace(node.getStart(), node.getEnd(), local!);
             } else if (target.kind === 'named') {
-                if (!extra.has(primitive)) extra.set(primitive, new Set());
-                extra.get(primitive)!.add(target.name);
-                edits.replace(node.getStart(), node.getEnd(), target.name);
+                edits.replace(node.getStart(), node.getEnd(), namedImport(primitive, target.name));
             } else if (umbrella) {
                 edits.replace(node.getStart(), node.getEnd(), `${umbrella}.${target.name}`);
             } else if (target.name !== member) {
                 edits.replace(nameNode.getStart(), nameNode.getEnd(), target.name);
             }
         }
+    }
+
+    /** Imports `name` next to the component. Under another name when the file already has one like it. */
+    function namedImport(primitive: string, name: string): string {
+        const isTaken = topLevelValues(source).some(([declared]) => declared === name)
+            || source.getImportDeclarations().some((entry) => !file.radixImports.includes(entry)
+                && entry.getNamedImports().some((item) => (item.getAliasNode()?.getText() ?? item.getName()) === name));
+        const local = isTaken ? name.replace(/^(use)?/, '$1Rad') : name;
+        if (!extra.has(primitive)) extra.set(primitive, new Set());
+        extra.get(primitive)!.add(local === name ? name : `${name} as ${local}`);
+        return local;
     }
 
     function partReference(primitive: string, part: string, namespace: string | null, member: string): string {
@@ -140,6 +152,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             return;
         }
         if (!wrapper && name === 'className' && part.dropClasses) dropClasses(attribute, part.dropClasses);
+        if (!wrapper && name === 'className' && part.sizeVariable) animationBridge(attribute, part.sizeVariable);
         const rule = part.props?.[name];
         if (!rule || wrapper?.own.has(name)) return;
         if (rule.kind === 'rename') {
@@ -167,15 +180,26 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     function dropClasses(attribute: JsxAttribute, pattern: RegExp) {
-        for (const literal of [
-            ...attribute.getDescendantsOfKind(SyntaxKind.StringLiteral),
-            ...attribute.getDescendantsOfKind(SyntaxKind.NoSubstitutionTemplateLiteral)
-        ]) {
+        for (const literal of stringsIn(attribute)) {
             const classes = literal.getLiteralText().split(/\s+/);
             const kept = classes.filter((entry) => !pattern.test(entry));
             if (kept.length === classes.length) continue;
             // The variables in what's kept still need their new names, and this edit covers that text.
             edits.replace(literal.getStart() + 1, literal.getEnd() - 1, renameText(kept.join(' ')));
+        }
+    }
+
+    /**
+     * `tw-animate-css` and `tailwindcss-animate` read Radix's height variable in their own keyframes,
+     * which this tool can't change. Hand them Rad UI's height under that name.
+     */
+    function animationBridge(attribute: JsxAttribute, variable: string) {
+        for (const literal of stringsIn(attribute)) {
+            const names = new Set([...literal.getLiteralText().matchAll(/\banimate-(accordion|collapsible)-(?:down|up)\b/g)].map((match) => match[1]));
+            for (const name of names) {
+                if (literal.getLiteralText().includes(`[--radix-${name}-content-height:`) || !analysis.usesLibraryKeyframes(file.path, `${name}-down`)) continue;
+                edits.insert(literal.getStart() + 1, `[--radix-${name}-content-height:var(${variable})] `);
+            }
         }
     }
 
@@ -231,6 +255,79 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         }
     }
 
+    /**
+     * `({ children, ...props }: ComponentProps<typeof Dialog>)` that renders `children` itself: Rad UI's
+     * type also allows a function there, so leave that out for this component.
+     */
+    function narrowChildren() {
+        for (const [, value] of topLevelValues(source)) {
+            const parameter = componentFunction(value)?.getParameters()[0];
+            const pattern = parameter?.getNameNode();
+            const type = parameter?.getTypeNode();
+            if (!type || !pattern || !Node.isObjectBindingPattern(pattern)) continue;
+            if (!pattern.getElements().some((element) => (element.getPropertyNameNode() ?? element.getNameNode()).getText() === 'children')) continue;
+            if (ownProps(source, value, type).has('children')) continue;
+            if (![type, ...type.getDescendants()].some(isRootType)) continue;
+            const text = '{ children?: React.ReactNode }'.replace('React', reactName);
+            edits.insert(type.getEnd(), ` & ${text}`);
+        }
+    }
+
+    function isRootType(node: Node): boolean {
+        const takesFunction = (primitive: string) => PRIMITIVES[primitive]?.functionChildren && !isBlocked(primitive);
+        if (Node.isTypeQuery(node)) {
+            const resolved = analysis.resolve(file, node.getExprName());
+            return Boolean(resolved && resolved.part === 'Root' && takesFunction(resolved.primitive) && !resolved.wrapper?.own.has('children'));
+        }
+        if (!Node.isTypeReference(node)) return false;
+        const usage = file.usages().usages.find((entry) => entry.node === node.getTypeName());
+        return Boolean(usage && takesFunction(usage.primitive) && usage.member === `${usage.primitive}Props`);
+    }
+
+    /**
+     * Radix opens a Select over its trigger unless Content says `position="popper"`. In Rad UI the
+     * Root decides, so carry the choice over from the Content in the same file.
+     */
+    function alignSelects() {
+        if (isBlocked('Select')) return;
+        const parts = file.jsxElements().map((element) => ({ element, resolved: analysis.resolve(file, element.getTagNameNode()) }))
+            .filter(({ resolved }) => resolved?.primitive === 'Select');
+        const contents = parts.filter(({ resolved }) => resolved!.part === 'Content');
+        const roots = parts.filter(({ resolved }) => resolved!.part === 'Root');
+        const direct = contents.filter(({ resolved }) => !resolved!.wrapper);
+        const isOver = direct.map(({ element }) => selectPosition(element) !== 'popper');
+        if (direct.length > 0 && isOver.every(Boolean)) {
+            for (const { element, resolved } of roots) {
+                if (!resolved!.wrapper && !element.getAttribute('alignItemWithTrigger')) edits.insert(element.getTagNameNode().getEnd(), ' alignItemWithTrigger');
+            }
+        }
+        // A use of the project's own SelectContent that picks a position by itself.
+        for (const { element, resolved } of contents) {
+            const position = resolved!.wrapper && staticAttribute(element, 'position');
+            if (!position) continue;
+            const root = roots.find((entry) => Node.isJsxOpeningElement(entry.element) && element.getAncestors().includes(entry.element.getParent()));
+            if (root && !root.element.getAttribute('alignItemWithTrigger')) {
+                edits.insert(root.element.getTagNameNode().getEnd(), ` alignItemWithTrigger={${position !== 'popper'}}`);
+            }
+        }
+    }
+
+    /** `position` on a Content: written out, or the default of the component around it. Null when it can't be told. */
+    function selectPosition(element: JsxOpening): string | null {
+        const attribute = element.getAttribute('position');
+        if (attribute && Node.isJsxAttribute(attribute)) {
+            const fixed = staticAttribute(element, 'position');
+            if (fixed) return fixed;
+        }
+        for (const ancestor of element.getAncestors()) {
+            const pattern = componentFunction(ancestor)?.getParameters()[0]?.getNameNode();
+            if (!pattern || !Node.isObjectBindingPattern(pattern)) continue;
+            const initializer = pattern.getElements().find((entry) => entry.getName() === 'position')?.getInitializer();
+            if (Node.isStringLiteral(initializer)) return initializer.getLiteralValue();
+        }
+        return attribute ? 'popper' : 'item-aligned';
+    }
+
     /** Radix numbers slider thumbs by their order; Rad UI takes an `index`. */
     function numberThumbs() {
         if (isBlocked('Slider')) return;
@@ -259,12 +356,12 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     function renameText(text: string): string {
-        return replaceTextIn(text, isBlocked).text;
+        return replaceTextIn(text, isBlocked, keepsDeclared).text;
     }
 
     /** CSS variables and state values inside class names and styles. */
     function replaceText() {
-        for (const { start, end, text } of replaceTextIn(before, isBlocked).matches) edits.replace(start, end, text);
+        for (const { start, end, text } of replaceTextIn(before, isBlocked, keepsDeclared).matches) edits.replace(start, end, text);
         const seen = new Set<Node>();
         for (const match of before.matchAll(MANUAL_TEXT)) {
             const node = source.getDescendantAtPos(match.index);
@@ -304,16 +401,30 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 };
 
+const stringsIn = (node: Node) => [
+    ...node.getDescendantsOfKind(SyntaxKind.StringLiteral),
+    ...node.getDescendantsOfKind(SyntaxKind.NoSubstitutionTemplateLiteral)
+];
+
 type TextMatch = { start: number; end: number; text: string };
 
-/** Applies the text rules for the primitives that are being moved. */
-export const replaceTextIn = (source: string, isBlocked: (primitive: string) => boolean): { text: string; matches: TextMatch[] } => {
+/**
+ * Applies the text rules for the primitives that are being moved. Where a height variable is set, not
+ * read, it is for someone's keyframes: `keepsDeclared` says whether those are out of reach.
+ */
+export const replaceTextIn = (
+    source: string,
+    isBlocked: (primitive: string) => boolean,
+    keepsDeclared: (name: string) => boolean
+): { text: string; matches: TextMatch[] } => {
     const edits = new Edits();
     const matches: TextMatch[] = [];
     for (const { pattern, replace, primitive } of TEXT_RULES) {
         for (const match of source.matchAll(pattern)) {
             const owner = primitive(match);
             if (owner !== 'Popper' && isBlocked(owner)) continue;
+            const isDeclared = /^\s*:/.test(source.slice(match.index + match[0].length));
+            if (isDeclared && (owner === 'Accordion' || owner === 'Collapsible') && keepsDeclared(owner.toLowerCase())) continue;
             const edit = { start: match.index, end: match.index + match[0].length, text: replace(match) };
             matches.push(edit);
             edits.replace(edit.start, edit.end, edit.text);

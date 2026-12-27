@@ -138,6 +138,14 @@ export class Analysis {
         return !PRIMITIVES[primitive] || this.blockers.some((blocker) => blocker.primitive === primitive);
     }
 
+    /** True when no file of the package defines the animation, so its keyframes come from a Tailwind plugin. */
+    usesLibraryKeyframes(file: string, animation: string): boolean {
+        const owner = this.workspace.packageOf(file);
+        const definition = new RegExp(`@keyframes\\s+${animation}\\b|["']${animation}["']\\s*:\\s*\\{`);
+        return ![...this.workspace.styles, ...this.workspace.scripts]
+            .some((candidate) => this.workspace.packageOf(candidate) === owner && definition.test(this.workspace.read(candidate)));
+    }
+
     private open(file: string): FileAnalysis {
         let analysis = this.files.get(file);
         if (!analysis) {

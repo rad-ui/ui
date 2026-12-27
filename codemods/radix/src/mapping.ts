@@ -52,6 +52,8 @@ export type Part = {
     noDom?: boolean;
     /** Class tokens that only made sense for the Radix DOM. */
     dropClasses?: RegExp;
+    /** The variable that holds this part's height, for animations defined outside the project. */
+    sizeVariable?: string;
     /** Inline styles the Radix part sets by itself and the headless Rad UI part leaves to CSS. */
     style?: Record<string, string>;
 };
@@ -64,6 +66,8 @@ export type Primitive = {
     types: Record<string, string>;
     /** Radix types without a counterpart, written out. */
     inlineTypes?: Record<string, string>;
+    /** Rad UI's Root also takes a function as `children`, which code typed from Radix can't render. */
+    functionChildren?: boolean;
     /** Differences to tell people about when this primitive is migrated. */
     notes?: string[];
 };
@@ -141,7 +145,7 @@ const DIALOG_NOTE = 'Closing or opening with a function as `onOpenChange` still 
 export const PRIMITIVES: Record<string, Primitive> = {
     Accordion: {
         component: 'Accordion',
-        parts: same('Root', 'Item', 'Header', 'Trigger', 'Content'),
+        parts: { ...same('Root', 'Item', 'Header', 'Trigger'), Content: part('Content', { sizeVariable: '--rad-accordion-content-height' }) },
         types: {
             AccordionSingleProps: 'AccordionRootProps',
             AccordionMultipleProps: 'AccordionRootProps',
@@ -153,6 +157,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     AlertDialog: {
         component: 'AlertDialog',
+        functionChildren: true,
         parts: {
             ...same('Trigger', 'Title', 'Description', 'Cancel', 'Action', 'Overlay'),
             Root: part('Root', { noDom: true }),
@@ -179,17 +184,19 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     Collapsible: {
         component: 'Collapsible',
-        parts: same('Root', 'Trigger', 'Content'),
+        parts: { ...same('Root', 'Trigger'), Content: part('Content', { sizeVariable: '--rad-collapsible-content-height' }) },
         types: { CollapsibleProps: 'CollapsibleRootProps', CollapsibleTriggerProps: 'CollapsibleTriggerProps', CollapsibleContentProps: 'CollapsibleContentProps' }
     },
     ContextMenu: {
         component: 'ContextMenu',
+        functionChildren: true,
         parts: { Root: part('Root', { defaults: [{ name: 'modal' }] }), ...menuParts({}) },
         types: menuTypes('ContextMenu'),
         notes: MENU_NOTES
     },
     Dialog: {
         component: 'Dialog',
+        functionChildren: true,
         parts: {
             ...same('Trigger', 'Title', 'Description', 'Close', 'Overlay'),
             Root: part('Root', { noDom: true }),
@@ -218,6 +225,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     DropdownMenu: {
         component: 'DropdownMenu',
+        functionChildren: true,
         parts: {
             Root: part('Root', { defaults: [{ name: 'modal' }] }),
             ...menuParts({ defaults: [{ name: 'align', value: '"center"' }, { name: 'sideOffset', value: '0' }] })
@@ -227,6 +235,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     HoverCard: {
         component: 'HoverCard',
+        functionChildren: true,
         parts: {
             Root: part('Root', { noDom: true, defaults: [{ name: 'openDelay', value: '700' }, { name: 'closeDelay', value: '300' }] }),
             Trigger: part('Trigger'),
@@ -311,6 +320,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     Popover: {
         component: 'Popover',
+        functionChildren: true,
         parts: {
             ...same('Trigger', 'Close', 'Arrow'),
             Title: part('Title'),
@@ -395,7 +405,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
             SelectItemProps: 'SelectItemProps'
         },
         notes: [
-            'The list opens under the trigger. Radix\'s default (`position="item-aligned"`) opens it over the trigger; set `alignItemWithTrigger` on the Root for that.',
+            'Whether the list opens over or under the trigger is `alignItemWithTrigger` on the Root, not `position` on the Content. It is set where the two are in one file; check the others.',
             'The Root renders a `div`, so check flex and grid layouts around the trigger.'
         ]
     },
@@ -461,6 +471,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     Tooltip: {
         component: 'Tooltip',
+        functionChildren: true,
         parts: {
             Provider: part('Provider', {
                 noDom: true,
