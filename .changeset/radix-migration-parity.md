@@ -13,8 +13,11 @@ Additions that let Radix UI and shadcn/ui code move over with fewer changes. Not
 - Select: the trigger shows the selected item's label before the list first opens, also when items are inside your own components. It showed the raw value before.
 - DropdownMenu, ContextMenu, Select and Combobox `Root`, the menus' `Sub` and `Menubar.Menu` take `wrapper={false}` to render no `div` around their children, as Dialog and Popover do. The parent's flex, grid and child selectors then apply to the trigger. On `NavigationMenu.Root` it puts `className` on the `<nav>`; the items then need a `List`.
 - Select and Combobox: `keepChildren` on `Trigger` always shows its children as they are, such as an icon next to a `Value` that is inside your own component. By default the selected label takes their place. `Value` also takes content as `children`.
+- Tabs: `List` has `data-orientation`.
 - Slider: `data-disabled` is only present on a disabled slider. It was `data-disabled="false"` otherwise, so `[data-disabled]` styles always applied. `Track`, `Range` and `Thumb` have `data-orientation`, and the thumb is positioned without the theme's CSS.
 - Popover: `onOpenAutoFocus` can stop `initialFocus` with `event.preventDefault()`. Fixed: `initialFocus`, and a `modal` popover without it, focused the popover itself instead of its first field. An inline `onOpenAutoFocus` or `onCloseAutoFocus` ran again on every render, and `onCloseAutoFocus` also ran before the popover had opened, taking focus to the trigger.
 - The events passed to `onOpenAutoFocus`, `onCloseAutoFocus`, `onPointerDownOutside`, `onFocusOutside` and `onInteractOutside` are DOM events now. `target` is the content or the element outside. `originalEvent` stays.
 - Checkbox, RadioGroup, Tabs, Accordion and the menus' `RadioGroup` accept change handlers typed for a `boolean` or for your own union of strings.
 - Fixed: with `asChild` (and `Slot`), an empty `className`, `style` or event handler on the child removed the one passed down, so `<Button asChild><AlertDialog.Cancel className="" /></Button>` lost its styles.
+- Fixed: the thumb of a vertical Slider was upside down, with 0 at the top, while the range and the pointer counted from the bottom.
+- Fixed: Accordion and Collapsible panels that start open measured 0 when a child is sized with the panel's height variable.

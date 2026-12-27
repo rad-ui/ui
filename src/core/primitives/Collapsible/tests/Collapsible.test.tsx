@@ -403,4 +403,14 @@ describe('prefers-reduced-motion', () => {
 
         expect(screen.getByTestId('content').style.transition).toBe('');
     });
+
+    it('does not set the height variable to 0 on a panel that starts open', () => {
+        // A child with `height: var(--rad-collapsible-content-height)` would collapse and be measured like that.
+        render(
+            <CollapsiblePrimitive.Root open>
+                <CollapsiblePrimitive.Content data-testid="panel">text</CollapsiblePrimitive.Content>
+            </CollapsiblePrimitive.Root>
+        );
+        expect(screen.getByTestId('panel').style.getPropertyValue('--rad-collapsible-content-height')).not.toBe('0px');
+    });
 });

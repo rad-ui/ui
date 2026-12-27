@@ -11,6 +11,22 @@ const Example = (props: Partial<React.ComponentProps<typeof Slider.Root>>) => (
 
 describe('Slider state attributes', () => {
     // `data-disabled="false"` matched [data-disabled], so styles for it applied to every slider.
+    test('a vertical thumb sits where the pointer and the range put it: 0 at the bottom', () => {
+        const thumbTop = (value: number) => {
+            const { unmount } = render(
+                <Slider.Root orientation="vertical" defaultValue={value}>
+                    <Slider.Track><Slider.Range /></Slider.Track>
+                    <Slider.Thumb />
+                </Slider.Root>
+            );
+            const { top } = screen.getByRole('slider').style;
+            unmount();
+            return top;
+        };
+        expect(thumbTop(0)).toContain('100%');
+        expect(thumbTop(25)).toContain('75%');
+    });
+
     test('data-disabled is absent unless disabled', () => {
         const { rerender } = render(<Example />);
         expect(screen.getByTestId('root')).not.toHaveAttribute('data-disabled');
