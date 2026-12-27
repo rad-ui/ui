@@ -1,7 +1,7 @@
 // Turns results/*.json into results/REPORT.md. Every number and verdict comes from the raw data.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMPONENTS, LIBRARIES, MEASURED, pkg, readResult, REPO, RESULTS } from './lib.mjs';
+import { COMPONENTS, LIBRARIES, LOCAL_BUILD, pkg, readResult, REPO, RESULTS } from './lib.mjs';
 import { SCENARIOS } from './scenarios.mjs';
 import { compare, median, summarize } from './stats.mjs';
 
@@ -11,9 +11,10 @@ const [size, install, runtime, commits, a11y] = ['size', 'install', 'runtime', '
     return data;
 });
 
-if (new Set([size, install, runtime, commits, a11y].map(({ environment }) => environment.build)).size > 1) {
-    throw new Error('The results are from different builds of Rad UI. Run them again.');
+if (new Set([size, install, runtime, commits, a11y].map(({ environment: { versions, react } }) => JSON.stringify({ versions, react }))).size > 1) {
+    throw new Error('The results are from different versions. Run them all again, with or without LOCAL=1.');
 }
+const MEASURED = [...LIBRARIES, LOCAL_BUILD].filter(({ id }) => size.results[id]);
 
 const lines = [];
 const add = (...text) => lines.push(...text, '');
@@ -23,7 +24,7 @@ const mib = (bytes) => (bytes / 1024 / 1024).toFixed(1);
 const ms = (value) => value.toFixed(value >= 100 ? 0 : 1);
 const names = Object.fromEntries(MEASURED.map(({ id, name }) => [id, name]));
 const title = (id) => id[0].toUpperCase() + id.slice(1);
-const others = LIBRARIES.filter(({ local }) => !local);
+const others = LIBRARIES.filter(({ id }) => id !== 'radui');
 const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 const SCENARIO_NAMES = { dialog: 'Dialog', menu: 'Menu, 20 items', select: 'Select, 20 options', 'select-1000': 'Select, 1,000 options', tooltip: 'Tooltip', tabs: 'Tabs', accordion: 'Accordion' };
 const STEP_NAMES = { mount: 'Mount', open: 'Open', update: 'Update', close: 'Close', unmount: 'Unmount' };
@@ -32,7 +33,7 @@ const stepName = (scenario, step) => (scenario === 'tabs' && step === 'open' ? '
 // ---- comparisons -------------------------------------------------------------------------------
 const blocks = (scenario, id, step, metric) => runtime.samples[scenario][id].map((block) => block[step][metric]);
 const timedSteps = Object.entries(SCENARIOS).flatMap(([scenario, { steps }]) => steps.filter((step) => step !== 'arrow').map((step) => [scenario, step]));
-/** How `id` compares with this checkout's Rad UI. */
+/** How `id` compares with Rad UI. */
 const versus = (id, scenario, step, metric) => compare(blocks(scenario, id, step, metric), blocks(scenario, 'radui', step, metric));
 const tally = (id, metric = 'work') => {
     const verdicts = timedSteps.map(([scenario, step]) => versus(id, scenario, step, metric).verdict);
@@ -51,7 +52,7 @@ add('# Benchmarks: Rad UI, Radix, Base UI and React Aria Components',
 add('## Summary');
 const app = (id) => size.results[id].entries.app.gzip;
 add([
-    `- **Size of an app with eight components (gzip):** ${list(LIBRARIES.map(({ id, name }) => `${name} ${kib(app(id))} KiB`).sort((a, b) => parseFloat(a.match(/([\d.]+) KiB/)[1]) - parseFloat(b.match(/([\d.]+) KiB/)[1])))}. Published Rad UI: ${kib(app('radui-npm'))} KiB.`,
+    `- **Size of an app with eight components (gzip):** ${list(LIBRARIES.map(({ id, name }) => `${name} ${kib(app(id))} KiB`).sort((a, b) => parseFloat(a.match(/([\d.]+) KiB/)[1]) - parseFloat(b.match(/([\d.]+) KiB/)[1])))}.`,
     ...others.map(({ id, name }) => `- **Per component, against ${name}:** Rad UI is smaller in ${smaller(id).length} of ${COMPONENTS.length}${smaller(id).length < COMPONENTS.length ? `, larger in ${list(COMPONENTS.filter((component) => !smaller(id).includes(component)).map(title))}` : ''}.`),
     `- **Packages installed:** ${list(LIBRARIES.map(({ id, name }) => `${name} ${install.results[id].packages}`))}.`,
     ...others.map(({ id, name }) => {
@@ -62,8 +63,8 @@ add([
 ].join('\n'));
 
 add('## What was measured');
-table(['Library', 'Package', 'Version'], MEASURED.map(({ id, name, install: spec, local }) => [name, `\`${spec}\``, local ? `${size.results[id].version} plus the changes up to commit ${size.environment.libraryCommit.slice(0, 7)}` : size.results[id].version]));
-add(`"Rad UI (this commit)" is the package that \`npm pack\` makes from this checkout. "${names['radui-npm']}" is what npm serves today. React ${pkg.dependencies.react}, esbuild ${pkg.dependencies.esbuild}.`);
+table(['Library', 'Package', 'Version'], MEASURED.map(({ id, name, install: spec, local }) => [name, `\`${spec}\``, local ? `built from commit ${size.environment.commit.slice(0, 7)}` : size.results[id].version]));
+add(`All from npm, with React ${pkg.dependencies.react}. Bundled with esbuild ${pkg.dependencies.esbuild}.`);
 
 add('## Bundle size');
 add('Minified by esbuild with the same options for every library, React and ReactDOM left out. Each entry imports only what it uses. KiB, smaller is better.');
@@ -91,12 +92,21 @@ table(['Library', 'Packages, itself included', 'Size on disk, MiB', 'Packages wi
 }));
 add(...LIBRARIES.filter(({ id }) => install.results[id].packages <= 15).map(({ id, name }) => `- ${name}: ${install.results[id].list.join(', ')}`), '- The others are listed in `install.json`.');
 
+const { packages: raduiPackages, bytes: raduiBytes, ownBytes, list: raduiList } = install.results.radui;
+const copy = (entry) => size.results.radui.entries[entry];
+add('### Floating UI is in Rad UI twice');
+add(`Rad UI ${size.results.radui.version} lists two dependencies, \`@floating-ui/react\` and \`clsx\`, and npm installs ${raduiPackages - 1} packages for them (${raduiList.filter((item) => !item.startsWith('@radui/')).join(', ')}; ${mib(raduiBytes - ownBytes)} of the ${mib(raduiBytes)} MiB). Its JavaScript never loads them: its files already contain a copy of both, and only the type declarations refer to the installed ones. That has these effects:`,
+    '',
+    `- Components with a popup load the whole copy of Floating UI, also the parts they don't use. It is ${kib(copy('dialog').floatingUiCopy)} of the ${kib(copy('dialog').min)} KiB (minified, not compressed) of Dialog, and ${kib(copy('app').floatingUiCopy)} of ${kib(copy('app').min)} KiB of the app.`,
+    '- An app that uses Floating UI itself ships it twice.',
+    '- The version that runs is the one Rad UI was built with, whatever version npm installs. `npm audit` looks at the installed one.');
+
 add('## Runtime');
 add(`Chromium ${runtime.environment.chromium}, production React, ${runtime.environment.cpu}, ${runtime.environment.cores} cores, ${runtime.environment.machine}. ${runtime.settings.rounds} rounds in random order. Per round, each library and scenario gets a fresh page with ${runtime.settings.cycles.warmup} warm-up cycles that are thrown away and ${runtime.settings.cycles.measured} measured ones (${runtime.settings.cyclesSelect1000.warmup} and ${runtime.settings.cyclesSelect1000.measured} for 1,000 options).`);
 const idle = median(Object.values(runtime.samples).flatMap((libraries) => Object.values(libraries).flatMap((runs) => runs.flatMap((block) => block.idle.work))));
 add(`**Main-thread time** in ms: script, style, layout and paint until the page is quiet again, without waiting. Median, with the middle half of the samples in brackets. A step that does nothing costs ${idle.toFixed(1)} ms, which is in every number.`,
     '',
-    '"slower" and "faster" compare with this commit\'s Rad UI. They appear only when the 99% interval of the ratio excludes "equal" and the medians are more than 5% and 0.1 ms apart. No word means no clear difference.');
+    '"slower" and "faster" compare with Rad UI. They appear only when the 99% interval of the ratio excludes "equal" and the medians are more than 5% and 0.1 ms apart. No word means no clear difference.');
 const runtimeTable = (metric) => {
     for (const [scenario, { steps }] of Object.entries(SCENARIOS)) {
         add(`**${SCENARIO_NAMES[scenario]}**`);
@@ -108,8 +118,10 @@ const runtimeTable = (metric) => {
     }
 };
 runtimeTable('work');
-const published = tally('radui-npm');
-add(`The two Rad UI builds run nearly the same code, so they show how far to trust the verdicts: they differ clearly in ${published.faster + published.slower} of ${timedSteps.length} steps.`);
+// Each library against itself: any clear difference between its odd and even rounds is noise.
+const half = (samples, rest) => samples.filter((_, index) => index % 2 === rest);
+const self = LIBRARIES.flatMap(({ id }) => timedSteps.map(([scenario, step]) => compare(half(blocks(scenario, id, step, 'work'), 0), half(blocks(scenario, id, step, 'work'), 1)).verdict));
+add(`How far to trust these verdicts: comparing each library's odd rounds with its own even rounds calls ${self.filter((verdict) => verdict !== 'tie').length} of ${self.length} steps different. Those would be false alarms.`);
 add('### Time until done');
 add('Time in ms from the state change until the result is on the page and, for Dialog, Menu and Select, has focus. It grows in frames of 16.7 ms when a library finishes in a later frame. This is closer to what a user waits for, but one frame more or less says little about the amount of work.');
 runtimeTable('ready');

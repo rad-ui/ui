@@ -6,7 +6,6 @@
 - **Base UI needs two options to match the others:** tabs that follow focus (`activateOnFocus`) and labels for the selected value (`items`).
 - **Radix renders a closed select's options** into a fragment outside the page, to know their labels. That is why mounting 1,000 options takes long there, and why typing on a closed select works.
 - **Accordion and tabs keep different things in the page while hidden:** some libraries keep empty panels, some remove them. `runtime.json` has the number of elements per step.
-- **Only Rad UI was measured from a local build.** The others come from npm. Its published version is measured next to it.
 - **The packages do different jobs.** `radix-ui`, `@base-ui/react`, `react-aria-components` and `@radui/ui` each install every component they have, so install size depends on how many there are. Rad UI's also has its CSS themes, which the bundles here don't import.
 - **Everything is unstyled.** Real styles add layout and animation time, which isn't measured. Animations are off (`prefers-reduced-motion`).
 - **State changes come from the app, not from clicks,** so that all libraries start from the same event. The time a library spends on the click itself isn't in the numbers.

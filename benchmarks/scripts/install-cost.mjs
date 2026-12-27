@@ -35,7 +35,7 @@ const audit = (cwd) => {
     }
 };
 
-const install = (dependencies) => {
+const install = (dependencies, own) => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'radui-install-'));
     try {
         fs.writeFileSync(path.join(cwd, 'package.json'), JSON.stringify({ name: 'consumer', version: '1.0.0', private: true, dependencies }));
@@ -44,7 +44,12 @@ const install = (dependencies) => {
         const packages = Object.entries(lock.packages)
             .filter(([location, info]) => location && !info.optional && !info.devOptional && fs.existsSync(path.join(cwd, location)))
             .map(([location, info]) => ({ name: location.split('node_modules/').pop(), location, version: info.version, scripts: Boolean(info.hasInstallScript) }));
-        return { packages, bytes: sizeOnDisk(path.join(cwd, 'node_modules')), audit: audit(cwd) };
+        return {
+            packages,
+            bytes: sizeOnDisk(path.join(cwd, 'node_modules')),
+            ownBytes: own ? sizeOnDisk(path.join(cwd, 'node_modules', own)) : 0,
+            audit: audit(cwd)
+        };
     } finally {
         fs.rmSync(cwd, { recursive: true, force: true });
     }
@@ -56,12 +61,14 @@ const inBaseline = new Set(baseline.packages.map(({ location }) => location));
 const results = {};
 for (const library of MEASURED) {
     const spec = library.local ? `file:${path.join(ROOT, '.local', 'radui-ui.tgz')}` : pkg.dependencies[library.install];
-    const { packages, bytes, audit: advisories } = install({ ...base, [library.install]: spec });
+    const { packages, bytes, ownBytes, audit: advisories } = install({ ...base, [library.install]: spec }, library.install);
     const added = packages.filter(({ location }) => !inBaseline.has(location));
     results[library.id] = {
         version: versionOf(library),
         packages: added.length,
         bytes: bytes - baseline.bytes,
+        // Of which the library's own folder.
+        ownBytes,
         installScripts: added.filter(({ scripts }) => scripts).map(({ name }) => name),
         audit: advisories,
         list: added.map(({ name, version }) => `${name}@${version}`).sort()

@@ -1,6 +1,6 @@
 name: Benchmarks
 
-# Results are only an artifact: nothing is committed, and no pull request is blocked by them.
+# Measures the versions pinned in benchmarks/package.json. Results are only an artifact: nothing is committed, and no pull request is blocked by them.
 on:
   workflow_dispatch:
   schedule:
@@ -31,21 +31,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            benchmarks/package-lock.json
-
-      - name: Build the library
-        run: |
-          npm ci
-          npm run build:rollup:process
+          cache-dependency-path: benchmarks/package-lock.json
 
       - name: Install the benchmarks
         working-directory: benchmarks
         run: |
           npm ci
           npx playwright install --with-deps chromium
-          npm run prepare:local
 
       - name: Test the statistics
         working-directory: benchmarks

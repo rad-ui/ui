@@ -15,18 +15,18 @@ export const LOCAL_CONSUMER = path.join(ROOT, '.local', 'consumer');
 
 export const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-/** Compared libraries. `src` is the fixture folder, `install` the packages a consumer installs. */
+/** Compared libraries, all from npm. `src` is the fixture folder, `install` the package a consumer installs. */
 export const LIBRARIES = [
-    { id: 'radui', name: 'Rad UI (this commit)', src: 'radui', local: true, install: '@radui/ui' },
+    { id: 'radui', name: 'Rad UI', src: 'radui', install: '@radui/ui' },
     { id: 'radix', name: 'Radix', src: 'radix', install: 'radix-ui' },
     { id: 'base-ui', name: 'Base UI', src: 'base-ui', install: '@base-ui/react' },
     { id: 'react-aria', name: 'React Aria Components', src: 'react-aria', install: 'react-aria-components' }
 ];
 
-/** The last published Rad UI, measured next to this checkout to show what the checkout changes. */
-export const PUBLISHED = { id: 'radui-npm', name: `Rad UI (npm ${pkg.dependencies['@radui/ui']})`, src: 'radui', install: '@radui/ui' };
+/** LOCAL=1 also measures the Rad UI in this checkout, to see what a change does before it is published. */
+export const LOCAL_BUILD = { id: 'radui-local', name: 'Rad UI (local build)', src: 'radui', local: true, install: '@radui/ui' };
 
-export const MEASURED = [...LIBRARIES, PUBLISHED];
+export const MEASURED = process.env.LOCAL ? [...LIBRARIES, LOCAL_BUILD] : LIBRARIES;
 
 export const COMPONENTS = ['accordion', 'checkbox', 'dialog', 'menu', 'select', 'switch', 'tabs', 'tooltip'];
 
@@ -36,7 +36,7 @@ export const versionOf = (library) => {
 };
 
 export const requireLocal = () => {
-    if (!fs.existsSync(path.join(LOCAL_CONSUMER, 'node_modules', '@radui', 'ui', 'package.json'))) {
+    if (MEASURED.includes(LOCAL_BUILD) && !fs.existsSync(path.join(LOCAL_CONSUMER, 'node_modules', '@radui', 'ui', 'package.json'))) {
         throw new Error('The local Rad UI build is missing. Run `npm run build:rollup:process` in the repo root, then `npm run prepare:local` here.');
     }
 };
@@ -78,7 +78,7 @@ const git = (...args) => {
     }
 };
 
-/** Identifies the packed build by its contents, so the report can tell that all results measured the same one. */
+/** Identifies the packed local build by its contents. */
 const buildHash = () => {
     const dist = path.join(LOCAL_CONSUMER, 'node_modules', '@radui', 'ui', 'dist');
     const hash = createHash('sha256');
@@ -92,10 +92,10 @@ const buildHash = () => {
 export const environment = () => ({
     date: new Date().toISOString(),
     commit: git('rev-parse', 'HEAD'),
-    // The last commit that changed what is built, and what was built from it.
-    libraryCommit: git('log', '-1', '--format=%H', '--', 'src', 'package.json', 'rollup.config.cjs'),
-    dirty: Boolean(git('status', '--porcelain', '--', 'src', 'package.json', 'rollup.config.cjs')),
-    build: buildHash(),
+    // What was measured. The report refuses results that don't agree on it.
+    versions: Object.fromEntries(MEASURED.map((library) => [library.id, library.local ? `${versionOf(library)} ${buildHash()}` : versionOf(library)])),
+    esbuild: pkg.dependencies.esbuild,
+    react: pkg.dependencies.react,
     node: process.version,
     os: `${os.type()} ${os.release()}`,
     cpu: os.cpus()[0]?.model ?? 'unknown',

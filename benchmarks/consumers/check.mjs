@@ -1,9 +1,8 @@
-// Installs a packed @radui/ui into fresh projects and uses it there: plain Node (CommonJS and
-// ES modules), TypeScript, Vite, and Next.js with the App Router, on React 18 and 19.
+// Installs @radui/ui into fresh projects and uses it there: plain Node (CommonJS and ES modules),
+// TypeScript, Vite, and Next.js with the App Router, on React 18 and 19.
 //
-//   node consumers/check.mjs                  this checkout (needs `npm run prepare:local`)
-//   node consumers/check.mjs --published      the npm version pinned in package.json, as a control
-//   node consumers/check.mjs --floating=0.27.16   with that version of @floating-ui/react
+//   node consumers/check.mjs            the npm version pinned in package.json
+//   LOCAL=1 node consumers/check.mjs    this checkout (needs `npm run prepare:local`)
 //   --react=18|19, --only=node,types,vite,next    run a part of it
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,9 +15,10 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/
 const parts = args.only ? args.only.split(',') : ['node', 'types', 'vite', 'next'];
 const reacts = args.react ? [args.react] : ['18', '19'];
 const port = Number(process.env.PORT ?? 8203);
-if (!args.published) requireLocal();
+const local = Boolean(process.env.LOCAL);
+requireLocal();
 
-const RADUI = args.published ? pkg.dependencies['@radui/ui'] : `file:${path.join(ROOT, '.local', 'radui-ui.tgz')}`;
+const RADUI = local ? `file:${path.join(ROOT, '.local', 'radui-ui.tgz')}` : pkg.dependencies['@radui/ui'];
 const VERSIONS = {
     18: { react: '18.3.1', 'react-dom': '18.3.1', '@types/react': '18.3.33', '@types/react-dom': '18.3.7', next: '14.2.35' },
     // Next 15 and later need React 19 for the App Router.
@@ -46,7 +46,7 @@ const tail = (text) => text.trim().split('\n').slice(-12).join('\n');
 const project = (react, { dependencies = {}, files, type }) => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'radui-consumer-'));
     const { next, ...reactVersions } = VERSIONS[react];
-    const all = { ...reactVersions, ...TOOLS, '@radui/ui': RADUI, '@floating-ui/react': args.floating ?? '0.27.20', ...dependencies };
+    const all = { ...reactVersions, ...TOOLS, '@radui/ui': RADUI, ...dependencies };
     for (const [file, contents] of Object.entries({ 'package.json': JSON.stringify({ name: 'consumer', private: true, type, dependencies: all }), ...files })) {
         fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
         fs.writeFileSync(path.join(cwd, file), contents);
@@ -55,7 +55,7 @@ const project = (react, { dependencies = {}, files, type }) => {
     const installed = run(cwd, 'npm', 'install', '--no-audit', '--no-fund', '--loglevel=error');
     if (!installed.ok) throw new Error(tail(installed.output));
     const lock = JSON.parse(fs.readFileSync(path.join(cwd, 'package-lock.json'), 'utf8')).packages;
-    for (const name of ['react', 'react-dom', '@floating-ui/react']) {
+    for (const name of ['react', 'react-dom']) {
         const copies = Object.keys(lock).filter((key) => key.endsWith(`node_modules/${name}`));
         report(`  one copy of ${name}`, copies.length === 1, copies.length === 1 ? lock[copies[0]].version : copies.join(', '));
     }
@@ -112,7 +112,6 @@ const usePage = async(url, { hydrated }) => {
         await check('dialog', async() => {
             await page.getByRole('button', { name: 'Open dialog' }).click();
             await page.getByRole('dialog', { name: 'Edit profile' }).waitFor();
-            console.log(`       Floating UI context seen by the app inside Dialog: ${await page.locator('[data-probe]').textContent()}`);
             await page.keyboard.press('Escape');
             await page.getByRole('dialog').waitFor({ state: 'detached' });
         });
@@ -183,7 +182,7 @@ const tsconfig = (compilerOptions, include) => JSON.stringify({
 });
 
 for (const react of reacts) {
-    console.log(`\n@radui/ui ${args.published ? `${RADUI} from npm` : 'packed from this checkout'}, React ${VERSIONS[react].react}`);
+    console.log(`\n@radui/ui ${local ? 'packed from this checkout' : `${RADUI} from npm`}, React ${VERSIONS[react].react}`);
 
     if (parts.includes('node') || parts.includes('types')) {
         const { cwd, remove } = project(react, {

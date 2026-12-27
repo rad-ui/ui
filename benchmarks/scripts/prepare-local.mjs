@@ -1,5 +1,5 @@
-// Packs this checkout the way npm would publish it, so the benchmarks measure the
-// files consumers get. Build the library first (`npm run build:rollup:process` in the repo root).
+// Packs this checkout the way npm would publish it, for LOCAL=1 (see README.md)
+// and the consumer checks. Build the library first (`npm run build:rollup:process` in the repo root).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

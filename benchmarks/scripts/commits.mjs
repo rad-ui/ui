@@ -2,7 +2,7 @@
 // Runs apart from the timings because the counter hooks into React.
 import { ARROW_PRESSES, beforeStep, runStep, SCENARIOS } from './scenarios.mjs';
 import { buildHarness, launch, openPage } from './browser.mjs';
-import { environment, MEASURED, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, requireLocal, writeResult } from './lib.mjs';
 
 requireLocal();
 
@@ -54,6 +54,5 @@ try {
 writeResult('commits', {
     environment: environment(),
     arrowPresses: ARROW_PRESSES,
-    versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
     results
 });

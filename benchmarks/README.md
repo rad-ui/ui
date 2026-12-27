@@ -5,24 +5,28 @@ Compares `@radui/ui` with Radix (`radix-ui`), Base UI (`@base-ui/react`) and Rea
 ## Run it
 
 ```bash
-# in the repo root
-npm install
-npm run build:rollup:process
-
-# here
 npm ci
 npx playwright install chromium   # or set CHROMIUM_PATH to a Chromium you have
-npm run prepare:local             # packs the build above the way npm would publish it
-npm run bench                     # everything, about an hour
+npm run bench                     # everything, about 45 minutes
 ```
 
 Each part also runs on its own: `npm run size`, `install-cost`, `commits`, `a11y`, `runtime`, then `npm run report`. `ROUNDS=2 npm run runtime` is a quick try, and its numbers are too noisy to publish. The file is written after each round, and `RESUME=1` goes on after an interruption. Close other programs before a real run.
 
 The [Benchmarks workflow](../.github/workflows/benchmarks.yml) runs every week and on demand. It uploads the results as an artifact and commits nothing. Timings from its shared machines vary from run to run, so compare libraries within one run, not runs with each other.
 
+### Measure a change before it is published
+
+By default Rad UI comes from npm, like the others. With `LOCAL=1` the build in this checkout is measured next to it, as one more column:
+
+```bash
+npm run build:rollup:process      # in the repo root, after npm install
+npm run prepare:local             # here: packs that build the way npm would publish it
+LOCAL=1 npm run bench
+```
+
 ## What is compared
 
-Rad UI is measured twice: packed from this checkout, and the last version from npm. Every library implements the same fixtures in `src/<library>/` with the same content, features and options, and no styles. The harness (`src/harness.tsx`) opens, updates and closes them through their controlled props, the same way for all.
+The exact versions are in `package.json`. Every library implements the same fixtures in `src/<library>/` with the same content, features and options, and no styles. The harness (`src/harness.tsx`) opens, updates and closes them through their controlled props, the same way for all.
 
 - **Size:** one esbuild setup for all, React left out, gzip level 9 and Brotli 11.
 - **Install:** a fresh `npm install` next to React. Dependencies aren't locked there, because users don't get a lockfile either, so this can change over time.
@@ -44,9 +48,9 @@ A failed check can be the test's fault, so each one was repeated by hand in Chro
 
 If a new version fails a check, look at the page before believing the script. `ONLY=select npm run a11y` runs one component without writing results.
 
-## Does the packed library work?
+## Does the package work in a real project?
 
-`npm run consumers` installs the packed build into fresh projects and uses it there: CommonJS and ES modules in Node, TypeScript, Vite, and Next.js with the App Router, on React 18 and 19. It takes about ten minutes. `-- --published` runs the npm version as a control, and `-- --floating=0.27.16` the oldest Floating UI that the package allows.
+`npm run consumers` installs Rad UI into fresh projects and uses it there: CommonJS and ES modules in Node, TypeScript, Vite, and Next.js with the App Router, on React 18 and 19. It takes about ten minutes. `LOCAL=1 npm run consumers` does it with the packed local build, which is worth doing before a change to the build is released.
 
 ## Update the versions
 

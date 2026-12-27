@@ -6,7 +6,7 @@
 // The `idle` step changes nothing: it shows what the measuring itself costs.
 import { beforeStep, runStep, SCENARIOS } from './scenarios.mjs';
 import { buildHarness, launch, openPage } from './browser.mjs';
-import { environment, MEASURED, readResult, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, readResult, requireLocal, writeResult } from './lib.mjs';
 import { createRandom, shuffle } from './stats.mjs';
 
 requireLocal();
@@ -22,9 +22,9 @@ const now = environment();
 // The file is written after every round. RESUME=1 goes on where it stopped, if everything is still the same.
 const previous = process.env.RESUME ? readResult('runtime') : null;
 if (previous) {
-    const same = (key) => previous.environment[key] === now[key];
-    if (!['build', 'cpu', 'node', 'machine'].every(same) || previous.settings.seed !== SEED) {
-        throw new Error('results/runtime.json is from another build, machine or seed. Run without RESUME to start over.');
+    const same = (key) => JSON.stringify(previous.environment[key]) === JSON.stringify(now[key]);
+    if (!['versions', 'react', 'cpu', 'node', 'machine'].every(same) || previous.settings.seed !== SEED) {
+        throw new Error('results/runtime.json is from other versions, another machine or another seed. Run without RESUME to start over.');
     }
 }
 const browser = await launch();
@@ -71,7 +71,6 @@ const runBlock = async(library, name, definition, script) => {
 const save = (rounds) => writeResult('runtime', {
     environment: { ...now, chromium },
     settings: { rounds, ...settings },
-    versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
     elements,
     samples
 });

@@ -18,8 +18,11 @@ const measure = async(library, entry) => {
     });
     const code = result.outputFiles[0].contents;
     const packages = {};
+    // Rad UI's files hold their own copy of Floating UI, in a chunk named after it.
+    let floatingUiCopy = 0;
     for (const [input, { bytesInOutput }] of Object.entries(Object.values(result.metafile.outputs)[0].inputs)) {
         if (!bytesInOutput) continue;
+        if (/@radui\/ui\/dist\/.*floating-ui/.test(input)) floatingUiCopy += bytesInOutput;
         const name = packageOf(path.posix.normalize(input));
         packages[name] = (packages[name] ?? 0) + bytesInOutput;
     }
@@ -27,6 +30,7 @@ const measure = async(library, entry) => {
         min: code.length,
         gzip: zlib.gzipSync(code, { level: 9 }).length,
         brotli: zlib.brotliCompressSync(code, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+        ...(floatingUiCopy && { floatingUiCopy }),
         packages: Object.fromEntries(Object.entries(packages).sort((a, b) => b[1] - a[1]))
     };
 };

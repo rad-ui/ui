@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { CheckFailed, COMPONENT_CHECKS, createTools } from './a11y-checks.mjs';
 import { buildPage, launch, openPage } from './browser.mjs';
-import { environment, MEASURED, requireLocal, versionOf, writeResult } from './lib.mjs';
+import { environment, MEASURED, requireLocal, writeResult } from './lib.mjs';
 
 requireLocal();
 
@@ -76,7 +76,6 @@ if (!only) {
     writeResult('a11y', {
         environment: environment(),
         axe: JSON.parse(fs.readFileSync(axePath.replace('axe.min.js', 'package.json'), 'utf8')).version,
-        versions: Object.fromEntries(MEASURED.map((library) => [library.id, versionOf(library)])),
         checklist: Object.fromEntries(Object.entries(COMPONENT_CHECKS).map(([component, { checks }]) => [component, checks.map(({ id, title, required, note }) => ({ id, title, required, note }))])),
         results
     });
