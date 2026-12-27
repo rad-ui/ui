@@ -1,0 +1,13 @@
+{
+  "1.3.0": {
+    "Theme": [
+      "A nested `Theme` does not inherit `classNamespace`. Pass `classNamespace=\"rad-ui\"` again, or everything inside it is unstyled."
+    ],
+    "Table": [
+      "`aria-label` on `Table.Root` lands on a wrapper without a role and names nothing. Name the table with `<caption>` as the first child of `Table.Root`, and give column headers `scope=\"col\"`."
+    ],
+    "Toast": [
+      "`Toast.Close` and `Toast.Action` don't get mouse clicks in Chromium, because a press starts a swipe. Pass them `onPointerDown={(event) => event.stopPropagation()}`; that needs your own `Toast.Root` markup, not `Toast.Toaster`."
+    ]
+  }
+}

@@ -16,6 +16,10 @@ Parts: `Table.Root`, `Table.Body`, `Table.Head`, `Table.Row`, `Table.Cell`, `Tab
 - Optional resizable columns, by drag or keyboard, with controlled or uncontrolled widths
 - Alignment per column and size and variant from the theme
 
+## Known issues in 1.3.0
+
+- `aria-label` on `Table.Root` lands on a wrapper without a role and names nothing. Name the table with `<caption>` as the first child of `Table.Root`, and give column headers `scope="col"`.
+
 ## Anatomy
 
 ```tsx

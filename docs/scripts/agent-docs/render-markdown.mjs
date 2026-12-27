@@ -49,6 +49,7 @@ export const renderComponent = (component, { version, baseUrl }) => {
         }[component.directUse]}`);
     }
     if (component.features.length) sections.push('## What it does', component.features.map((feature) => `- ${feature}`).join('\n'));
+    if (component.knownIssues?.length) sections.push(`## Known issues in ${version}`, component.knownIssues.map((issue) => `- ${issue}`).join('\n'));
     if (component.anatomy) sections.push('## Anatomy', fence(component.anatomy));
     if (component.example) sections.push('## Example', fence(component.example));
     sections.push('## API', ...component.parts.map(partSection));

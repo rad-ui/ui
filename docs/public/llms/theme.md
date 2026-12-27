@@ -16,6 +16,10 @@ import Theme from '@radui/ui/Theme'
 - classNamespace turns on generated class names such as rad-ui-button for the default stylesheet
 - Exposes its settings as data attributes on its container for your own CSS
 
+## Known issues in 1.3.0
+
+- A nested `Theme` does not inherit `classNamespace`. Pass `classNamespace="rad-ui"` again, or everything inside it is unstyled.
+
 ## Anatomy
 
 ```tsx
@@ -42,13 +46,13 @@ import Badge from "@radui/ui/Badge"
 const ThemeExample = () => {
     return (
         <div className="flex flex-col gap-6">
-            <Theme appearance="light" accentColor="blue">
+            <Theme classNamespace="rad-ui" appearance="light" accentColor="blue">
                 <div className="flex items-center gap-3 p-4 rounded-lg border">
                     <Badge color="blue">Light / Blue</Badge>
                     <Button color="blue">Button</Button>
                 </div>
             </Theme>
-            <Theme appearance="light" accentColor="green">
+            <Theme classNamespace="rad-ui" appearance="light" accentColor="green">
                 <div className="flex items-center gap-3 p-4 rounded-lg border">
                     <Badge color="green">Light / Green</Badge>
                     <Button color="green">Button</Button>

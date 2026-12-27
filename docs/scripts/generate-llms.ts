@@ -21,7 +21,9 @@ const BASE_URL = 'https://www.rad-ui.com';
 const publicDir = path.join(__dirname, '..', 'public');
 const { version } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'node_modules', '@radui', 'ui', 'package.json'), 'utf8'));
 
-const { reference, problems } = buildReference(componentList);
+// Keyed by version, so an entry disappears once the docs run on a release that fixes it.
+const knownIssues = JSON.parse(fs.readFileSync(path.join(__dirname, 'agent-docs', 'known-issues.json'), 'utf8'));
+const { reference, problems } = buildReference(componentList, knownIssues[version]);
 const isCheck = process.argv.includes('--check');
 if (problems.length) {
   // What the package doesn't accept is left out of the output either way, so a

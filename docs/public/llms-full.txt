@@ -14,13 +14,14 @@ Rad UI is an open-source React component library for teams building custom desig
 
 ## Rules
 Setup:
-- The optional theme needs both lines: `import '@radui/ui/themes/default.css'` once, and `<Theme classNamespace="rad-ui">` around the app. Without `classNamespace` the components emit no class names and the stylesheet matches nothing.
+- The optional theme needs both lines: `import '@radui/ui/themes/default.css'` once, and `<Theme classNamespace="rad-ui">` around the app. Without `classNamespace` the components emit no class names and the stylesheet matches nothing. Repeat it on nested `Theme`s.
 - `Theme` is dark unless you say otherwise. Pass `appearance="light"`, `"dark"` or `"system"`.
 - Import each component from its own path: `import Dialog from '@radui/ui/Dialog'`. Parts are properties: `Dialog.Root`, not `DialogRoot`.
 - In Next.js, a file that uses `Dialog.Root` and friends needs `'use client'`. In a Server Component use `import * as Dialog from '@radui/ui/Dialog'`: parts of the default import are undefined there.
 
 Composition:
 - Popups (Dialog, AlertDialog, Drawer, Popover, HoverCard, Select, Combobox, Autocomplete and the menus) put `Content` inside `Portal`. `Tooltip` has no Portal part; its Content portals itself. Dialogs also need an `Overlay` before the Content.
+- `Select` and `Combobox` triggers show an option's label only if they can see the items. When items come from your own component, pass `items` (`{ value, label }` pairs) to the Root, or the raw value shows until the list has been open.
 - `asChild` hands a part's behaviour to its single child element. The child must accept a ref and spread its props. Never nest a `Button` inside a `Trigger` without `asChild`: that is a button in a button.
 - Give every dialog a `Title`. Name icon-only buttons, and Select and Combobox triggers without a visible label, with `aria-label`.
 - Wrap form controls in `Field.Root` with `Field.Label`, `Field.Control`, `Field.Description` and `Field.Error`. That sets ids, `aria-describedby` and `aria-invalid`. `Field.Control asChild` turns a `TextField` into the control.
@@ -8142,6 +8143,10 @@ Parts: `Table.Root`, `Table.Body`, `Table.Head`, `Table.Row`, `Table.Cell`, `Tab
 - Optional resizable columns, by drag or keyboard, with controlled or uncontrolled widths
 - Alignment per column and size and variant from the theme
 
+### Known issues in 1.3.0
+
+- `aria-label` on `Table.Root` lands on a wrapper without a role and names nothing. Name the table with `<caption>` as the first child of `Table.Root`, and give column headers `scope="col"`.
+
 ### Anatomy
 
 ```tsx
@@ -8749,6 +8754,10 @@ import Theme from '@radui/ui/Theme'
 - classNamespace turns on generated class names such as rad-ui-button for the default stylesheet
 - Exposes its settings as data attributes on its container for your own CSS
 
+### Known issues in 1.3.0
+
+- A nested `Theme` does not inherit `classNamespace`. Pass `classNamespace="rad-ui"` again, or everything inside it is unstyled.
+
 ### Anatomy
 
 ```tsx
@@ -8775,13 +8784,13 @@ import Badge from "@radui/ui/Badge"
 const ThemeExample = () => {
     return (
         <div className="flex flex-col gap-6">
-            <Theme appearance="light" accentColor="blue">
+            <Theme classNamespace="rad-ui" appearance="light" accentColor="blue">
                 <div className="flex items-center gap-3 p-4 rounded-lg border">
                     <Badge color="blue">Light / Blue</Badge>
                     <Button color="blue">Button</Button>
                 </div>
             </Theme>
-            <Theme appearance="light" accentColor="green">
+            <Theme classNamespace="rad-ui" appearance="light" accentColor="green">
                 <div className="flex items-center gap-3 p-4 rounded-lg border">
                     <Badge color="green">Light / Green</Badge>
                     <Button color="green">Button</Button>
@@ -8825,6 +8834,10 @@ Parts: `Toast.Provider`, `Toast.Portal`, `Toast.Viewport`, `Toast.Root`, `Toast.
 - Timers pause while hovered or while the window is hidden
 - Announced politely through a live region; a hotkey moves focus to the stack
 - Anchored toasts attach to an element instead of the viewport corner
+
+### Known issues in 1.3.0
+
+- `Toast.Close` and `Toast.Action` don't get mouse clicks in Chromium, because a press starts a swipe. Pass them `onPointerDown={(event) => event.stopPropagation()}`; that needs your own `Toast.Root` markup, not `Toast.Toaster`.
 
 ### Anatomy
 

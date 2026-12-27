@@ -18,6 +18,10 @@ Parts: `Toast.Provider`, `Toast.Portal`, `Toast.Viewport`, `Toast.Root`, `Toast.
 - Announced politely through a live region; a hotkey moves focus to the stack
 - Anchored toasts attach to an element instead of the viewport corner
 
+## Known issues in 1.3.0
+
+- `Toast.Close` and `Toast.Action` don't get mouse clicks in Chromium, because a press starts a swipe. Pass them `onPointerDown={(event) => event.stopPropagation()}`; that needs your own `Toast.Root` markup, not `Toast.Toaster`.
+
 ## Anatomy
 
 ```tsx

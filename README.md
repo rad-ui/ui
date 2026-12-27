@@ -65,6 +65,12 @@ npm install @radui/ui
 
 Rad UI works with modern React setups and is friendly to tokens, CSS variables, and custom theming strategies.
 
+## Coding agents
+
+- `https://www.rad-ui.com/llms.txt` indexes a markdown reference for every component, generated from the published package.
+- `npx shadcn@latest add https://www.rad-ui.com/r/ui/<component>.json` adds a Rad UI component styled with Tailwind and shadcn/ui's tokens to your project.
+- [`evals/`](./evals/README.md) checks UI code written by any model against 24 tasks.
+
 ## Local development
 
 The repository has two primary workflows:

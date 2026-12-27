@@ -77,7 +77,7 @@ const collectTypes = (props, declarations) => {
     return Object.fromEntries(picked);
 };
 
-export const buildReference = (components) => {
+export const buildReference = (components, knownIssues = {}) => {
     const problems = [];
     const documented = new Map(components.map((component) => [component.name, component]));
 
@@ -129,6 +129,7 @@ export const buildReference = (components) => {
             url: `https://www.rad-ui.com/docs/components/${meta.slug}`,
             directUse,
             features: docs.features,
+            knownIssues: knownIssues[types.name],
             anatomy: docs.anatomy,
             example: docs.example,
             examplePath: docs.examplePath,
