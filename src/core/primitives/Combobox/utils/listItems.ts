@@ -48,7 +48,7 @@ export const useListItems = ({ items, itemValues, isItemDisabled, search, matche
     const all = React.useMemo(() => {
         if (!Array.isArray(items)) return null;
         const entries = items as unknown[];
-        const keys = itemValues.registerItems(entries.map((entry) => (isItemPair(entry) ? entry.value : entry)), latestRef.current.selectedKeys);
+        const keys = itemValues.registerItems(entries, latestRef.current.selectedKeys);
         const labels = entries.map((entry, index) => (isItemPair(entry) ? entry.label : itemValues.labelOf(keys[index]) ?? keys[index]));
         const isDisabled = latestRef.current.isItemDisabled ?? ((entry: unknown) => isItemPair(entry) && entry.disabled === true);
         const labelByKey = new Map<string, string>();
