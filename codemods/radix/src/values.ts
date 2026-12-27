@@ -1,4 +1,4 @@
-import { ArrowFunction, FunctionExpression, JsxAttribute, JsxOpeningElement, JsxSelfClosingElement, Node, SyntaxKind } from 'ts-morph';
+import { ArrowFunction, FunctionExpression, JsxAttribute, JsxOpeningElement, JsxSelfClosingElement, Node } from 'ts-morph';
 import type { Edits } from './edits.ts';
 import type { ValueTransform } from './mapping.ts';
 
@@ -46,11 +46,6 @@ const wrapCallback = ({ attribute, edits }: ValueContext, argument: string) => {
     const bare = inlineFunction(value) !== null;
     edits.insert(value.getStart(), '(value) => (');
     edits.insert(value.getEnd(), `)${bare ? '' : '?.'}(${argument})`);
-};
-
-const isPreventDefault = (node: Node, name: string | undefined) => {
-    const call = Node.isExpressionStatement(node) ? node.getExpression() : node;
-    return Node.isCallExpression(call) && call.getExpression().getText() === `${name}.preventDefault`;
 };
 
 /** Drops an explicit parameter type, so the prop's own type applies. */
@@ -104,46 +99,6 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
         const value = valueOf(context.attribute)?.getText();
         if (value === undefined || value === 'true') context.remove();
         else context.todo('`loop` is a prop of the Root in Rad UI');
-    },
-
-    /** Popover decides the first focus with `initialFocus`; `preventDefault()` in the event can't stop it. */
-    openAutoFocus(context) {
-        const { attribute, edits } = context;
-        const fn = inlineFunction(valueOf(attribute));
-        const event = fn?.getParameters()[0]?.getName();
-        if (fn && event) {
-            const body = fn.getBody();
-            const statements = Node.isBlock(body) ? body.getStatements() : [body];
-            const prevented = statements.some((statement) => isPreventDefault(statement, event));
-            if (prevented && statements.length === 1) {
-                edits.replace(attribute.getStart(), attribute.getEnd(), 'initialFocus={false}');
-                return;
-            }
-            untypeParameter(fn, edits);
-            if (prevented) {
-                edits.insert(attribute.getStart(), 'initialFocus={false} ');
-                return;
-            }
-            if (!fn.getText().includes('preventDefault')) return;
-        }
-        context.warn('if this handler calls `preventDefault()`, also set `initialFocus={false}`: Rad UI\'s Popover moves focus on its own');
-    },
-
-    /** Radix hands over a CustomEvent; Rad UI an object with the DOM event in `originalEvent`. */
-    outsideEvent({ attribute, edits }) {
-        const fn = inlineFunction(valueOf(attribute));
-        const event = fn?.getParameters()[0]?.getNameNode();
-        if (!fn || !event || !Node.isIdentifier(event)) return;
-        untypeParameter(fn, edits);
-        for (const access of fn.getDescendantsOfKind(SyntaxKind.PropertyAccessExpression)) {
-            if (access.getExpression().getText() !== event.getText()) continue;
-            const parent = access.getParent();
-            if (access.getName() === 'detail' && Node.isPropertyAccessExpression(parent) && parent.getName() === 'originalEvent') {
-                edits.replace(parent.getStart(), parent.getEnd(), `${event.getText()}.originalEvent`);
-            } else if (access.getName() === 'target') {
-                edits.replace(access.getStart(), access.getEnd(), `${event.getText()}.originalEvent.target`);
-            }
-        }
     },
 
     /** Radix passes a DOM Event, Rad UI the React click event. Both keep the menu open on `preventDefault()`. */

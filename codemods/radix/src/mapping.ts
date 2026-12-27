@@ -21,8 +21,6 @@ export type ValueTransform =
     | 'sliderValue'
     | 'stickyBoolean'
     | 'loopTrue'
-    | 'openAutoFocus'
-    | 'outsideEvent'
     | 'menuSelect'
     | 'numericPadding'
     | 'asChildUnsupported';
@@ -66,8 +64,8 @@ export type Primitive = {
     parts: Record<string, Part>;
     /** Radix type name to Rad UI type name. Others become `ComponentPropsWithoutRef<typeof Part>`. */
     types: Record<string, string>;
-    /** Radix types without a counterpart, written out. */
-    inlineTypes?: Record<string, string>;
+    /** Radix types without a counterpart, written out. `part` gives the props type of a part. */
+    inlineTypes?: Record<string, (part: (name: string) => string) => string>;
     /** Rad UI's Root also takes a function as `children`, which code typed from Radix can't render. */
     functionChildren?: boolean;
     /** Differences to tell people about when this primitive is migrated. */
@@ -83,12 +81,6 @@ const value = (transform: ValueTransform): PropRule => ({ kind: 'value', transfo
 
 const NO_AS_CHILD: Record<string, PropRule> = { asChild: value('asChildUnsupported') };
 
-const OUTSIDE_EVENTS: Record<string, PropRule> = {
-    onPointerDownOutside: value('outsideEvent'),
-    onFocusOutside: value('outsideEvent'),
-    onInteractOutside: value('outsideEvent')
-};
-
 const DEFER = { deferPointerDownOutside: drop('Rad UI decides on pointerdown') };
 
 /** Radix positioning options that Floating UI handles by itself in Rad UI. */
@@ -100,11 +92,10 @@ const POPPER_NOOPS: Record<string, PropRule> = {
 const NO_HIDE = todo('Rad UI has no `hideWhenDetached` on this part');
 const ON_ROOT = (name: string) => todo(`\`${name}\` is a prop of the Root in Rad UI`);
 
-const DIALOG_CONTENT: Part = part('Content', { props: { ...OUTSIDE_EVENTS, ...DEFER } });
+const DIALOG_CONTENT: Part = part('Content', { props: DEFER });
 
 const MENU_CONTENT_PROPS: Record<string, PropRule> = {
     ...POPPER_NOOPS,
-    ...OUTSIDE_EVENTS,
     ...NO_AS_CHILD,
     hideWhenDetached: NO_HIDE,
     sticky: value('stickyBoolean'),
@@ -149,12 +140,14 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'Accordion',
         parts: { ...same('Item', 'Header', 'Trigger'), Root: part('Root', { props: { onValueChange: value('accordionValue') } }), Content: part('Content', { sizeVariable: '--rad-accordion-content-height' }) },
         types: {
-            AccordionSingleProps: 'AccordionRootProps',
-            AccordionMultipleProps: 'AccordionRootProps',
             AccordionItemProps: 'AccordionItemProps',
             AccordionHeaderProps: 'AccordionHeaderProps',
             AccordionTriggerProps: 'AccordionTriggerProps',
             AccordionContentProps: 'AccordionContentProps'
+        },
+        inlineTypes: {
+            AccordionSingleProps: (part) => `Extract<${part('Root')}, { type?: "single" }>`,
+            AccordionMultipleProps: (part) => `Extract<${part('Root')}, { type: "multiple" }>`
         }
     },
     AlertDialog: {
@@ -182,7 +175,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'Checkbox',
         parts: { Root: part('Root'), Indicator: part('Indicator', { props: NO_AS_CHILD }) },
         types: { CheckboxProps: 'CheckboxRootProps', CheckboxIndicatorProps: 'CheckboxIndicatorProps' },
-        inlineTypes: { CheckedState: 'boolean | "indeterminate"' }
+        inlineTypes: { CheckedState: () => 'boolean | "indeterminate"' }
     },
     Collapsible: {
         component: 'Collapsible',
@@ -332,7 +325,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
             Portal: part('Portal', { noDom: true }),
             Content: part('Content', {
                 defaults: [{ name: 'initialFocus' }],
-                props: { ...POPPER_NOOPS, ...OUTSIDE_EVENTS, ...DEFER, onOpenAutoFocus: value('openAutoFocus'), loopFocus: drop('Rad UI always loops') }
+                props: { ...POPPER_NOOPS, ...DEFER, loopFocus: drop('Rad UI always loops') }
             })
         },
         types: { PopoverProps: 'PopoverRootProps', PopoverContentProps: 'PopoverContentProps', PopoverTriggerProps: 'PopoverTriggerProps', PopoverAnchorProps: 'PopoverAnchorProps' }

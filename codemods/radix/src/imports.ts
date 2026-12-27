@@ -85,10 +85,15 @@ export const rewriteImport = (
 /** The Rad UI type for a Radix one, given how the file refers to the component. */
 export const typeText = (primitive: string, member: string, reference: { namespace: string | null; part: (part: string) => string }, react: string): string | null => {
     const { inlineTypes, types } = PRIMITIVES[primitive];
-    if (inlineTypes?.[member]) return `(${inlineTypes[member]})`;
+    const propsOf = (part: string) => {
+        const { target } = PRIMITIVES[primitive].parts[part];
+        return `${react}.ComponentPropsWithoutRef<${target.kind === 'element' ? `"${target.tag}"` : `typeof ${reference.part(part)}`}>`;
+    };
+    if (inlineTypes?.[member]) {
+        const text = inlineTypes[member](propsOf);
+        return text.includes('|') ? `(${text})` : text;
+    }
     if (types[member] && reference.namespace && !isSingle(primitive)) return `${reference.namespace}.${types[member]}`;
     const part = typePart(primitive, member) ?? (types[member] ? 'Root' : null);
-    if (!part) return null;
-    const { target } = PRIMITIVES[primitive].parts[part];
-    return `${react}.ComponentPropsWithoutRef<${target.kind === 'element' ? `"${target.tag}"` : `typeof ${reference.part(part)}`}>`;
+    return part && propsOf(part);
 };

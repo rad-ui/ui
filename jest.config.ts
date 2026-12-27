@@ -9,6 +9,8 @@ const config: Config = {
         '/dist/',
         '/coverage/',
         '/docs/',
+        // Its own package, with its own test runner.
+        '/codemods/',
         '/\\.worktrees/'
     ],
     moduleNameMapper: {
