@@ -1,3 +1,5 @@
+"use client";
+
 import Text from '@radui/ui/Text';
 import Separator from '@radui/ui/Separator';
 

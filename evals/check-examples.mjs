@@ -59,6 +59,12 @@ const fragments = values.only ? [] : walk(path.join(repoRoot, 'docs', 'app'))
     .filter((file) => /\.mdx$|codeusage\.js$|app\/page\.tsx$/i.test(file))
     .flatMap(readFragments);
 
+/** The first `Tooltip.Root` whose `Tooltip` is a default import, in a file that isn't a client component. */
+const usesPartsOnTheServer = (code) => /^\s*['"]use client['"]/.test(code)
+    ? null
+    : [...code.matchAll(/import (\w+)(?:, \{[^}]*\})? from ['"]@radui\/ui\//g)]
+        .map(([, name]) => code.match(new RegExp(`<(${name}\\.\\w+)`))?.[1]).find(Boolean);
+
 usePreinstalledChromium();
 const workspace = createWorkspace(values.against);
 const browser = await launch();
@@ -83,6 +89,10 @@ try {
 
     for (const [example, copy] of copies) {
         const problems = typeErrors.get(copy).map((problem) => `types: ${problem}`);
+        if (!/anatomy/i.test(example)) {
+            const part = usesPartsOnTheServer(fs.readFileSync(copy, 'utf8'));
+            if (part) problems.push(`needs "use client": in a Server Component ${part} is undefined`);
+        }
         if (!TYPES_ONLY.has(example)) {
             const isAnatomy = /anatomy/i.test(example);
             try {
