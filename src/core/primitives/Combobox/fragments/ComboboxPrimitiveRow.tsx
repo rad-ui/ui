@@ -35,7 +35,7 @@ const ComboboxPrimitiveRow = React.forwardRef<HTMLDivElement, ComboboxPrimitiveR
                 role="row"
                 aria-rowindex={index === undefined ? undefined : index + 1}
                 {...props}
-                style={{ display: isHidden ? 'none' : undefined, ...style }}
+                style={isHidden ? { ...style, display: 'none' } : style}
             />
         </ComboboxRowContext.Provider>
     );

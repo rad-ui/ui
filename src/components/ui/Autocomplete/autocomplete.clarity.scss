@@ -58,8 +58,10 @@
     }
 
     // An empty filter leaves nothing to show; drop the empty panel unless an
-    // Empty message is showing.
-    &:not(:has([role="option"]:not([style*="display: none"]), [data-empty])) {
+    // Empty message is showing. A virtualizer has to measure the panel before it renders
+    // any option, so a virtualized list says itself whether it's empty.
+    &:not([data-virtualized], :has(:is([role="option"], [role="gridcell"]):not([style*="display: none"]), [data-empty])),
+    &[data-virtualized][data-empty]:not(:has([data-empty])) {
         display: none;
     }
 }

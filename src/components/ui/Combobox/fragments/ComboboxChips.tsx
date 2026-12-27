@@ -27,6 +27,10 @@ export type ComboboxChipsProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'ch
     getRemoveLabel?: (label: string) => string;
 };
 
+const defaultGetRemoveLabel = (label: string) => `Remove ${label}`;
+
+const isChipPart = (node: React.ReactNode) => React.isValidElement(node) && node.type === ComboboxChip;
+
 /**
  * The selected values of a `multiple` Combobox as removable chips. Place it
  * next to the trigger; it renders nothing while no value is selected.
@@ -34,10 +38,6 @@ export type ComboboxChipsProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'ch
  * Delete removes the focused chip. Focus then goes to the next chip, or to the
  * trigger once none are left.
  */
-const defaultGetRemoveLabel = (label: string) => `Remove ${label}`;
-
-const isChipPart = (node: React.ReactNode) => React.isValidElement(node) && node.type === ComboboxChip;
-
 const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>(({
     className,
     children,

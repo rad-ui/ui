@@ -194,6 +194,28 @@ describe('Combobox virtualized', () => {
         await expectActive(search, 'Person 8000');
     });
 
+    test('an option keeps its own handlers', async() => {
+        const calls: string[] = [];
+        const onValueChange = jest.fn();
+        const user = userEvent.setup();
+        render(
+            <Combobox.Root virtualized items={['a', 'b']} onValueChange={onValueChange}>
+                <Combobox.Trigger aria-label="Letter" />
+                <Combobox.Portal><Combobox.Content>
+                    <Combobox.Search aria-label="Search" />
+                    <Combobox.Item value="b" onClick={() => calls.push('click')} onMouseMove={() => calls.push('move')} onMouseDown={() => calls.push('down')}>b</Combobox.Item>
+                </Combobox.Content></Combobox.Portal>
+            </Combobox.Root>
+        );
+        await user.click(screen.getByRole('combobox', { name: 'Letter' }));
+        const search = await screen.findByRole('combobox', { name: 'Search' });
+        await user.hover(screen.getByRole('option', { name: 'b' }));
+        await expectActive(search, 'b');
+        await user.click(screen.getByRole('option', { name: 'b' }));
+        expect(calls).toEqual(expect.arrayContaining(['move', 'down', 'click']));
+        expect(onValueChange).toHaveBeenLastCalledWith('b');
+    });
+
     test('keys skip disabled entries that are not rendered', async() => {
         const { user, search } = await openPeople({ isItemDisabled: (person: Person) => person.id === 0 || person.id > 9990 });
         await expectActive(search, 'Person 1');
@@ -288,12 +310,18 @@ describe('Autocomplete virtualized', () => {
         );
         const input = screen.getByRole('combobox', { name: 'Word' });
         await user.type(input, 'word 99');
+        // For styles that hide an empty popup: options can't tell, as none render before it's measured.
+        const popup = () => screen.getByRole('listbox', { hidden: true }).closest('[data-slot="autocomplete-content"]');
+        expect(popup()).toHaveAttribute('data-virtualized', '');
+        expect(popup()).not.toHaveAttribute('data-empty');
         await user.keyboard('{ArrowDown>60/}');
         await expectActive(input, 'Word 9948');
         expect(input).toHaveValue('Word 9948');
         await user.keyboard('{Enter}');
         expect(input).toHaveValue('Word 9948');
         expect(input).toHaveFocus();
+        await user.type(input, 'zzz');
+        expect(popup()).toHaveAttribute('data-empty', '');
     });
 });
 

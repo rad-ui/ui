@@ -10,6 +10,7 @@ import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
 import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
 import { ComboboxRowContext } from '../contexts/ComboboxRowContext';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;
@@ -26,7 +27,7 @@ export interface ComboboxPrimitiveItemProps {
 const ComboboxPrimitiveItem = React.forwardRef<
     React.ElementRef<typeof Primitive.div>,
     ComboboxPrimitiveItemProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
->(({ children, value: itemValue, label, index: indexProp, disabled: disabledProp, className, ...props }, forwardedRef) => {
+>(({ children, value: itemValue, label, index: indexProp, disabled: disabledProp, className, style, onClick, onKeyDown, ...props }, forwardedRef) => {
     const context = useContext(ComboboxItemContext);
 
     if (!context) {
@@ -180,12 +181,13 @@ const ComboboxPrimitiveItem = React.forwardRef<
     // Focus belongs to the search input or the list, which points at the options. Pressing one would
     // move focus onto it (Floating UI's click handler does too), where typing goes nowhere and focus
     // is lost once the option unmounts.
-    const keepFocusProps = usesVirtualFocus
-        ? {
-            onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
-            onClick: (event: React.MouseEvent) => !disabled && handleSelect(index, event.nativeEvent)
-        }
-        : undefined;
+    const handleClick = composeEventHandlers(onClick, (event: React.MouseEvent<HTMLDivElement>) => {
+        if (!disabled) handleSelect(index, event.nativeEvent);
+    });
+    const keepFocusProps = usesVirtualFocus && {
+        onMouseDown: composeEventHandlers(props.onMouseDown, (event: React.MouseEvent) => event.preventDefault()),
+        onClick: handleClick
+    };
 
     return (
         <Primitive.div
@@ -193,7 +195,8 @@ const ComboboxPrimitiveItem = React.forwardRef<
             id={itemId}
             role={grid ? 'gridcell' : 'option'}
             className={className}
-            style={{ display: isHidden ? 'none' : undefined, ...props.style }}
+            // Last, so an item with its own `display` is still hidden when the search filters it out.
+            style={isHidden ? { ...style, display: 'none' } : style}
             data-value={value}
             data-label={itemLabel}
             data-active={isActive}
@@ -204,13 +207,21 @@ const ComboboxPrimitiveItem = React.forwardRef<
             aria-posinset={virtualItems && !grid && !isHidden ? index + 1 : undefined}
             aria-colindex={grid && columns && virtualItems && !isHidden ? index % columns + 1 : undefined}
             {...getItemProps({
+                ...props,
                 tabIndex: itemTabIndex,
+                // Around Floating UI's own handler, which highlights the option.
                 ...(isVirtual && {
-                    onMouseMoveCapture: () => { isPointerMoveRef.current = true; },
-                    onMouseMove: () => { isPointerMoveRef.current = false; }
+                    onMouseMoveCapture: (event: React.MouseEvent<HTMLDivElement>) => {
+                        isPointerMoveRef.current = true;
+                        props.onMouseMoveCapture?.(event);
+                    },
+                    onMouseMove: (event: React.MouseEvent<HTMLDivElement>) => {
+                        isPointerMoveRef.current = false;
+                        props.onMouseMove?.(event);
+                    }
                 }),
-                onClick: (event: React.MouseEvent) => !disabled && handleSelect(index, event.nativeEvent),
-                onKeyDown: (event: React.KeyboardEvent) => {
+                onClick: handleClick,
+                onKeyDown: composeEventHandlers(onKeyDown, (event: React.KeyboardEvent<HTMLDivElement>) => {
                     if (disabled) return;
                     if (event.key === KEYBOARD_KEYS.ENTER) {
                         event.preventDefault();
@@ -221,11 +232,9 @@ const ComboboxPrimitiveItem = React.forwardRef<
                         event.preventDefault();
                         handleSelect(index, event.nativeEvent);
                     }
-                }
+                })
             })}
             {...keepFocusProps}
-            {...props}
-            tabIndex={itemTabIndex}
         >
             <ComboboxItemStateContext.Provider value={itemState}>
                 {children}

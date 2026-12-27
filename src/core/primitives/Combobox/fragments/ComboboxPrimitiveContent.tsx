@@ -157,6 +157,13 @@ const ComboboxPrimitiveContent = React.forwardRef<
         : [];
     const listChildren = hasSearchPart ? childArray.filter((child) => !isSearchPart(child)) : [];
 
+    // A virtualizer renders no options until it has measured the popup, so an empty popup can't be told
+    // by its options; styles that hide one need these.
+    const virtualizedData = virtualItems && {
+        'data-virtualized': '',
+        'data-empty': virtualItems.count === 0 ? '' : undefined
+    };
+
     const floatingProps = (getFloatingProps as (userProps?: Record<string, unknown>) => Record<string, unknown>)({
         ...props,
         onKeyDownCapture: handleContainerKeyDownCapture,
@@ -176,6 +183,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
         },
         dir,
         ...stateData(isOpen ? 'open' : 'closed'),
+        ...virtualizedData,
         'data-side': placementState.side,
         'data-align': placementState.align,
         'data-positioned': isPositioned ? '' : undefined
@@ -211,6 +219,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
             dir,
             ...stateData('open'),
             'data-inline': '',
+            ...virtualizedData,
             onKeyDown: popupProps.onKeyDown,
             onKeyDownCapture: handleContainerKeyDownCapture,
             onPointerMove: popupProps.onPointerMove

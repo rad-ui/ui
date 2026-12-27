@@ -5,7 +5,7 @@ import type Combobox from '../Combobox';
 type ListParts = Pick<typeof Combobox, 'Item' | 'useFilteredItems' | 'useScrollToHighlighted'>;
 
 /** The rows in view of a `virtualized` Combobox, Select or Autocomplete, with TanStack Virtual. */
-export const VirtualRows = ({ parts, height = 260, rowHeight = 32 }: { parts: ListParts; height?: number; rowHeight?: number }) => {
+export const VirtualRows = ({ parts, height = 232, rowHeight = 32 }: { parts: ListParts; height?: number; rowHeight?: number }) => {
     const items = parts.useFilteredItems<string>();
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const virtualizer = useVirtualizer({
