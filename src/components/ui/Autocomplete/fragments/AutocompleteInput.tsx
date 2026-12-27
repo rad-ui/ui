@@ -56,8 +56,7 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
 
     // With autoHighlight, highlight the first visible suggestion as the text narrows the list
     // ('always': also with no text). Otherwise nothing is highlighted until the arrow keys move.
-    // A layout effect, so an Enter that is already waiting finds the new highlight.
-    useLayoutEffect(() => {
+    React.useEffect(() => {
         if (!isOpen) return;
         if (!autoHighlight || (autoHighlight !== 'always' && !search)) {
             setActiveIndex(null);
@@ -67,6 +66,12 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         // Virtualized options come and go as the list scrolls, so `disabledIndices` changes without the list changing.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, search, hiddenIndices, virtualItems ? virtualItems.keys : disabledIndices, elementsRef, setActiveIndex, autoHighlight]);
+    // Also before the browser hands over the next key: an Enter that waited while a long list filtered
+    // would find the old highlight.
+    useLayoutEffect(() => {
+        if (isOpen && autoHighlight && search) setActiveIndex(getFirstAvailableIndex());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
 
     // `both` / `inline`: the highlighted suggestion previews in the input without changing the text.
     const previewsInline = mode === 'both' || mode === 'inline';

@@ -59,10 +59,9 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     }, [setHasSearch, setActiveIndex, setSearch]);
 
     // Keep the highlight on the first visible, enabled option as the query narrows the list,
-    // so Enter always acts on something the user can see. A layout effect, so an Enter that is already
-    // waiting while a long list filters finds the new highlight.
+    // so Enter always acts on something the user can see.
     const isFirstRender = React.useRef(true);
-    useLayoutEffect(() => {
+    React.useEffect(() => {
         if (isFirstRender.current) {
             isFirstRender.current = false;
             return;
@@ -71,6 +70,12 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         // Virtualized options come and go as the list scrolls, so `disabledIndices` changes without the list changing.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, hiddenIndices, virtualItems ? virtualItems.keys : disabledIndices, elementsRef, setActiveIndex]);
+    // Also before the browser hands over the next key: an Enter that waited while a long list filtered
+    // would find the old highlight. (Opening the list resets the highlight after this one.)
+    useLayoutEffect(() => {
+        if (search) setActiveIndex(getFirstAvailableIndex());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (activeIndex !== null && event.key === KEYBOARD_KEYS.ENTER) {
