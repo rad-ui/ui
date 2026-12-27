@@ -2,7 +2,7 @@ import { JsxAttribute, JsxOpeningElement, JsxSelfClosingElement, Node, SyntaxKin
 import { Analysis, componentFunction, FileAnalysis, topLevelValues, ownProps, Resolved } from './analyze.ts';
 import { Edits } from './edits.ts';
 import { ExtraImports, isSingle, rewriteImport, typeText } from './imports.ts';
-import { DefaultProp, MANUAL_TEXT, Part, partName, PRIMITIVES, TEXT_RULES } from './mapping.ts';
+import { DefaultProp, MANUAL_TEXT, Orientation, Part, partName, PRIMITIVES, Style, TEXT_RULES } from './mapping.ts';
 import { staticAttribute, VALUE_TRANSFORMS } from './values.ts';
 
 type JsxOpening = JsxOpeningElement | JsxSelfClosingElement;
@@ -24,7 +24,6 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     const { usages } = file.usages();
     const typescript = /\.[cm]?tsx?$/.test(file.path);
     const isBlocked = (primitive: string) => analysis.isBlocked(primitive);
-    const keepsDeclared = (name: string) => analysis.usesLibraryKeyframes(file.path, `${name}-down`);
     const addTodo = (node: Node, message: string, primitive: string | null) => {
         todos.push({ file: file.path, line: node.getStartLineNumber(), message, primitive });
         return `${TODO} ${message.replaceAll('*/', '* /')}`;
@@ -157,7 +156,6 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             return;
         }
         if (!wrapper && name === 'className' && part.dropClasses) dropClasses(attribute, part.dropClasses);
-        if (!wrapper && name === 'className' && part.sizeVariable) animationBridge(attribute, part.sizeVariable);
         const rule = part.props?.[name];
         if (!rule || wrapper?.own.has(name)) return;
         if (rule.kind === 'rename') {
@@ -196,20 +194,6 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         }
     }
 
-    /**
-     * `tw-animate-css` and `tailwindcss-animate` read Radix's height variable in their own keyframes,
-     * which this tool can't change. Hand them Rad UI's height under that name.
-     */
-    function animationBridge(attribute: JsxAttribute, variable: string) {
-        for (const literal of stringsIn(attribute)) {
-            const names = new Set([...literal.getLiteralText().matchAll(/\banimate-(accordion|collapsible)-(?:down|up)\b/g)].map((match) => match[1]));
-            for (const name of names) {
-                if (literal.getLiteralText().includes(`[--radix-${name}-content-height:`) || !analysis.usesLibraryKeyframes(file.path, `${name}-down`)) continue;
-                edits.insert(literal.getStart() + 1, `[--radix-${name}-content-height:var(${variable})] `);
-            }
-        }
-    }
-
     /** Writes out the Radix defaults that Rad UI doesn't share. Before the other props, so a spread still wins. */
     function addDefaults(element: JsxOpening, part: Part, primitive: string) {
         const present = new Set(element.getAttributes().flatMap((attribute) => {
@@ -221,7 +205,8 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         const missing = (entry: DefaultProp) => !present.has(entry.name) && !entry.unless?.some((name) => present.has(name));
         const text = (part.defaults ?? []).filter(missing)
             .map(({ name, value }) => value === undefined ? name : `${name}=${value.startsWith('"') ? value : `{${value}}`}`);
-        const style = part.style && addStyle(element, part.style, primitive);
+        const ownStyle = typeof part.style === 'function' ? part.style(orientationOf(element)) : part.style;
+        const style = ownStyle && addStyle(element, ownStyle, primitive);
         if (style) text.push(style);
         if (text.length === 0) return;
 
@@ -234,8 +219,22 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         edits.insert(end, text.map((entry) => `${separator}${entry}`).join(''));
     }
 
-    function addStyle(element: JsxOpening, style: Record<string, string>, primitive: string): string | null {
-        const properties = Object.entries(style).map(([name, value]) => `${name}: "${value}"`).join(', ');
+    function orientationOf(element: JsxOpening): Orientation {
+        const attribute = element.getAttribute('orientation');
+        if (!attribute || !Node.isJsxAttribute(attribute)) {
+            const spread = element.getAttributes().find(Node.isJsxSpreadAttribute);
+            const text = spread && addTodo(element, 'this positions a vertical scrollbar; if `orientation` can be horizontal here, use `left: 0` instead of `top: 0` for it', 'ScrollArea');
+            if (text) edits.insert(element.getTagNameNode().getEnd(), ` /* ${text} */`);
+            return null;
+        }
+        const value = staticAttribute(element, 'orientation');
+        const initializer = attribute.getInitializer();
+        const expression = Node.isJsxExpression(initializer) ? initializer.getExpression() : undefined;
+        return value ? { value } : expression ? { expression: Node.isIdentifier(expression) || Node.isPropertyAccessExpression(expression) ? expression.getText() : `(${expression.getText()})` } : null;
+    }
+
+    function addStyle(element: JsxOpening, style: Style, primitive: string): string | null {
+        const properties = Object.entries(style).map(([name, value]) => `${name}: ${typeof value === 'number' ? value : `"${value}"`}`).join(', ');
         const attribute = element.getAttribute('style');
         if (!attribute || !Node.isJsxAttribute(attribute)) return `style={{ ${properties} }}`;
         const object = attribute.getFirstDescendantByKind(SyntaxKind.ObjectLiteralExpression);
@@ -398,12 +397,12 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     function renameText(text: string): string {
-        return replaceTextIn(text, isBlocked, keepsDeclared).text;
+        return replaceTextIn(text, isBlocked).text;
     }
 
     /** CSS variables and state values inside class names and styles. */
     function replaceText() {
-        for (const { start, end, text } of replaceTextIn(before, isBlocked, keepsDeclared).matches) edits.replace(start, end, text);
+        for (const { start, end, text } of replaceTextIn(before, isBlocked).matches) edits.replace(start, end, text);
         const seen = new Set<Node>();
         for (const match of before.matchAll(MANUAL_TEXT)) {
             const node = source.getDescendantAtPos(match.index);
@@ -452,23 +451,14 @@ const stringsIn = (node: Node) => [
 
 type TextMatch = { start: number; end: number; text: string };
 
-/**
- * Applies the text rules for the primitives that are being moved. Where a height variable is set, not
- * read, it is for someone's keyframes: `keepsDeclared` says whether those are out of reach.
- */
-export const replaceTextIn = (
-    source: string,
-    isBlocked: (primitive: string) => boolean,
-    keepsDeclared: (name: string) => boolean
-): { text: string; matches: TextMatch[] } => {
+/** Applies the text rules for the primitives that are being moved. */
+export const replaceTextIn = (source: string, isBlocked: (primitive: string) => boolean): { text: string; matches: TextMatch[] } => {
     const edits = new Edits();
     const matches: TextMatch[] = [];
     for (const { pattern, replace, primitive } of TEXT_RULES) {
         for (const match of source.matchAll(pattern)) {
             const owner = primitive(match);
             if (owner !== 'Popper' && isBlocked(owner)) continue;
-            const isDeclared = /^\s*:/.test(source.slice(match.index + match[0].length));
-            if (isDeclared && (owner === 'Accordion' || owner === 'Collapsible') && keepsDeclared(owner.toLowerCase())) continue;
             const edit = { start: match.index, end: match.index + match[0].length, text: replace(match) };
             matches.push(edit);
             edits.replace(edit.start, edit.end, edit.text);

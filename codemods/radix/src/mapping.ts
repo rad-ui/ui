@@ -46,6 +46,12 @@ export type PartTarget =
     /** A plain element: Rad UI has no such part because it isn't needed. */
     | { kind: 'element'; tag: string };
 
+/** A part's `orientation`: written out, as source text to read at runtime, or missing. */
+export type Orientation = { value: string } | { expression: string } | null;
+
+/** Property name to value. A name in brackets is written as it is. */
+export type Style = Record<string, string | number>;
+
 export type Part = {
     target: PartTarget;
     props?: Record<string, PropRule>;
@@ -54,10 +60,8 @@ export type Part = {
     noDom?: boolean;
     /** Class tokens that only made sense for the Radix DOM. */
     dropClasses?: RegExp;
-    /** The variable that holds this part's height, for animations defined outside the project. */
-    sizeVariable?: string;
     /** Inline styles the Radix part sets by itself and the headless Rad UI part leaves to CSS. */
-    style?: Record<string, string>;
+    style?: Style | ((orientation: Orientation) => Style);
 };
 
 export type Primitive = {
@@ -85,6 +89,17 @@ const value = (transform: ValueTransform): PropRule => ({ kind: 'value', transfo
 const NO_AS_CHILD: Record<string, PropRule> = { asChild: value('asChildUnsupported') };
 
 const DEFER = { deferPointerDownOutside: drop('Rad UI decides on pointerdown') };
+
+/**
+ * Where Radix puts a scrollbar: on the end edge of its axis, as long as the area. With an `orientation`
+ * that isn't written out, the style reads it at runtime.
+ */
+const scrollbarStyle = (orientation: Orientation): Style => {
+    const start = orientation && 'expression' in orientation
+        ? `[${orientation.expression} === "horizontal" ? "left" : "top"]`
+        : orientation?.value === 'horizontal' ? 'left' : 'top';
+    return { position: 'absolute', [start]: 0, right: 0, bottom: 0 };
+};
 
 /** Radix positioning options that Floating UI handles by itself in Rad UI. */
 const POPPER_NOOPS: Record<string, PropRule> = {
@@ -148,7 +163,7 @@ const DIALOG_NOTE = 'Closing or opening with a function as `onOpenChange` still 
 export const PRIMITIVES: Record<string, Primitive> = {
     Accordion: {
         component: 'Accordion',
-        parts: { ...same('Item', 'Header', 'Trigger'), Root: part('Root', { props: { onValueChange: value('accordionValue') } }), Content: part('Content', { sizeVariable: '--rad-accordion-content-height' }) },
+        parts: { ...same('Item', 'Header', 'Trigger', 'Content'), Root: part('Root', { props: { onValueChange: value('accordionValue') } }) },
         types: {
             AccordionItemProps: 'AccordionItemProps',
             AccordionHeaderProps: 'AccordionHeaderProps',
@@ -189,7 +204,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     },
     Collapsible: {
         component: 'Collapsible',
-        parts: { ...same('Root', 'Trigger'), Content: part('Content', { sizeVariable: '--rad-collapsible-content-height' }) },
+        parts: same('Root', 'Trigger', 'Content'),
         types: { CollapsibleProps: 'CollapsibleRootProps', CollapsibleTriggerProps: 'CollapsibleTriggerProps', CollapsibleContentProps: 'CollapsibleContentProps' }
     },
     ContextMenu: {
@@ -359,11 +374,11 @@ export const PRIMITIVES: Record<string, Primitive> = {
     ScrollArea: {
         component: 'ScrollArea',
         parts: {
-            Root: part('Root', { props: { scrollHideDelay: drop('Rad UI has a fixed delay') } }),
+            Root: part('Root', { style: { position: 'relative' }, props: { scrollHideDelay: drop('Rad UI has a fixed delay') } }),
             Viewport: part('Viewport', { props: { nonce: drop('no inline <style> is added'), disableImplicitContentElement: drop('Rad UI adds no such element') }, style: { overflow: 'scroll', scrollbarWidth: 'none' } }),
-            Scrollbar: part('Scrollbar', { props: { forceMount: drop('use `type="always"` on the Root') } }),
+            Scrollbar: part('Scrollbar', { style: scrollbarStyle, props: { forceMount: drop('use `type="always"` on the Root') } }),
             Thumb: part('Thumb', { props: { forceMount: drop('use `type="always"` on the Root') } }),
-            Corner: part('Corner')
+            Corner: part('Corner', { style: { position: 'absolute', right: 0, bottom: 0 } })
         },
         types: { ScrollAreaProps: 'ScrollAreaRootProps', ScrollAreaViewportProps: 'ScrollAreaViewportProps', ScrollAreaScrollbarProps: 'ScrollAreaScrollbarProps' }
     },
@@ -423,6 +438,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'Slider',
         parts: {
             Root: part('Root', {
+                style: { touchAction: 'none' },
                 defaults: [{ name: 'thumbAlignment', value: '"edge"' }, { name: 'thumbCollisionBehavior', value: '"swap"' }],
                 props: {
                     ...NO_AS_CHILD,
@@ -563,13 +579,15 @@ export const partName = (primitive: string, exported: string): string => {
 
 const POPUPS = 'popover|dropdown-menu|context-menu|menubar|hover-card|tooltip|select|popper';
 
-/** Radix CSS variables and the state values that differ, wherever they appear as text. */
+/**
+ * Radix CSS variables and the state values that differ, wherever they appear as text. The sizes of
+ * accordion, collapsible and navigation panels aren't here: Rad UI also sets those under Radix's
+ * names, which animation plugins such as `tw-animate-css` read.
+ */
 export const TEXT_RULES: Array<{ pattern: RegExp; replace: (match: RegExpExecArray) => string; primitive: (match: RegExpExecArray) => string }> = [
     { pattern: new RegExp(`--radix-(${POPUPS})-(?:content-)?available-(width|height)`, 'g'), replace: (m) => `--rad-ui-floating-available-${m[2]}`, primitive: (m) => pascal(m[1]) },
     { pattern: new RegExp(`--radix-(${POPUPS})-(?:content-)?transform-origin`, 'g'), replace: () => '--rad-ui-floating-transform-origin', primitive: (m) => pascal(m[1]) },
     { pattern: new RegExp(`--radix-(${POPUPS})-(?:trigger|anchor)-(width|height)`, 'g'), replace: (m) => `--rad-ui-floating-reference-${m[2]}`, primitive: (m) => pascal(m[1]) },
-    { pattern: /--radix-(accordion|collapsible)-content-(width|height)/g, replace: (m) => `--rad-${m[1]}-content-${m[2]}`, primitive: (m) => pascal(m[1]) },
-    { pattern: /--radix-navigation-menu-viewport-(width|height)/g, replace: (m) => `--rad-navigation-menu-viewport-${m[1]}`, primitive: () => 'NavigationMenu' },
     { pattern: /(data-(?:\[state=|state=["']?))(?:delayed|instant)-open/g, replace: (m) => `${m[1]}open`, primitive: () => 'Tooltip' }
 ];
 
