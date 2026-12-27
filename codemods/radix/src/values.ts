@@ -9,6 +9,8 @@ export type ValueContext = {
     attribute: JsxAttribute;
     edits: Edits;
     typescript: boolean;
+    /** Attributes this transform writes itself, so their defaults aren't added on top. */
+    written: Set<string>;
     remove: () => void;
     /** Removes the prop and leaves a TODO with its text. */
     todo: (message: string) => void;
@@ -34,10 +36,21 @@ export const staticAttribute = (element: Element, name: string): string | null |
     return Node.isStringLiteral(value) || Node.isNoSubstitutionTemplateLiteral(value) ? value.getLiteralValue() : null;
 };
 
-/** `{fn}` becomes `{(value) => fn?.(argument)}`, keeping the original text inside. */
-const wrapCallback = ({ attribute, edits }: ValueContext, argument: string) => {
+/**
+ * `{fn}` becomes `{(value) => fn?.(argument)}`, keeping the original text inside. A function written in
+ * place takes the new value as its own parameter instead, when `parameter` can say so.
+ */
+const wrapCallback = ({ attribute, edits }: ValueContext, argument: string, parameter?: (name: string) => string) => {
     const value = valueOf(attribute);
     if (!value) return;
+    const own = inlineFunction(value)?.getParameters();
+    const name = own?.length === 1 ? own[0].getNameNode() : undefined;
+    if (parameter && own && Node.isIdentifier(name) && !own[0].getInitializer() && !own[0].getTypeNode()) {
+        const text = parameter(name.getText());
+        const hasParens = attribute.getSourceFile().getFullText().slice(value.getStart(), name.getStart()).includes('(');
+        edits.replace(name.getStart(), name.getEnd(), hasParens ? text : `(${text})`);
+        return;
+    }
     if (Node.isIdentifier(value) || Node.isPropertyAccessExpression(value)) {
         edits.insert(value.getStart(), '(value) => ');
         edits.insert(value.getEnd(), `?.(${argument})`);
@@ -61,7 +74,7 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
     singleToggleValue(context) {
         const type = staticAttribute(context.element, 'type');
         if (type === 'multiple') return;
-        if (type === 'single') wrapCallback(context, 'value[0] ?? ""');
+        if (type === 'single') wrapCallback(context, 'value[0] ?? ""', (name) => `[${name} = ""]`);
         else context.warn('Rad UI passes an array here, also with `type="single"`, where Radix passes a string');
     },
 
@@ -69,7 +82,7 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
     accordionValue(context) {
         const type = staticAttribute(context.element, 'type');
         if (type === 'multiple') return;
-        if (type === 'single') wrapCallback(context, 'value ?? ""');
+        if (type === 'single') wrapCallback(context, 'value ?? ""', (name) => `${name} = ""`);
         else context.warn('with `type="single"` Rad UI passes `undefined` when everything is closed, where Radix passes `""`');
     },
 
@@ -115,8 +128,10 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
         const body = fn?.getBody();
         const statements = Node.isBlock(body) ? body.getStatements() : body ? [body] : [];
         const onlyPrevents = statements.length === 1 && statements[0].getText().replace(/;$/, '') === `${event}.preventDefault()`;
-        if (onlyPrevents) edits.replace(attribute.getStart(), attribute.getEnd(), 'closeOnClick={false}');
-        else if (fn && !fn.getText().includes('preventDefault')) VALUE_TRANSFORMS.menuSelect(context);
+        if (onlyPrevents) {
+            context.written.add('closeOnClick');
+            edits.replace(attribute.getStart(), attribute.getEnd(), 'closeOnClick={false}');
+        } else if (fn && !fn.getText().includes('preventDefault')) VALUE_TRANSFORMS.menuSelect(context);
         else context.warn('to keep the menu open use `closeOnClick={false}`; `preventDefault()` in this handler also stops the item from changing in Rad UI');
     },
 

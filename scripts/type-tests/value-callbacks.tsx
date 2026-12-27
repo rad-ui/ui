@@ -18,7 +18,7 @@ const setChecked = (checked: boolean) => checked;
 // @ts-expect-error Tab values are strings, not numbers.
 <Tabs.Root onValueChange={(value: number) => value}>x</Tabs.Root>;
 <Checkbox.Root onCheckedChange={(value) => {
-    // @ts-expect-error The value can be `'indeterminate'` or null.
+    // @ts-expect-error The value can be `'indeterminate'`.
     const checked: boolean = value;
     return checked;
 }} />;

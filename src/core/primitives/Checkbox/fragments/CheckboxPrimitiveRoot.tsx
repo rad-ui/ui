@@ -12,7 +12,7 @@ export type CheckboxPrimitiveRootProps = {
     checked?: boolean | 'indeterminate' | null;
     defaultChecked?: boolean | 'indeterminate' | null;
     /** Written as a method so a handler that only takes a `boolean` type-checks. */
-    onCheckedChange?(value: boolean | 'indeterminate' | null): void;
+    onCheckedChange?(value: boolean | 'indeterminate'): void;
     name?: string;
     value?: string;
     id?: string;
@@ -33,7 +33,8 @@ const CheckboxPrimitiveRoot = forwardRef<CheckboxPrimitiveRootElement, CheckboxP
         const [checkedState, setIsChecked] = useControllableState<boolean | 'indeterminate' | null>(
             checked,
             defaultChecked,
-            onCheckedChange
+            // Toggling goes to true or false; null only ever comes in, as "not set".
+            onCheckedChange as ((value: boolean | 'indeterminate' | null) => void) | undefined
         );
         const isChecked = indeterminate ? 'indeterminate' : checkedState;
 

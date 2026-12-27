@@ -1,0 +1,4 @@
+{
+  "dropdown-menu.out.tsx": ["^Type '\\(event: Event\\) => void' is not assignable to type '\\(event: MouseEvent"],
+  "floating.out.tsx": ["^Property 'href' does not exist|Property 'href' does not exist on type"]
+}

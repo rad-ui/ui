@@ -192,7 +192,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
             Portal: part('Portal', { noDom: true }),
             Content: DIALOG_CONTENT
         },
-        types: { AlertDialogProps: 'AlertDialogRootProps', AlertDialogContentProps: 'AlertDialogContentProps' }
+        types: {}
     },
     AspectRatio: {
         component: 'AspectRatio',
@@ -377,7 +377,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     RadioGroup: {
         component: 'RadioGroup',
         parts: same('Root', 'Item', 'Indicator'),
-        types: { RadioGroupProps: 'RadioGroupRootProps', RadioGroupItemProps: 'RadioGroupItemProps', RadioGroupIndicatorProps: 'RadioGroupIndicatorProps' }
+        types: { RadioGroupProps: 'RadioGroupRootProps' }
     },
     ScrollArea: {
         component: 'ScrollArea',
@@ -491,7 +491,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     ToggleGroup: {
         component: 'ToggleGroup',
         parts: { Root: part('Root', { props: { onValueChange: value('singleToggleValue') } }), Item: part('Item') },
-        types: { ToggleGroupSingleProps: 'ToggleGroupRootProps', ToggleGroupMultipleProps: 'ToggleGroupRootProps', ToggleGroupItemProps: 'ToggleGroupItemProps' },
+        types: { ToggleGroupSingleProps: 'ToggleGroupRootProps', ToggleGroupMultipleProps: 'ToggleGroupRootProps' },
         notes: ['With `type="single"` the group is announced as toggle buttons, not as radio buttons.']
     },
     Toolbar: {

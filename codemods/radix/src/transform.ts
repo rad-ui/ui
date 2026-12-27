@@ -54,17 +54,19 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             const umbrella = !isMember && namespace!.includes('.') ? umbrellaName(primitive) : null;
             const local = umbrella ?? namespace;
             const target = PRIMITIVES[primitive].parts[partName(primitive, member)]?.target;
+            const parent = node.getParent();
 
             if (!target) {
                 if (isMember && PRIMITIVES[primitive].types[member]) continue;
                 const text = typeText(primitive, member, {
                     namespace: local,
-                    part: (name) => partReference(primitive, name, local, member)
+                    part: (name) => partReference(primitive, name, local)
                 }, reactName);
-                if (text) edits.replace(node.getStart(), node.getEnd(), text);
+                // `useState<(A | B)>` needs no parentheses, `(A | B)[]` does.
+                const isArgument = Node.isTypeReference(parent) && [SyntaxKind.TypeReference, SyntaxKind.CallExpression, SyntaxKind.PropertySignature, SyntaxKind.Parameter, SyntaxKind.VariableDeclaration, SyntaxKind.TypeAliasDeclaration].includes(parent.getParent()!.getKind());
+                if (text) edits.replace(node.getStart(), node.getEnd(), isArgument ? text.replace(/^\((.*)\)$/, '$1') : text);
                 continue;
             }
-            const parent = node.getParent();
             if (primitive === 'Select' && partName(primitive, member) === 'Trigger' && Node.isTypeQuery(parent) && isPicked(parent)) {
                 // Rad UI's Trigger accepts any prop, which `Pick` would turn into required ones.
                 edits.replace(parent.getStart(), parent.getEnd(), '"button"');
@@ -85,20 +87,22 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     /** Imports `name` next to the component. Under another name when the file already has one like it. */
-    function namedImport(primitive: string, name: string): string {
-        const isTaken = topLevelValues(source).some(([declared]) => declared === name)
+    function namedImport(primitive: string, name: string, preferred = name): string {
+        const isTaken = topLevelValues(source).some(([declared]) => declared === preferred)
             || source.getImportDeclarations().some((entry) => !file.radixImports.includes(entry)
-                && entry.getNamedImports().some((item) => (item.getAliasNode()?.getText() ?? item.getName()) === name));
-        const local = isTaken ? name.replace(/^(use)?/, '$1Rad') : name;
+                && entry.getNamedImports().some((item) => (item.getAliasNode()?.getText() ?? item.getName()) === preferred));
+        const local = isTaken ? preferred.replace(/^(use)?/, '$1Rad') : preferred;
         if (!extra.has(primitive)) extra.set(primitive, new Set());
         extra.get(primitive)!.add(local === name ? name : `${name} as ${local}`);
         return local;
     }
 
-    function partReference(primitive: string, part: string, namespace: string | null, member: string): string {
+    function partReference(primitive: string, part: string, namespace: string | null): string {
         const { target } = PRIMITIVES[primitive].parts[part];
         if (namespace) return target.kind === 'part' ? `${namespace}.${target.name}` : namespace;
-        return target.kind === 'part' ? target.name : member;
+        // `import { DialogContent as Content }`: the part goes by its local name, or needs an import.
+        const local = [...file.bindings].find(([, binding]) => binding.kind === 'member' && binding.primitive === primitive && partName(primitive, binding.member) === part)?.[0];
+        return local ?? namedImport(primitive, target.kind === 'part' ? target.name : 'default', `${primitive}${part}`);
     }
 
     /** With `import * as Radix`, each primitive gets its own import. */
@@ -127,12 +131,13 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         const resolved = analysis.resolve(file, element.getTagNameNode());
         if (!resolved || isBlocked(resolved.primitive)) return;
         const part = PRIMITIVES[resolved.primitive].parts[resolved.part];
+        const written = new Set<string>();
         for (const attribute of element.getAttributes()) {
-            if (Node.isJsxAttribute(attribute)) transformAttribute(element, attribute, resolved, part);
+            if (Node.isJsxAttribute(attribute)) transformAttribute(element, attribute, resolved, part, written);
         }
         if (resolved.wrapper) return;
         if (part.addClass) addClass(element, part.addClass, resolved.primitive);
-        addDefaults(element, part, resolved.primitive);
+        addDefaults(element, part, resolved.primitive, written);
     }
 
     function removeAttribute(attribute: Node) {
@@ -151,7 +156,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         else edits.replace(attribute.getStart(), attribute.getEnd(), comment);
     }
 
-    function transformAttribute(element: JsxOpening, attribute: JsxAttribute, { primitive, wrapper }: Resolved, part: Part) {
+    function transformAttribute(element: JsxOpening, attribute: JsxAttribute, { primitive, wrapper }: Resolved, part: Part, written: Set<string>) {
         const name = attribute.getNameNode().getText();
         if (!wrapper && part.noDom && name.startsWith('data-')) {
             removeAttribute(attribute);
@@ -179,6 +184,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
                 attribute,
                 edits,
                 typescript,
+                written,
                 remove: () => removeAttribute(attribute),
                 todo: (message) => commentAt(attribute, message, primitive, false),
                 warn: (message) => commentAt(attribute, message, primitive, true)
@@ -211,13 +217,13 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
     }
 
     /** Writes out the Radix defaults that Rad UI doesn't share. Before the other props, so a spread still wins. */
-    function addDefaults(element: JsxOpening, part: Part, primitive: string) {
-        const present = new Set(element.getAttributes().flatMap((attribute) => {
+    function addDefaults(element: JsxOpening, part: Part, primitive: string, written: Set<string>) {
+        const present = new Set([...written, ...element.getAttributes().flatMap((attribute) => {
             if (!Node.isJsxAttribute(attribute)) return [];
             const name = attribute.getNameNode().getText();
             const rule = part.props?.[name];
             return rule?.kind === 'rename' ? [name, rule.to] : [name];
-        }));
+        })]);
         const missing = (entry: DefaultProp) => !present.has(entry.name) && !entry.unless?.some((name) => present.has(name));
         const text = (part.defaults ?? []).filter(missing)
             .map(({ name, value }) => value === undefined ? name : `${name}=${value.startsWith('"') ? value : `{${value}}`}`);
@@ -348,7 +354,7 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             if (!position) continue;
             const root = roots.find((entry) => Node.isJsxOpeningElement(entry.element) && element.getAncestors().includes(entry.element.getParent()));
             if (root && !root.element.getAttribute('alignItemWithTrigger')) {
-                edits.insert(root.element.getTagNameNode().getEnd(), ` alignItemWithTrigger={${position !== 'popper'}}`);
+                edits.insert(root.element.getTagNameNode().getEnd(), position === 'popper' ? ' alignItemWithTrigger={false}' : ' alignItemWithTrigger');
             }
         }
     }
@@ -391,14 +397,15 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             const parent = node.getParent()!;
             siblings.set(parent, [...(siblings.get(parent) ?? []), thumb]);
         }
-        for (const thumb of thumbs) sizeThumb(thumb);
+        const sized = new Set<Node>();
+        for (const thumb of thumbs) sizeThumb(thumb, sized);
         for (const group of siblings.values()) {
             if (group.length > 1) group.forEach((thumb, index) => edits.insert(thumb.getTagNameNode().getEnd(), ` index={${index}}`));
         }
     }
 
     /** Radix measures the thumb; Rad UI is told its size. Read it off a `size-4` or `w-4` class. */
-    function sizeThumb(thumb: JsxOpening) {
+    function sizeThumb(thumb: JsxOpening, sized: Set<Node>) {
         const className = thumb.getAttribute('className');
         const root = thumb.getAncestors().filter(Node.isJsxElement).map((ancestor) => ancestor.getOpeningElement())
             .find((element) => {
@@ -406,10 +413,12 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
                 return resolved?.primitive === 'Slider' && resolved.part === 'Root' && !resolved.wrapper;
             });
         const target = root?.getAttribute('className');
-        if (!className || !target || target.getText().includes('--rad-slider-thumb-size')) return;
+        if (!className || !root || !target || sized.has(root) || target.getText().includes('--rad-slider-thumb-size')) return;
         const size = stringsIn(className).map((literal) => literal.getLiteralText().match(/(?:^|\s)(?:size|w)-(\d+(?:\.5)?)(?=\s|$)/)?.[1]).find(Boolean);
         const literal = stringsIn(target)[0];
-        if (size && literal) edits.insert(literal.getStart() + 1, `[--rad-slider-thumb-size:${Number(size) / 4}rem] `);
+        if (!size || !literal) return;
+        sized.add(root);
+        edits.insert(literal.getStart() + 1, `[--rad-slider-thumb-size:${Number(size) / 4}rem] `);
     }
 
     function renameText(text: string): string {
