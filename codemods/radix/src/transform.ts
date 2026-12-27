@@ -130,7 +130,9 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
         for (const attribute of element.getAttributes()) {
             if (Node.isJsxAttribute(attribute)) transformAttribute(element, attribute, resolved, part);
         }
-        if (!resolved.wrapper) addDefaults(element, part, resolved.primitive);
+        if (resolved.wrapper) return;
+        if (part.addClass) addClass(element, part.addClass, resolved.primitive);
+        addDefaults(element, part, resolved.primitive);
     }
 
     function removeAttribute(attribute: Node) {
@@ -191,6 +193,20 @@ export const transformFile = (analysis: Analysis, file: FileAnalysis): FileResul
             if (kept.length === classes.length) continue;
             // The variables in what's kept still need their new names, and this edit covers that text.
             edits.replace(literal.getStart() + 1, literal.getEnd() - 1, renameText(kept.join(' ')));
+        }
+    }
+
+    function addClass(element: JsxOpening, { name, message }: NonNullable<Part['addClass']>, primitive: string) {
+        const className = element.getAttribute('className');
+        const literal = className && stringsIn(className)[0];
+        if (!analysis.workspace.usesTailwind(file.path)) {
+            edits.insert(element.getTagNameNode().getEnd(), ` /* ${addTodo(element, message, primitive)} */`);
+        } else if (literal) {
+            edits.insert(literal.getStart() + 1, `${name}${literal.getLiteralText() ? ' ' : ''}`);
+        } else if (!className) {
+            edits.insert(element.getTagNameNode().getEnd(), ` className="${name}"`);
+        } else {
+            edits.insert(element.getTagNameNode().getEnd(), ` /* ${addTodo(element, `add the class \`${name}\`: Radix takes this out of the page while it's hidden`, primitive)} */`);
         }
     }
 

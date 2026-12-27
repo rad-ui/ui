@@ -24,6 +24,7 @@ export type ValueTransform =
     | 'stickyBoolean'
     | 'loopTrue'
     | 'menuSelect'
+    | 'checkItemSelect'
     | 'numericPadding'
     | 'asChildUnsupported';
 
@@ -58,6 +59,8 @@ export type Part = {
     defaults?: DefaultProp[];
     /** The Radix part renders no DOM, so `data-*` attributes on it did nothing. In Rad UI they'd add a wrapper. */
     noDom?: boolean;
+    /** Tailwind class for something Radix does by removing the element. Without Tailwind, a TODO with `message`. */
+    addClass?: { name: string; message: string };
     /** Class tokens that only made sense for the Radix DOM. */
     dropClasses?: RegExp;
     /** Inline styles the Radix part sets by itself and the headless Rad UI part leaves to CSS. */
@@ -128,10 +131,15 @@ const MENU_CONTENT_PROPS: Record<string, PropRule> = {
 /** Rad UI's items are buttons, which are only as wide as their text and center it. */
 const ITEM_STYLE = { style: { width: '100%', textAlign: 'start' } };
 
+/** Rad UI keeps the menu open after a checkbox or radio item; Radix closes it. */
+const CLOSES: DefaultProp[] = [{ name: 'closeOnClick' }];
+
 const MENU_ITEM_PROPS: Record<string, PropRule> = {
     textValue: rename('label'),
     onSelect: value('menuSelect')
 };
+
+const CHECK_ITEM_PROPS: Record<string, PropRule> = { ...MENU_ITEM_PROPS, onSelect: value('checkItemSelect') };
 
 const menuParts = (content: Omit<Part, 'target'>): Record<string, Part> => ({
     ...same('Trigger', 'Group', 'RadioGroup', 'ItemIndicator', 'Separator', 'Arrow'),
@@ -140,8 +148,8 @@ const menuParts = (content: Omit<Part, 'target'>): Record<string, Part> => ({
     Content: part('Content', { ...content, props: { ...MENU_CONTENT_PROPS, ...content.props } }),
     Label: part('GroupLabel'),
     Item: part('Item', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
-    CheckboxItem: part('CheckboxItem', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
-    RadioItem: part('RadioItem', { ...ITEM_STYLE, props: MENU_ITEM_PROPS }),
+    CheckboxItem: part('CheckboxItem', { ...ITEM_STYLE, defaults: CLOSES, props: CHECK_ITEM_PROPS }),
+    RadioItem: part('RadioItem', { ...ITEM_STYLE, defaults: CLOSES, props: CHECK_ITEM_PROPS }),
     SubTrigger: part('SubTrigger', { ...ITEM_STYLE, props: { textValue: todo('Rad UI takes the submenu trigger\'s text for typeahead') } }),
     SubContent: part('Content', { props: MENU_CONTENT_PROPS, defaults: [{ name: 'sideOffset', value: '0' }] })
 });
@@ -376,7 +384,11 @@ export const PRIMITIVES: Record<string, Primitive> = {
         parts: {
             Root: part('Root', { style: { position: 'relative' }, props: { scrollHideDelay: drop('Rad UI has a fixed delay') } }),
             Viewport: part('Viewport', { props: { nonce: drop('no inline <style> is added'), disableImplicitContentElement: drop('Rad UI adds no such element') }, style: { overflow: 'scroll', scrollbarWidth: 'none' } }),
-            Scrollbar: part('Scrollbar', { style: scrollbarStyle, props: { forceMount: drop('use `type="always"` on the Root') } }),
+            Scrollbar: part('Scrollbar', {
+                style: scrollbarStyle,
+                addClass: { name: 'data-[state=hidden]:invisible', message: 'hide this with CSS while it has `data-state="hidden"`; Radix takes it out of the page' },
+                props: { forceMount: drop('use `type="always"` on the Root') }
+            }),
             Thumb: part('Thumb', { props: { forceMount: drop('use `type="always"` on the Root') } }),
             Corner: part('Corner', { style: { position: 'absolute', right: 0, bottom: 0 } })
         },

@@ -67,6 +67,12 @@ export class Workspace {
             .sort((a, b) => b.directory.length - a.directory.length)[0];
     }
 
+    /** Whether the file's package, or one above it, has Tailwind. */
+    usesTailwind(file: string): boolean {
+        return this.packages.some(({ directory, json }) => file.startsWith(directory + path.sep)
+            && ['dependencies', 'devDependencies', 'peerDependencies'].some((field) => Object.keys(json[field] ?? {}).some((name) => /^(?:@tailwindcss\/|tailwindcss$)/.test(name))));
+    }
+
     private find(base: string): string | null {
         // `./dialog.js` may mean `./dialog.tsx`.
         const bases = /\.[cm]?jsx?$/.test(base) ? [base, base.replace(/\.[cm]?jsx?$/, '')] : [base];

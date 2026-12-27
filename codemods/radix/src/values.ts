@@ -107,6 +107,19 @@ export const VALUE_TRANSFORMS: Record<ValueTransform, (context: ValueContext) =>
         if (fn) untypeParameter(fn, edits, /^(?:Event|CustomEvent.*)$/);
     },
 
+    /** `preventDefault()` keeps the menu open in both. In Rad UI it also stops the item from changing. */
+    checkItemSelect(context) {
+        const { attribute, edits } = context;
+        const fn = inlineFunction(valueOf(attribute));
+        const event = fn?.getParameters()[0]?.getName();
+        const body = fn?.getBody();
+        const statements = Node.isBlock(body) ? body.getStatements() : body ? [body] : [];
+        const onlyPrevents = statements.length === 1 && statements[0].getText().replace(/;$/, '') === `${event}.preventDefault()`;
+        if (onlyPrevents) edits.replace(attribute.getStart(), attribute.getEnd(), 'closeOnClick={false}');
+        else if (fn && !fn.getText().includes('preventDefault')) VALUE_TRANSFORMS.menuSelect(context);
+        else context.warn('to keep the menu open use `closeOnClick={false}`; `preventDefault()` in this handler also stops the item from changing in Rad UI');
+    },
+
     numericPadding(context) {
         const value = valueOf(context.attribute);
         if (Node.isObjectLiteralExpression(value)) context.todo('menus take one number for all sides');
