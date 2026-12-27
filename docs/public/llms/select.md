@@ -200,7 +200,7 @@ A divider between options or groups, hidden from assistive technology. Takes eve
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`select-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`select-separator`).
 
 ### Select.Value
 

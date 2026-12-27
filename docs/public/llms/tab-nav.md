@@ -70,7 +70,7 @@ The root TabNav container. Renders a <nav> landmark. Takes every HTML attribute.
 - `value`: `string`. Controlled current link value.
 - `onValueChange`: `(value: string) => void`. Called when a link is activated (click or Enter). Moving focus with arrow keys does not change the value.
 
-Data attributes: `data-orientation`, `data-slot` (`tab-nav-root`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tab-nav-root`).
 
 ### TabNav.Link
 

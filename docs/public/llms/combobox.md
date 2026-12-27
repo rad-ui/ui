@@ -212,7 +212,7 @@ A divider between options or groups, hidden from assistive technology. Takes eve
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`combobox-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`combobox-separator`).
 
 ### Combobox.Indicator
 

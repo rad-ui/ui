@@ -41,3 +41,5 @@ A component used to highlight and distinguish quoted content from the surroundin
 - `color`: `string`. Color theme of the blockquote.
 - `variant`: `string`. Style variant of the blockquote.
 - `size`: `string`. Size variant of the blockquote (small, medium, large, x-large).
+
+Data attributes: `data-color`, `data-size`, `data-variant`.

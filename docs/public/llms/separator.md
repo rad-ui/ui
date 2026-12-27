@@ -51,6 +51,8 @@ A component that visually separates content with a horizontal or vertical line, 
 - `color`: `string`. Color theme of the separator line.
 - `decorative`: `boolean`. Removes the separator from assistive technology when it is only a visual divider. Default: `false`.
 
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
+
 ## Keyboard
 
 - `None`: Separators are static by default and do not add component-specific keyboard shortcuts.

@@ -169,7 +169,7 @@ One toast item (<li>): timers, swipe-to-dismiss, stack transforms, and live regi
 
 - `toast` (required): `ToastData`. Toast data from the manager (id, title, variant, actionProps, …).
 
-Data attributes: `data-behind`, `data-entering`, `data-expanded`, `data-front`, `data-leaving`, `data-limited`, `data-mounted`, `data-pulse` (`even`, `odd`), `data-swipe-direction`, `data-type`, `data-variant`.
+Data attributes: `data-behind`, `data-entering`, `data-expanded`, `data-front`, `data-leaving`, `data-limited`, `data-mounted`, `data-pulse` (`even`, `odd`), `data-swipe-direction`, `data-swipe-out`, `data-swiping`, `data-type`, `data-variant`.
 
 ### Toast.Content
 
@@ -233,7 +233,7 @@ Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `d
 - `containerClassName`: `string`.
 - `containerStyle`: `CSSProperties`.
 
-Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `data-ending-style`, `data-entering`, `data-expanded`, `data-front`, `data-invert`, `data-leaving`, `data-limited`, `data-mounted`, `data-open`, `data-position`, `data-pulse` (`even`, `odd`), `data-rich-colors`, `data-side`, `data-starting-style`, `data-state` (`closed`, `open`), `data-swipe-direction`, `data-theme`, `data-type`, `data-variant`.
+Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `data-ending-style`, `data-entering`, `data-expanded`, `data-front`, `data-invert`, `data-leaving`, `data-limited`, `data-mounted`, `data-open`, `data-position`, `data-pulse` (`even`, `odd`), `data-rich-colors`, `data-side`, `data-starting-style`, `data-state` (`closed`, `open`), `data-swipe-direction`, `data-swipe-out`, `data-swiping`, `data-theme`, `data-type`, `data-variant`.
 
 ### Toast options
 

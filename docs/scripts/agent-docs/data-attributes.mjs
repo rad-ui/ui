@@ -182,6 +182,19 @@ const collect = (start) => {
         if (ts.isPropertyAssignment(node) && ts.isStringLiteralLike(node.name) && node.name.text.startsWith('data-')) {
             add(node.name.text, literalsIn(node.initializer));
         }
+        // attributes['data-state'] = …
+        if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+            && ts.isElementAccessExpression(node.left) && ts.isStringLiteralLike(node.left.argumentExpression)
+            && node.left.argumentExpression.text.startsWith('data-')) {
+            add(node.left.argumentExpression.text, literalsIn(node.right));
+        }
+        // element.toggleAttribute('data-…', …), or `data-overflow-${edge}` for a family of them
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+            && ['setAttribute', 'toggleAttribute'].includes(node.expression.name.text) && node.arguments[0]) {
+            const [name, value] = node.arguments;
+            if (ts.isStringLiteralLike(name) && name.text.startsWith('data-')) add(name.text, value ? literalsIn(value) : []);
+            if (ts.isTemplateExpression(name) && /^data-\w+-$/.test(name.head.text)) add(`${name.head.text}*`, []);
+        }
         if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && isModuleLevel(node.expression)) {
             const callee = resolveName(file, node.expression.text);
             if (isStateHelper(callee) && node.arguments[0]) {
@@ -240,6 +253,8 @@ export const readDataAttributes = (componentName, partNames) => {
         for (const state of found.get('data-state') ?? []) {
             if (companions[state] && !found.has(companions[state])) found.set(companions[state], new Set());
         }
+        // The code only names the fallback (`orientation || 'horizontal'`); the prop takes both.
+        if (found.has('data-orientation')) found.set('data-orientation', new Set(['horizontal', 'vertical']));
         return [...found]
             .map(([name, values]) => ({ name, values: [...values].sort() }))
             .sort((a, b) => a.name.localeCompare(b.name));

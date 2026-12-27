@@ -75,7 +75,7 @@ The root ScrollArea container. Takes every HTML attribute. Supports `asChild`.
 - `type`: `'always' | 'auto' | 'scroll' | 'hover'`. Controls scrollbar and thumb visibility: always, on scroll (1s fade), on hover + scroll, or when overflowing (auto). Default: `hover`.
 - `overflowEdgeThreshold`: `number | Partial<Record<'xStart' | 'xEnd' | 'yStart' | 'yEnd', number>>`. Pixels of hidden content an edge needs before it gets its `data-overflow-*` attribute, as one number or per edge. Defaults to 0 (sub-pixel remainders never count). Default: `0`.
 
-Data attributes: `data-has-overflow-x`, `data-has-overflow-y`, `data-scrollbar-type`, `data-scrollbar-x`, `data-scrollbar-y`.
+Data attributes: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-*`, `data-scrollbar-type`, `data-scrollbar-x`, `data-scrollbar-y`.
 
 ### ScrollArea.Viewport
 
@@ -93,7 +93,7 @@ The scrollbar track element. Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`. The axis the scrollbar controls. Default: `vertical`.
 
-Data attributes: `data-corner`, `data-orientation`, `data-state` (`hidden`, `visible`).
+Data attributes: `data-corner`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`hidden`, `visible`).
 
 ### ScrollArea.Thumb
 
@@ -101,7 +101,7 @@ Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-dragging`, `data-orientation` (`vertical`), `data-state` (`hidden`, `visible`).
+Data attributes: `data-dragging`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`hidden`, `visible`).
 
 ### ScrollArea.Corner
 

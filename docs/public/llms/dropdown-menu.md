@@ -235,6 +235,8 @@ Takes every HTML attribute. Supports `asChild`.
 - `orientation`: `'horizontal' | 'vertical'`.
 - `decorative`: `boolean`.
 
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
+
 ### DropdownMenu.CheckboxItem
 
 CheckboxItem: a menu item that toggles, like "Show grid". It keeps the menu open unless closeOnClick is set. Takes every `button` attribute. Supports `asChild`.

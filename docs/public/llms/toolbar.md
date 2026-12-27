@@ -78,7 +78,7 @@ The toolbar container. Renders a toolbar role and manages roving focus across it
 - `orientation`: `'horizontal' | 'vertical'`. Direction the arrow keys move focus in, and the default separator orientation. Default: `'horizontal'`.
 - `loop`: `boolean`. Wraps focus from the last item back to the first. Default: `false`.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 ### Toolbar.Button
 
@@ -95,6 +95,8 @@ A visual divider between toolbar groups. Defaults to the opposite orientation of
 - `orientation`: `'horizontal' | 'vertical'`. Overrides the orientation inferred from the toolbar. Default: `inferred`.
 - `color`: `string`.
 - `decorative`: `boolean`.
+
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
 
 ### Toolbar.Link
 
@@ -141,7 +143,7 @@ Groups related items; name it with aria-label. Arrow keys still move across the 
 
 - `disabled`: `boolean`. Disables every button, link and toggle item inside the group. Default: `false`.
 
-Data attributes: `data-disabled`, `data-orientation`, `data-slot` (`toolbar-group`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`toolbar-group`).
 
 ## Keyboard
 

@@ -93,7 +93,7 @@ Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`otp-field-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`otp-field-separator`).
 
 ## Keyboard
 

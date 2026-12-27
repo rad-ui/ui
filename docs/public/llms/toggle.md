@@ -49,7 +49,7 @@ Takes every `button` attribute. Supports `asChild`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 
-Data attributes: `data-disabled`, `data-pressed`, `data-state` (`off`, `on`).
+Data attributes: `data-color`, `data-disabled`, `data-pressed`, `data-state` (`off`, `on`).
 
 ## Keyboard
 

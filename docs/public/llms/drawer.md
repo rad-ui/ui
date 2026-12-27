@@ -130,7 +130,7 @@ The positioned drawer panel. Takes every HTML attribute. Supports `asChild`.
 - `finalFocus`: `RefObject<HTMLElement | null>`. Element focus returns to on close. Defaults to the trigger.
 - `disableSwipeDismiss`: `boolean`. Turns off drag-to-dismiss for this popup. Equivalent to putting `data-swipe-ignore` on it, but as a prop.
 
-Data attributes: `data-child-open` (`true`), `data-expanded` (`false`, `true`), `data-nested-drawer-open` (`true`), `data-nested-drawer-swiping` (`true`), `data-snapping` (`true`), `data-state`, `data-swipe-direction`, `data-swipe-dismiss`, `data-swiping` (`true`).
+Data attributes: `data-child-open` (`true`), `data-expanded` (`false`, `true`), `data-keyboard-open`, `data-nested-drawer-open` (`true`), `data-nested-drawer-swiping` (`true`), `data-snapping` (`true`), `data-state`, `data-swipe-direction`, `data-swipe-dismiss`, `data-swiping` (`true`).
 
 ### Drawer.Title
 

@@ -86,7 +86,7 @@ The root Steps component. Takes every `div` attribute. Supports `asChild`.
 - `value`: `number`. Controlled index of the active step (0-based). Items with a lower value are marked completed.
 - `onValueChange`: `(value: number) => void`. Called when the active step changes.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 ### Steps.Item
 

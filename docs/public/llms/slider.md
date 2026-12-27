@@ -80,7 +80,7 @@ Takes every `div` attribute.
 - `aria-label`: `string`. Defines a string value that labels the current element.
 - `aria-labelledby`: `string`. Identifies the element (or elements) that labels the current element.
 
-Data attributes: `data-disabled`, `data-dragging`, `data-index`, `data-orientation`, `data-state` (`active`, `dragging`, `inactive`).
+Data attributes: `data-disabled`, `data-dragging`, `data-index`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`active`, `dragging`, `inactive`).
 
 ### Slider.Root
 
@@ -107,7 +107,7 @@ The root Slider component. Takes every `div` attribute.
 - `thumbCollisionBehavior`: `'none' | 'push' | 'swap'`. When a dragged or keyed thumb meets another: `none` stops at it, `push` moves it along, `swap` passes it. Defaults to `none`. Default: `'none'`.
 - `form`: `string`. `id` of a `<form>` elsewhere in the page that the value submits with.
 
-Data attributes: `data-disabled`, `data-dragging`, `data-orientation`.
+Data attributes: `data-disabled`, `data-dragging`, `data-orientation` (`horizontal`, `vertical`).
 
 ### Slider.Track
 
@@ -162,7 +162,7 @@ Data attributes: `data-slot` (`slider-value`).
 
 A visible label that names the slider and every thumb, so thumbs need no aria-label. A thumb's own aria-label is read after it. With a label, Slider.Root becomes a role="group" named by it. Clicking the label focuses the first thumb. Takes every `div` attribute. Supports `asChild`.
 
-Data attributes: `data-disabled`, `data-orientation`, `data-slot` (`slider-label`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`slider-label`).
 
 ## Keyboard
 

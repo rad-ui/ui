@@ -73,7 +73,7 @@ The root Splitter component. Takes every `div` attribute.
 - `disabled`: `boolean`. Disables resizing by pointer and keyboard for every handle. Default: `false`.
 - `dir`: `'ltr' | 'rtl'`. Reading direction. In RTL, horizontal arrow keys and drags are mirrored. Inherited from the DOM when omitted.
 
-Data attributes: `data-disabled`, `data-orientation`.
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`).
 
 ### Splitter.Panel
 
@@ -83,7 +83,7 @@ Takes every `div` attribute.
 - `minSize`: `number`.
 - `maxSize`: `number`.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 ### Splitter.Handle
 
@@ -92,7 +92,7 @@ Takes every `div` attribute.
 - `index` (required): `number`.
 - `disabled`: `boolean`. Disables resizing with this handle (Root `disabled` disables all handles).
 
-Data attributes: `data-disabled`, `data-dragging`, `data-orientation`.
+Data attributes: `data-disabled`, `data-dragging`, `data-orientation` (`horizontal`, `vertical`).
 
 ## Keyboard
 

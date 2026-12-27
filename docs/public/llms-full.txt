@@ -324,7 +324,7 @@ The root component for the Accordion. Takes every `div` attribute. Supports `asC
 - `defaultValue`: `AccordionItemValue | AccordionItemValue[]`. Initial open item value for single accordions, or an array of item values when type='multiple'.
 - `onValueChange`: `(value: AccordionItemValue | undefined) => void | (value: AccordionItemValue[]) => void`. Called with the open item value in single mode, or an array of open item values in multiple mode.
 
-Data attributes: `data-orientation`, `data-slot` (`accordion-root`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-root`).
 
 #### Accordion.Item
 
@@ -334,19 +334,19 @@ The item component for the Accordion. Takes every `div` attribute. Supports `asC
 - `disabled`: `boolean`. Whether to disable the AccordionItem. Default: `false`.
 - `onOpenChange`: `(open: boolean) => void`. Called when this item opens or closes, including when opening another item closes it.
 
-Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation`, `data-slot` (`accordion-item`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-item`), `data-state` (`closed`, `open`).
 
 #### Accordion.Header
 
 Wraps an Accordion.Trigger in the appropriate heading semantics. Takes every `heading` attribute. Supports `asChild`.
 
-Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation`, `data-slot` (`accordion-header`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-header`), `data-state` (`closed`, `open`).
 
 #### Accordion.Trigger
 
 The trigger component for the Accordion. This component is used to toggle the visibility of the AccordionItem. Takes every `button` attribute. Supports `asChild`.
 
-Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-orientation`, `data-slot` (`accordion-trigger`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-trigger`), `data-state` (`closed`, `open`).
 
 #### Accordion.Content
 
@@ -356,7 +356,7 @@ Contains the collapsible panel for an Accordion item. Takes every `div` attribut
 - `forceMount`: `boolean`. Keep the content mounted even when the item is closed. Default: `false`.
 - `hiddenUntilFound`: `boolean`. Keep closed content searchable with the browser's find-in-page; a match opens the item. Default: `false`.
 
-Data attributes: `data-closed`, `data-open`, `data-orientation`, `data-slot` (`accordion-content`, `accordion-content-inner`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-content`, `accordion-content-inner`), `data-state` (`closed`, `open`).
 
 ### Keyboard
 
@@ -1161,6 +1161,8 @@ A component used to highlight and distinguish quoted content from the surroundin
 - `color`: `string`. Color theme of the blockquote.
 - `variant`: `string`. Style variant of the blockquote.
 - `size`: `string`. Size variant of the blockquote (small, medium, large, x-large).
+
+Data attributes: `data-color`, `data-size`, `data-variant`.
 
 ## Breadcrumb
 
@@ -2184,7 +2186,7 @@ A divider between options or groups, hidden from assistive technology. Takes eve
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`combobox-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`combobox-separator`).
 
 #### Combobox.Indicator
 
@@ -2790,6 +2792,8 @@ Takes every HTML attribute. Supports `asChild`.
 - `color`: `string`.
 - `orientation`: `'horizontal' | 'vertical'`.
 - `decorative`: `boolean`.
+
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
 
 #### ContextMenu.CheckboxItem
 
@@ -3586,7 +3590,7 @@ The positioned drawer panel. Takes every HTML attribute. Supports `asChild`.
 - `finalFocus`: `RefObject<HTMLElement | null>`. Element focus returns to on close. Defaults to the trigger.
 - `disableSwipeDismiss`: `boolean`. Turns off drag-to-dismiss for this popup. Equivalent to putting `data-swipe-ignore` on it, but as a prop.
 
-Data attributes: `data-child-open` (`true`), `data-expanded` (`false`, `true`), `data-nested-drawer-open` (`true`), `data-nested-drawer-swiping` (`true`), `data-snapping` (`true`), `data-state`, `data-swipe-direction`, `data-swipe-dismiss`, `data-swiping` (`true`).
+Data attributes: `data-child-open` (`true`), `data-expanded` (`false`, `true`), `data-keyboard-open`, `data-nested-drawer-open` (`true`), `data-nested-drawer-swiping` (`true`), `data-snapping` (`true`), `data-state`, `data-swipe-direction`, `data-swipe-dismiss`, `data-swiping` (`true`).
 
 #### Drawer.Title
 
@@ -3945,6 +3949,8 @@ Takes every HTML attribute. Supports `asChild`.
 - `color`: `string`.
 - `orientation`: `'horizontal' | 'vertical'`.
 - `decorative`: `boolean`.
+
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
 
 #### DropdownMenu.CheckboxItem
 
@@ -5272,6 +5278,8 @@ Takes every HTML attribute. Supports `asChild`.
 - `orientation`: `'horizontal' | 'vertical'`.
 - `decorative`: `boolean`.
 
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
+
 #### Menubar.CheckboxItem
 
 Takes every `button` attribute. Supports `asChild`.
@@ -5747,7 +5755,7 @@ The root NavigationMenu component. Takes every HTML attribute.
 - `onOpenChangeComplete`: `(open: boolean) => void`. Called after a panel's open or close animation finishes (at once when there is none).
 - `actionsRef`: `Ref<PopupActions>`. Ref with `close()`, to close the open panel from code.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 #### NavigationMenu.Item
 
@@ -6074,7 +6082,7 @@ Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`otp-field-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`otp-field-separator`).
 
 ### Keyboard
 
@@ -6875,7 +6883,7 @@ The root ScrollArea container. Takes every HTML attribute. Supports `asChild`.
 - `type`: `'always' | 'auto' | 'scroll' | 'hover'`. Controls scrollbar and thumb visibility: always, on scroll (1s fade), on hover + scroll, or when overflowing (auto). Default: `hover`.
 - `overflowEdgeThreshold`: `number | Partial<Record<'xStart' | 'xEnd' | 'yStart' | 'yEnd', number>>`. Pixels of hidden content an edge needs before it gets its `data-overflow-*` attribute, as one number or per edge. Defaults to 0 (sub-pixel remainders never count). Default: `0`.
 
-Data attributes: `data-has-overflow-x`, `data-has-overflow-y`, `data-scrollbar-type`, `data-scrollbar-x`, `data-scrollbar-y`.
+Data attributes: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-*`, `data-scrollbar-type`, `data-scrollbar-x`, `data-scrollbar-y`.
 
 #### ScrollArea.Viewport
 
@@ -6893,7 +6901,7 @@ The scrollbar track element. Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`. The axis the scrollbar controls. Default: `vertical`.
 
-Data attributes: `data-corner`, `data-orientation`, `data-state` (`hidden`, `visible`).
+Data attributes: `data-corner`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`hidden`, `visible`).
 
 #### ScrollArea.Thumb
 
@@ -6901,7 +6909,7 @@ Takes every HTML attribute. Supports `asChild`.
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-dragging`, `data-orientation` (`vertical`), `data-state` (`hidden`, `visible`).
+Data attributes: `data-dragging`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`hidden`, `visible`).
 
 #### ScrollArea.Corner
 
@@ -7123,7 +7131,7 @@ A divider between options or groups, hidden from assistive technology. Takes eve
 
 - `orientation`: `'horizontal' | 'vertical'`.
 
-Data attributes: `data-orientation`, `data-slot` (`select-separator`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`select-separator`).
 
 #### Select.Value
 
@@ -7284,6 +7292,8 @@ A component that visually separates content with a horizontal or vertical line, 
 - `color`: `string`. Color theme of the separator line.
 - `decorative`: `boolean`. Removes the separator from assistive technology when it is only a visual divider. Default: `false`.
 
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
+
 ### Keyboard
 
 - `None`: Separators are static by default and do not add component-specific keyboard shortcuts.
@@ -7430,7 +7440,7 @@ Takes every `div` attribute.
 - `aria-label`: `string`. Defines a string value that labels the current element.
 - `aria-labelledby`: `string`. Identifies the element (or elements) that labels the current element.
 
-Data attributes: `data-disabled`, `data-dragging`, `data-index`, `data-orientation`, `data-state` (`active`, `dragging`, `inactive`).
+Data attributes: `data-disabled`, `data-dragging`, `data-index`, `data-orientation` (`horizontal`, `vertical`), `data-state` (`active`, `dragging`, `inactive`).
 
 #### Slider.Root
 
@@ -7457,7 +7467,7 @@ The root Slider component. Takes every `div` attribute.
 - `thumbCollisionBehavior`: `'none' | 'push' | 'swap'`. When a dragged or keyed thumb meets another: `none` stops at it, `push` moves it along, `swap` passes it. Defaults to `none`. Default: `'none'`.
 - `form`: `string`. `id` of a `<form>` elsewhere in the page that the value submits with.
 
-Data attributes: `data-disabled`, `data-dragging`, `data-orientation`.
+Data attributes: `data-disabled`, `data-dragging`, `data-orientation` (`horizontal`, `vertical`).
 
 #### Slider.Track
 
@@ -7512,7 +7522,7 @@ Data attributes: `data-slot` (`slider-value`).
 
 A visible label that names the slider and every thumb, so thumbs need no aria-label. A thumb's own aria-label is read after it. With a label, Slider.Root becomes a role="group" named by it. Clicking the label focuses the first thumb. Takes every `div` attribute. Supports `asChild`.
 
-Data attributes: `data-disabled`, `data-orientation`, `data-slot` (`slider-label`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`slider-label`).
 
 ### Keyboard
 
@@ -7733,7 +7743,7 @@ The root Splitter component. Takes every `div` attribute.
 - `disabled`: `boolean`. Disables resizing by pointer and keyboard for every handle. Default: `false`.
 - `dir`: `'ltr' | 'rtl'`. Reading direction. In RTL, horizontal arrow keys and drags are mirrored. Inherited from the DOM when omitted.
 
-Data attributes: `data-disabled`, `data-orientation`.
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`).
 
 #### Splitter.Panel
 
@@ -7743,7 +7753,7 @@ Takes every `div` attribute.
 - `minSize`: `number`.
 - `maxSize`: `number`.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 #### Splitter.Handle
 
@@ -7752,7 +7762,7 @@ Takes every `div` attribute.
 - `index` (required): `number`.
 - `disabled`: `boolean`. Disables resizing with this handle (Root `disabled` disables all handles).
 
-Data attributes: `data-disabled`, `data-dragging`, `data-orientation`.
+Data attributes: `data-disabled`, `data-dragging`, `data-orientation` (`horizontal`, `vertical`).
 
 ### Keyboard
 
@@ -7851,7 +7861,7 @@ The root Steps component. Takes every `div` attribute. Supports `asChild`.
 - `value`: `number`. Controlled index of the active step (0-based). Items with a lower value are marked completed.
 - `onValueChange`: `(value: number) => void`. Called when the active step changes.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 #### Steps.Item
 
@@ -7984,7 +7994,7 @@ Data attributes: `data-checked`, `data-color`, `data-disabled`, `data-readonly`,
 
 Thumb component for the Switch component. Takes every HTML attribute. Supports `asChild`.
 
-Data attributes: `data-slot` (`switch-thumb`).
+Data attributes: `data-checked`, `data-disabled`, `data-slot` (`switch-thumb`), `data-state` (`checked`, `unchecked`), `data-unchecked`.
 
 ### Keyboard
 
@@ -8064,7 +8074,7 @@ The root TabNav container. Renders a <nav> landmark. Takes every HTML attribute.
 - `value`: `string`. Controlled current link value.
 - `onValueChange`: `(value: string) => void`. Called when a link is activated (click or Enter). Moving focus with arrow keys does not change the value.
 
-Data attributes: `data-orientation`, `data-slot` (`tab-nav-root`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tab-nav-root`).
 
 #### TabNav.Link
 
@@ -8419,7 +8429,7 @@ The content component for the Tabs. This component is used to display the conten
 - `value`: `string`. The value of the TabContent.
 - `forceMount`: `boolean`. Keep the content mounted even when it is inactive. Default: `false`.
 
-Data attributes: `data-slot` (`tabs-content`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-content`), `data-state` (`active`, `inactive`).
 
 #### Tabs.Root
 
@@ -8434,7 +8444,7 @@ The root component for the Tabs. Takes every `div` attribute. Supports `asChild`
 - `loop`: `boolean`. Whether arrow key navigation wraps from the last trigger to the first, and from the first to the last. Default: `true`.
 - `activationMode`: `'automatic' | 'manual'`. Whether focusing a trigger activates it automatically or only on click/enter/space. Default: `automatic`.
 
-Data attributes: `data-color`, `data-slot` (`tabs-root`).
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-root`).
 
 #### Tabs.Trigger
 
@@ -8442,13 +8452,13 @@ The trigger component for the Tabs. This component is used to toggle the visibil
 
 - `value`: `string`. The value of the TabTrigger.
 
-Data attributes: `data-slot` (`tabs-trigger`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-trigger`), `data-state` (`active`, `inactive`).
 
 #### Tabs.Indicator
 
 A marker for the active tab, rendered inside Tabs.List. It sets --active-tab-left, --active-tab-top, --active-tab-right, --active-tab-bottom, --active-tab-width and --active-tab-height relative to the list, and data-activation-direction (left, right, up, down), so CSS can slide it between tabs. Takes every `span` attribute. Supports `asChild`.
 
-Data attributes: `data-activation-direction`, `data-orientation` (`horizontal`), `data-slot` (`tabs-indicator`).
+Data attributes: `data-activation-direction`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-indicator`).
 
 ### Keyboard
 
@@ -8941,7 +8951,7 @@ One toast item (<li>): timers, swipe-to-dismiss, stack transforms, and live regi
 
 - `toast` (required): `ToastData`. Toast data from the manager (id, title, variant, actionProps, …).
 
-Data attributes: `data-behind`, `data-entering`, `data-expanded`, `data-front`, `data-leaving`, `data-limited`, `data-mounted`, `data-pulse` (`even`, `odd`), `data-swipe-direction`, `data-type`, `data-variant`.
+Data attributes: `data-behind`, `data-entering`, `data-expanded`, `data-front`, `data-leaving`, `data-limited`, `data-mounted`, `data-pulse` (`even`, `odd`), `data-swipe-direction`, `data-swipe-out`, `data-swiping`, `data-type`, `data-variant`.
 
 #### Toast.Content
 
@@ -9005,7 +9015,7 @@ Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `d
 - `containerClassName`: `string`.
 - `containerStyle`: `CSSProperties`.
 
-Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `data-ending-style`, `data-entering`, `data-expanded`, `data-front`, `data-invert`, `data-leaving`, `data-limited`, `data-mounted`, `data-open`, `data-position`, `data-pulse` (`even`, `odd`), `data-rich-colors`, `data-side`, `data-starting-style`, `data-state` (`closed`, `open`), `data-swipe-direction`, `data-theme`, `data-type`, `data-variant`.
+Data attributes: `data-align`, `data-anchored`, `data-behind`, `data-closed`, `data-ending-style`, `data-entering`, `data-expanded`, `data-front`, `data-invert`, `data-leaving`, `data-limited`, `data-mounted`, `data-open`, `data-position`, `data-pulse` (`even`, `odd`), `data-rich-colors`, `data-side`, `data-starting-style`, `data-state` (`closed`, `open`), `data-swipe-direction`, `data-swipe-out`, `data-swiping`, `data-theme`, `data-type`, `data-variant`.
 
 #### Toast options
 
@@ -9121,7 +9131,7 @@ Takes every `button` attribute. Supports `asChild`.
 - `defaultPressed`: `boolean`.
 - `pressed`: `boolean`.
 
-Data attributes: `data-disabled`, `data-pressed`, `data-state` (`off`, `on`).
+Data attributes: `data-color`, `data-disabled`, `data-pressed`, `data-state` (`off`, `on`).
 
 ### Keyboard
 
@@ -9197,6 +9207,8 @@ Root component for the ToggleGroup component. Takes every `div` attribute. Suppo
 - `size`: `string`. Size of the items; sets `data-size`. The default theme has `'small'` for dense toolbars.
 - `disabled`: `boolean`. Whether the toggle group is disabled. Default: `false`.
 - `rovingFocus`: `boolean`. Whether to enable roving focus. Default: `true`.
+
+Data attributes: `data-color`, `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-size`, `data-variant`.
 
 #### ToggleGroup.Item
 
@@ -9303,7 +9315,7 @@ The toolbar container. Renders a toolbar role and manages roving focus across it
 - `orientation`: `'horizontal' | 'vertical'`. Direction the arrow keys move focus in, and the default separator orientation. Default: `'horizontal'`.
 - `loop`: `boolean`. Wraps focus from the last item back to the first. Default: `false`.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 #### Toolbar.Button
 
@@ -9320,6 +9332,8 @@ A visual divider between toolbar groups. Defaults to the opposite orientation of
 - `orientation`: `'horizontal' | 'vertical'`. Overrides the orientation inferred from the toolbar. Default: `inferred`.
 - `color`: `string`.
 - `decorative`: `boolean`.
+
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
 
 #### Toolbar.Link
 
@@ -9366,7 +9380,7 @@ Groups related items; name it with aria-label. Arrow keys still move across the 
 
 - `disabled`: `boolean`. Disables every button, link and toggle item inside the group. Default: `false`.
 
-Data attributes: `data-disabled`, `data-orientation`, `data-slot` (`toolbar-group`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`toolbar-group`).
 
 ### Keyboard
 

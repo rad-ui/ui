@@ -270,6 +270,8 @@ Takes every HTML attribute. Supports `asChild`.
 - `orientation`: `'horizontal' | 'vertical'`.
 - `decorative`: `boolean`.
 
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`).
+
 ### Menubar.CheckboxItem
 
 Takes every `button` attribute. Supports `asChild`.

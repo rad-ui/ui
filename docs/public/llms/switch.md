@@ -59,7 +59,7 @@ Data attributes: `data-checked`, `data-color`, `data-disabled`, `data-readonly`,
 
 Thumb component for the Switch component. Takes every HTML attribute. Supports `asChild`.
 
-Data attributes: `data-slot` (`switch-thumb`).
+Data attributes: `data-checked`, `data-disabled`, `data-slot` (`switch-thumb`), `data-state` (`checked`, `unchecked`), `data-unchecked`.
 
 ## Keyboard
 

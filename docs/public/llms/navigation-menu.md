@@ -91,7 +91,7 @@ The root NavigationMenu component. Takes every HTML attribute.
 - `onOpenChangeComplete`: `(open: boolean) => void`. Called after a panel's open or close animation finishes (at once when there is none).
 - `actionsRef`: `Ref<PopupActions>`. Ref with `close()`, to close the open panel from code.
 
-Data attributes: `data-orientation`.
+Data attributes: `data-orientation` (`horizontal`, `vertical`).
 
 ### NavigationMenu.Item
 

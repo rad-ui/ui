@@ -149,7 +149,7 @@ The root component for the Accordion. Takes every `div` attribute. Supports `asC
 - `defaultValue`: `AccordionItemValue | AccordionItemValue[]`. Initial open item value for single accordions, or an array of item values when type='multiple'.
 - `onValueChange`: `(value: AccordionItemValue | undefined) => void | (value: AccordionItemValue[]) => void`. Called with the open item value in single mode, or an array of open item values in multiple mode.
 
-Data attributes: `data-orientation`, `data-slot` (`accordion-root`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-root`).
 
 ### Accordion.Item
 
@@ -159,19 +159,19 @@ The item component for the Accordion. Takes every `div` attribute. Supports `asC
 - `disabled`: `boolean`. Whether to disable the AccordionItem. Default: `false`.
 - `onOpenChange`: `(open: boolean) => void`. Called when this item opens or closes, including when opening another item closes it.
 
-Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation`, `data-slot` (`accordion-item`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-item`), `data-state` (`closed`, `open`).
 
 ### Accordion.Header
 
 Wraps an Accordion.Trigger in the appropriate heading semantics. Takes every `heading` attribute. Supports `asChild`.
 
-Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation`, `data-slot` (`accordion-header`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-header`), `data-state` (`closed`, `open`).
 
 ### Accordion.Trigger
 
 The trigger component for the Accordion. This component is used to toggle the visibility of the AccordionItem. Takes every `button` attribute. Supports `asChild`.
 
-Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-orientation`, `data-slot` (`accordion-trigger`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-disabled` (`true`), `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-trigger`), `data-state` (`closed`, `open`).
 
 ### Accordion.Content
 
@@ -181,7 +181,7 @@ Contains the collapsible panel for an Accordion item. Takes every `div` attribut
 - `forceMount`: `boolean`. Keep the content mounted even when the item is closed. Default: `false`.
 - `hiddenUntilFound`: `boolean`. Keep closed content searchable with the browser's find-in-page; a match opens the item. Default: `false`.
 
-Data attributes: `data-closed`, `data-open`, `data-orientation`, `data-slot` (`accordion-content`, `accordion-content-inner`), `data-state` (`closed`, `open`).
+Data attributes: `data-closed`, `data-open`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`accordion-content`, `accordion-content-inner`), `data-state` (`closed`, `open`).
 
 ## Keyboard
 

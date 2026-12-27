@@ -94,7 +94,7 @@ The content component for the Tabs. This component is used to display the conten
 - `value`: `string`. The value of the TabContent.
 - `forceMount`: `boolean`. Keep the content mounted even when it is inactive. Default: `false`.
 
-Data attributes: `data-slot` (`tabs-content`).
+Data attributes: `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-content`), `data-state` (`active`, `inactive`).
 
 ### Tabs.Root
 
@@ -109,7 +109,7 @@ The root component for the Tabs. Takes every `div` attribute. Supports `asChild`
 - `loop`: `boolean`. Whether arrow key navigation wraps from the last trigger to the first, and from the first to the last. Default: `true`.
 - `activationMode`: `'automatic' | 'manual'`. Whether focusing a trigger activates it automatically or only on click/enter/space. Default: `automatic`.
 
-Data attributes: `data-color`, `data-slot` (`tabs-root`).
+Data attributes: `data-color`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-root`).
 
 ### Tabs.Trigger
 
@@ -117,13 +117,13 @@ The trigger component for the Tabs. This component is used to toggle the visibil
 
 - `value`: `string`. The value of the TabTrigger.
 
-Data attributes: `data-slot` (`tabs-trigger`).
+Data attributes: `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-trigger`), `data-state` (`active`, `inactive`).
 
 ### Tabs.Indicator
 
 A marker for the active tab, rendered inside Tabs.List. It sets --active-tab-left, --active-tab-top, --active-tab-right, --active-tab-bottom, --active-tab-width and --active-tab-height relative to the list, and data-activation-direction (left, right, up, down), so CSS can slide it between tabs. Takes every `span` attribute. Supports `asChild`.
 
-Data attributes: `data-activation-direction`, `data-orientation` (`horizontal`), `data-slot` (`tabs-indicator`).
+Data attributes: `data-activation-direction`, `data-orientation` (`horizontal`, `vertical`), `data-slot` (`tabs-indicator`).
 
 ## Keyboard
 

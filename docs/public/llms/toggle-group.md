@@ -67,6 +67,8 @@ Root component for the ToggleGroup component. Takes every `div` attribute. Suppo
 - `disabled`: `boolean`. Whether the toggle group is disabled. Default: `false`.
 - `rovingFocus`: `boolean`. Whether to enable roving focus. Default: `true`.
 
+Data attributes: `data-color`, `data-disabled`, `data-orientation` (`horizontal`, `vertical`), `data-size`, `data-variant`.
+
 ### ToggleGroup.Item
 
 Item component for the ToggleGroup component. Takes every `button` attribute. Supports `asChild`.
