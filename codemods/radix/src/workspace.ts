@@ -122,7 +122,7 @@ export class Workspace {
             if (!exact && targets.every((target) => !target.includes('*'))) continue;
             const rest = specifier.slice(prefix.length, specifier.length - suffix.length || undefined);
             for (const target of targets) {
-                const found = this.find(path.resolve(aliases!.base, target.replace('*', rest)));
+                const found = this.find(path.resolve(aliases!.base, target.split('*').join(rest)));
                 if (found) return found;
             }
         }
@@ -155,7 +155,7 @@ export class Workspace {
             if (!matches) continue;
             const rest = suffix === undefined ? '' : wanted.slice(prefix.length, wanted.length - suffix.length || undefined);
             for (const target of targetsOf(entry)) {
-                const found = this.find(path.resolve(owner.directory, target.replace('*', rest)));
+                const found = this.find(path.resolve(owner.directory, target.split('*').join(rest)));
                 if (found) return found;
             }
         }
