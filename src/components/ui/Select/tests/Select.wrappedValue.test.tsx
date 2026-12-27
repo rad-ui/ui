@@ -7,7 +7,7 @@ import { renderToString } from '../../tests/ssrHydration';
 // A project's own SelectValue and SelectTrigger, as copied from shadcn/ui.
 const Value = (props: React.ComponentProps<typeof Select.Value>) => <Select.Value {...props} />;
 const Trigger = ({ children }: { children: React.ReactNode }) => (
-    <Select.Trigger>
+    <Select.Trigger keepChildren>
         {children}
         <Select.Icon>▾</Select.Icon>
     </Select.Trigger>
@@ -43,10 +43,9 @@ describe('Select.Value inside a custom component', () => {
         expect(screen.getByRole('combobox')).toHaveTextContent('Apple▾');
     });
 
-    test('without a Value part the label still replaces the children', () => {
-        const Placeholder = () => <em>Pick</em>;
-        render(<Fruit defaultValue="a"><Placeholder /></Fruit>);
-        expect(screen.getByRole('combobox')).toHaveTextContent(/^Apple$/);
+    test('children without a Value stay too', () => {
+        render(<Fruit defaultValue="a"><em>Sort</em></Fruit>);
+        expect(screen.getByRole('combobox')).toHaveTextContent('Sort▾');
     });
 
     test('Value takes content to show instead of the label', () => {

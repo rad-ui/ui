@@ -95,6 +95,10 @@ const POPPER_NOOPS: Record<string, PropRule> = {
 const NO_HIDE = todo('Rad UI has no `hideWhenDetached` on this part');
 const ON_ROOT = (name: string) => todo(`\`${name}\` is a prop of the Root in Rad UI`);
 
+/** Rad UI renders a `div` here unless told not to. Radix renders none. */
+const NO_WRAPPER: Omit<Part, 'target'> = { noDom: true, defaults: [{ name: 'wrapper', value: 'false' }] };
+const MENU_ROOT: Omit<Part, 'target'> = { noDom: true, defaults: [{ name: 'wrapper', value: 'false' }, { name: 'modal' }] };
+
 const DIALOG_CONTENT: Part = part('Content', { props: DEFER });
 
 const MENU_CONTENT_PROPS: Record<string, PropRule> = {
@@ -112,7 +116,8 @@ const MENU_ITEM_PROPS: Record<string, PropRule> = {
 };
 
 const menuParts = (content: Omit<Part, 'target'>): Record<string, Part> => ({
-    ...same('Trigger', 'Group', 'RadioGroup', 'ItemIndicator', 'Separator', 'Arrow', 'Sub'),
+    ...same('Trigger', 'Group', 'RadioGroup', 'ItemIndicator', 'Separator', 'Arrow'),
+    Sub: part('Sub', NO_WRAPPER),
     Portal: part('Portal', { noDom: true }),
     Content: part('Content', { ...content, props: { ...MENU_CONTENT_PROPS, ...content.props } }),
     Label: part('GroupLabel'),
@@ -131,7 +136,6 @@ const menuTypes = (name: string): Record<string, string> => ({
 });
 
 const MENU_NOTES = [
-    'The menu\'s Root and each Sub render a `div`, so check flex and grid layouts around the trigger.',
     'Arrow keys wrap around at the ends of the menu. Radix stops there unless you set `loop`.',
     'Items render a `button` instead of a `div`. Tailwind\'s reset already makes them look the same; without it, reset button styles.'
 ];
@@ -188,7 +192,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
     ContextMenu: {
         component: 'ContextMenu',
         functionChildren: true,
-        parts: { Root: part('Root', { defaults: [{ name: 'modal' }] }), ...menuParts({}) },
+        parts: { Root: part('Root', MENU_ROOT), ...menuParts({}) },
         types: menuTypes('ContextMenu'),
         notes: MENU_NOTES
     },
@@ -225,7 +229,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'DropdownMenu',
         functionChildren: true,
         parts: {
-            Root: part('Root', { defaults: [{ name: 'modal' }] }),
+            Root: part('Root', MENU_ROOT),
             ...menuParts({ defaults: [{ name: 'align', value: '"center"' }, { name: 'sideOffset', value: '0' }] })
         },
         types: menuTypes('DropdownMenu'),
@@ -274,7 +278,7 @@ export const PRIMITIVES: Record<string, Primitive> = {
                     onValueChange: todo('use `onOpenChange` on each Menu in Rad UI')
                 }
             }),
-            Menu: part('Menu', { noDom: true, props: { value: drop('only the Root\'s `value` read it') } }),
+            Menu: part('Menu', { ...NO_WRAPPER, props: { value: drop('only the Root\'s `value` read it') } }),
             ...menuParts({ defaults: [{ name: 'align', value: '"start"' }, { name: 'sideOffset', value: '0' }] })
         },
         types: menuTypes('Menubar'),
@@ -364,8 +368,8 @@ export const PRIMITIVES: Record<string, Primitive> = {
         component: 'Select',
         parts: {
             ...same('Value', 'Icon', 'Separator'),
-            Root: part('Root', { props: { onValueChange: value('selectValue') } }),
-            Trigger: part('Trigger'),
+            Root: part('Root', { ...NO_WRAPPER, props: { onValueChange: value('selectValue') } }),
+            Trigger: part('Trigger', { defaults: [{ name: 'keepChildren' }] }),
             Portal: part('Portal', { noDom: true }),
             Content: part('Content', {
                 defaults: [{ name: 'sideOffset', value: '0' }],
@@ -405,7 +409,6 @@ export const PRIMITIVES: Record<string, Primitive> = {
         },
         notes: [
             'Whether the list opens over or under the trigger is `alignItemWithTrigger` on the Root, not `position` on the Content. It is set where the two are in one file; check the others.',
-            'The Root renders a `div`, so check flex and grid layouts around the trigger.'
         ]
     },
     Separator: {

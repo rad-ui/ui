@@ -1,13 +1,9 @@
 'use client';
 import React, { useContext } from 'react';
 import Primitive from '../../Primitive';
-import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { ComboboxPrimitiveContext } from '../contexts/ComboboxPrimitiveContext';
 
 export const COMBOBOX_VALUE_PART = '__radComboboxValuePart' as const;
-
-/** Tells the trigger there is a Value part in its children, also when it's inside another component. */
-export const ComboboxTriggerValueContext = React.createContext<(() => void) | null>(null);
 
 export type ComboboxPrimitiveValueProps = Omit<React.ComponentPropsWithoutRef<typeof Primitive.span>, 'children'> & {
     /** Shown while nothing is selected. */
@@ -23,8 +19,6 @@ export type ComboboxPrimitiveValueProps = Omit<React.ComponentPropsWithoutRef<ty
  */
 const ComboboxPrimitiveValue = React.forwardRef<HTMLSpanElement, ComboboxPrimitiveValueProps>(({ placeholder, children, ...props }, ref) => {
     const { selectedValue, selectedLabel } = useContext(ComboboxPrimitiveContext);
-    const announce = useContext(ComboboxTriggerValueContext);
-    useLayoutEffect(() => announce?.(), [announce]);
     const hasValue = Boolean(selectedValue || selectedLabel);
     const label = selectedLabel || selectedValue;
     return (

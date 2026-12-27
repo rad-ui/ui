@@ -22,6 +22,12 @@ export type MenuPrimitiveRootElement = ElementRef<'div'>;
 export type MenuPrimitiveRootProps = {
     /** Content, or a function of the payload passed by the trigger that opened it (with `handle`). */
     children: React.ReactNode | ((state: { payload: unknown }) => React.ReactNode)
+    /**
+     * Render the `<div>` around the children (default). With `false` the Root renders no element of its
+     * own, like Dialog.Root, so the parent's flex, grid and child selectors apply to the trigger itself.
+     * `className`, `ref` and native props then have no element to go to.
+     */
+    wrapper?: boolean
     /** Connects detached triggers made with `createHandle()`; the menu anchors to whichever opened it. */
     handle?: PopupHandle<any>
     /**
@@ -108,7 +114,7 @@ type MenuComponentRootProps = MenuPrimitiveRootProps & {
     isSubmenu?: boolean
 };
 
-export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side: rootSide, align: rootAlign, sideOffset: rootSideOffset, alignOffset: rootAlignOffset, collisionBoundary: rootCollisionBoundary = null, collisionPadding: rootCollisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision: rootAvoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover = false, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky: rootSticky = false, disableAnchorTracking, arrowPadding: rootArrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
+export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, wrapper = true, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side: rootSide, align: rootAlign, sideOffset: rootSideOffset, alignOffset: rootAlignOffset, collisionBoundary: rootCollisionBoundary = null, collisionPadding: rootCollisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision: rootAvoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover = false, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky: rootSticky = false, disableAnchorTracking, arrowPadding: rootArrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
     const hoverOpenDelay = hoverOpenDelayProp ?? 100;
     const hoverCloseDelay = hoverCloseDelayProp ?? 0;
     const resolvedDir = useDirection(dir);
@@ -362,18 +368,21 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         };
     }, [tree, nodeId, parentId]);
 
-    return (
-
-        <div ref={ref} className={className} data-tree="true" dir={direction} {...props}>
-
-            <MenuPrimitiveRootContext.Provider value={values} >
+    const content = (
+        <MenuPrimitiveRootContext.Provider value={values} >
             <MenuItemContext.Provider value={itemValues}>
                 <Floater.FloatingNode id={nodeId}>
                     {typeof children === 'function' ? children({ payload: handleState?.payload }) : children}
                 </Floater.FloatingNode>
             </MenuItemContext.Provider>
-            </MenuPrimitiveRootContext.Provider>
+        </MenuPrimitiveRootContext.Provider>
+    );
 
+    if (!wrapper) return content;
+
+    return (
+        <div ref={ref} className={className} data-tree="true" dir={direction} {...props}>
+            {content}
         </div>
     );
 });
