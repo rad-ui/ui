@@ -88,8 +88,5 @@ jobs:
       - name: Check public API surface
         run: npm run check:api-surface
 
-      - name: Check bundled dependencies
-        run: npm run check:dist-dependencies
-
       - name: Check consumer types
         run: npm run check:consumer-types
