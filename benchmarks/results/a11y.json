@@ -1,0 +1,2046 @@
+{
+  "environment": {
+    "date": "2026-12-27T07:47:10.626Z",
+    "commit": "5f7743067f667a540031a361dda502be1869c986",
+    "dirty": false,
+    "node": "v22.24.0",
+    "os": "Linux 6.18.44-fc-v5796",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 2,
+    "ci": false,
+    "machine": "shared cloud machine"
+  },
+  "axe": "4.14.1",
+  "versions": {
+    "radui": "1.3.0",
+    "radix": "1.10.0",
+    "base-ui": "1.10.0",
+    "react-aria": "1.23.0",
+    "radui-npm": "1.3.0"
+  },
+  "checklist": {
+    "dialog": [
+      {
+        "id": "open-focus",
+        "title": "Enter on the trigger opens it and moves focus inside",
+        "required": true
+      },
+      {
+        "id": "name",
+        "title": "Has a name from its title",
+        "required": true
+      },
+      {
+        "id": "description",
+        "title": "Points to its description",
+        "required": false
+      },
+      {
+        "id": "modal",
+        "title": "The page behind it is hidden from assistive tech (aria-modal, aria-hidden or inert)",
+        "required": true
+      },
+      {
+        "id": "tab-loop",
+        "title": "Tab stays inside and reaches every control",
+        "required": true
+      },
+      {
+        "id": "shift-tab-loop",
+        "title": "Shift+Tab stays inside and reaches every control",
+        "required": true
+      },
+      {
+        "id": "escape",
+        "title": "Escape closes it",
+        "required": true
+      },
+      {
+        "id": "return-focus",
+        "title": "Focus goes back to the trigger",
+        "required": true
+      }
+    ],
+    "menu": [
+      {
+        "id": "has-popup",
+        "title": "The trigger says it opens a menu",
+        "required": true
+      },
+      {
+        "id": "expanded",
+        "title": "aria-expanded is true while open",
+        "required": false
+      },
+      {
+        "id": "open-enter",
+        "title": "Enter opens it on the first item",
+        "required": true
+      },
+      {
+        "id": "open-space",
+        "title": "Space opens it on the first item",
+        "required": true
+      },
+      {
+        "id": "open-down",
+        "title": "Arrow Down opens it on the first item",
+        "required": false
+      },
+      {
+        "id": "open-up",
+        "title": "Arrow Up opens it on the last item",
+        "required": false
+      },
+      {
+        "id": "arrows",
+        "title": "Arrow Down and Up move between items",
+        "required": true
+      },
+      {
+        "id": "home-end",
+        "title": "Home and End go to the first and last item",
+        "required": true
+      },
+      {
+        "id": "wrap",
+        "title": "Arrow Down wraps from the last item to the first",
+        "required": false
+      },
+      {
+        "id": "typeahead",
+        "title": "Typing a letter goes to the item that starts with it",
+        "required": false
+      },
+      {
+        "id": "disabled",
+        "title": "The disabled item has aria-disabled",
+        "required": true
+      },
+      {
+        "id": "activate",
+        "title": "Enter on an item closes it and returns focus",
+        "required": true
+      },
+      {
+        "id": "escape",
+        "title": "Escape closes it and returns focus",
+        "required": true
+      },
+      {
+        "id": "tab",
+        "title": "Tab doesn't move between items",
+        "required": true
+      }
+    ],
+    "select": [
+      {
+        "id": "role",
+        "title": "The trigger is a combobox",
+        "required": false,
+        "note": "The current APG pattern. A button that opens a listbox is the older one, and still valid ARIA."
+      },
+      {
+        "id": "name",
+        "title": "The trigger is named by its label",
+        "required": true
+      },
+      {
+        "id": "expanded",
+        "title": "aria-expanded follows the state",
+        "required": true
+      },
+      {
+        "id": "open-enter",
+        "title": "Enter opens it",
+        "required": false
+      },
+      {
+        "id": "open-space",
+        "title": "Space opens it",
+        "required": false
+      },
+      {
+        "id": "open-down",
+        "title": "Arrow Down opens it",
+        "required": true
+      },
+      {
+        "id": "arrows",
+        "title": "Arrow Down and Up move between options",
+        "required": true
+      },
+      {
+        "id": "home-end",
+        "title": "Home and End go to the first and last option",
+        "required": false
+      },
+      {
+        "id": "typeahead",
+        "title": "Typing a letter while open goes to the option",
+        "required": false
+      },
+      {
+        "id": "typeahead-closed",
+        "title": "Typing a letter while closed selects or opens on the option",
+        "required": false
+      },
+      {
+        "id": "disabled",
+        "title": "The disabled option has aria-disabled and can't be selected",
+        "required": true
+      },
+      {
+        "id": "choose",
+        "title": "Enter selects the option, closes it and returns focus",
+        "required": true
+      },
+      {
+        "id": "selected",
+        "title": "aria-selected marks the chosen option",
+        "required": true
+      },
+      {
+        "id": "escape",
+        "title": "Escape closes it, keeps the value and returns focus",
+        "required": true
+      }
+    ],
+    "tabs": [
+      {
+        "id": "enter",
+        "title": "Tab from outside goes to the selected tab",
+        "required": true
+      },
+      {
+        "id": "arrows",
+        "title": "Arrow Right and Left move between tabs",
+        "required": true
+      },
+      {
+        "id": "wrap",
+        "title": "Arrows wrap at both ends",
+        "required": true
+      },
+      {
+        "id": "home-end",
+        "title": "Home and End go to the first and last tab",
+        "required": false
+      },
+      {
+        "id": "follow-focus",
+        "title": "The focused tab is selected and its panel shown",
+        "required": false
+      },
+      {
+        "id": "panel",
+        "title": "The tab points to its panel, and the panel is named by the tab",
+        "required": true
+      },
+      {
+        "id": "tab-to-panel",
+        "title": "Tab goes from the tab to its panel",
+        "required": true,
+        "note": "The panel holds no control, so the APG says it should be focusable itself."
+      }
+    ],
+    "tooltip": [
+      {
+        "id": "focus",
+        "title": "Keyboard focus shows it",
+        "required": true
+      },
+      {
+        "id": "hover",
+        "title": "Hover shows it",
+        "required": true
+      },
+      {
+        "id": "role",
+        "title": "It has the role tooltip",
+        "required": true
+      },
+      {
+        "id": "described",
+        "title": "The trigger is described by it",
+        "required": true
+      },
+      {
+        "id": "blur",
+        "title": "It goes away when focus leaves",
+        "required": true
+      },
+      {
+        "id": "escape",
+        "title": "Escape hides it and leaves focus alone",
+        "required": true
+      },
+      {
+        "id": "hoverable",
+        "title": "The pointer can move onto it",
+        "required": false,
+        "note": "WCAG 2.2, 1.4.13 Content on Hover or Focus."
+      }
+    ],
+    "accordion": [
+      {
+        "id": "heading",
+        "title": "Each button sits in a heading",
+        "required": true
+      },
+      {
+        "id": "enter",
+        "title": "Enter opens and closes a section",
+        "required": true
+      },
+      {
+        "id": "space",
+        "title": "Space opens and closes a section",
+        "required": true
+      },
+      {
+        "id": "controls",
+        "title": "The button points to its panel",
+        "required": true
+      },
+      {
+        "id": "single",
+        "title": "Opening one section closes the other",
+        "required": false
+      },
+      {
+        "id": "tab",
+        "title": "Tab goes through every button",
+        "required": true
+      },
+      {
+        "id": "arrows",
+        "title": "Arrow Down and Up move between buttons",
+        "required": false,
+        "note": "The APG removed arrow keys from this pattern in later versions; kept as optional."
+      },
+      {
+        "id": "home-end",
+        "title": "Home and End go to the first and last button",
+        "required": false
+      }
+    ]
+  },
+  "results": {
+    "dialog": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 3,
+                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "open-focus": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "description": {
+            "pass": true
+          },
+          "modal": {
+            "pass": true
+          },
+          "tab-loop": {
+            "pass": true
+          },
+          "shift-tab-loop": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "return-focus": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 1,
+                "example": "<div id=\"root\" data-aria-hidden=\"true\" aria-hidden=\"true\"><main><h1>Test page</h1><button>Before</button><button type=\"button\" aria-haspopup=\"dialog\" aria-expanded=\"true\" data-state=\"open\" aria-contro"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "open-focus": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "description": {
+            "pass": true
+          },
+          "modal": {
+            "pass": true
+          },
+          "tab-loop": {
+            "pass": true
+          },
+          "shift-tab-loop": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "return-focus": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 3,
+                "example": "<div id=\"root\" aria-hidden=\"true\" data-base-ui-inert=\"\">"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "open-focus": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "description": {
+            "pass": true
+          },
+          "modal": {
+            "pass": true
+          },
+          "tab-loop": {
+            "pass": true
+          },
+          "shift-tab-loop": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "return-focus": {
+            "pass": true
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "open-focus": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "description": {
+            "pass": true
+          },
+          "modal": {
+            "pass": true
+          },
+          "tab-loop": {
+            "pass": true
+          },
+          "shift-tab-loop": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "return-focus": {
+            "pass": true
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 3,
+                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "open-focus": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "description": {
+            "pass": true
+          },
+          "modal": {
+            "pass": true
+          },
+          "tab-loop": {
+            "pass": true
+          },
+          "shift-tab-loop": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "return-focus": {
+            "pass": true
+          }
+        }
+      }
+    },
+    "menu": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 4,
+                "example": "<span data-type=\"outside\" tabindex=\"0\" aria-hidden=\"true\" data-floating-ui-focus-guard=\"\" style=\"border: 0px; clip: rect(0px, 0px, 0px, 0px); height: 1px; margin: -1px; overflow: hidden; padding: 0px;"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div tabindex=\"-1\" data-floating-ui-focusable=\"\" class=\"\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" aria-orientation=\"vertical\" id=\"_r_1_\" role=\"menu\" aria-labelledby=\"_r_2_"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "has-popup": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "open-up": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "activate": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 1,
+                "example": "<div id=\"root\" data-aria-hidden=\"true\" aria-hidden=\"true\">"
+              },
+              {
+                "id": "landmark-one-main",
+                "impact": "moderate",
+                "help": "Document should have one main landmark",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\">"
+              },
+              {
+                "id": "page-has-heading-one",
+                "impact": "moderate",
+                "help": "Page should contain a level-one heading",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\">"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div data-radix-popper-co...=\"\" dir=\"ltr\" style=\"position: fixed; lef...\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "has-popup": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "open-up": {
+            "pass": false,
+            "reason": "expected a visible menu, got false"
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "activate": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div data-side=\"bottom\" data-align=\"start\" data-open=\"\" data-instant=\"click\" tabindex=\"-1\" data-base-ui-focusable=\"\" id=\"base-ui-_r_1_\" role=\"menu\" aria-labelledby=\"base-ui-_r_3_\" data-rootownerid=\"ba"
+              }
+            ],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 6,
+                "example": "<span aria-hidden=\"true\" tabindex=\"0\" data-base-ui-focus-guard=\"\" style=\"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height: 1px; margin: 0px; "
+              }
+            ]
+          }
+        },
+        "checks": {
+          "has-popup": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "open-up": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "activate": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "has-popup": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "open-up": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "activate": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 4,
+                "example": "<span data-type=\"outside\" tabindex=\"0\" aria-hidden=\"true\" data-floating-ui-focus-guard=\"\" style=\"border: 0px; clip: rect(0px, 0px, 0px, 0px); height: 1px; margin: -1px; overflow: hidden; padding: 0px;"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div tabindex=\"-1\" data-floating-ui-focusable=\"\" class=\"\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" aria-orientation=\"vertical\" id=\"_r_1_\" role=\"menu\" aria-labelledby=\"_r_2_"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "has-popup": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "open-up": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "activate": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          }
+        }
+      }
+    },
+    "select": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 3,
+                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
+              },
+              {
+                "id": "landmark-one-main",
+                "impact": "moderate",
+                "help": "Document should have one main landmark",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
+              },
+              {
+                "id": "page-has-heading-one",
+                "impact": "moderate",
+                "help": "Page should contain a level-one heading",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div tabindex=\"-1\" data-floating-ui-foc...=\"\" position=\"popper\" data-position=\"popper\" data-slot=\"select-content\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" id=\"_r_2_\" role=\""
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "role": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "typeahead-closed": {
+            "pass": false,
+            "reason": "expected Grape to be selected or active, got \"Pick a fruit / Pick a fruit\""
+          },
+          "disabled": {
+            "pass": true
+          },
+          "choose": {
+            "pass": true
+          },
+          "selected": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 1,
+                "example": "<div id=\"root\" data-aria-hidden=\"true\" aria-hidden=\"true\">"
+              },
+              {
+                "id": "landmark-one-main",
+                "impact": "moderate",
+                "help": "Document should have one main landmark",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\">"
+              },
+              {
+                "id": "page-has-heading-one",
+                "impact": "moderate",
+                "help": "Page should contain a level-one heading",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\">"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div data-radix-select-viewport=\"\" role=\"presentation\" style=\"position: relative; flex: 1 1 0%; overflow: hidden auto;\">"
+              }
+            ],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 2,
+                "example": "<span data-radix-focus-guard=\"\" tabindex=\"0\" data-aria-hidden=\"true\" aria-hidden=\"true\" style=\"outline: none; opacity: 0; position: fixed; pointer-events: none;\"></span>"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "role": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "typeahead-closed": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "choose": {
+            "pass": true
+          },
+          "selected": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 20,
+                "example": "<div role=\"option\" aria-selected=\"false\" tabindex=\"0\" data-highlighted=\"\"><div>Apple</div></div>"
+              }
+            ],
+            "incomplete": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 4,
+                "example": "<span data-type=\"outside\" aria-hidden=\"true\" tabindex=\"0\" data-base-ui-focus-guard=\"\" style=\"clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "role": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "typeahead-closed": {
+            "pass": false,
+            "reason": "expected Grape to be selected or active, got \"item-6 / item-6\""
+          },
+          "disabled": {
+            "pass": true
+          },
+          "choose": {
+            "pass": false,
+            "reason": "expected \"Banana\" as the value, got \"item-1\""
+          },
+          "selected": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "role": {
+            "pass": false,
+            "reason": "unexpected role, got null"
+          },
+          "name": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "typeahead-closed": {
+            "pass": true
+          },
+          "disabled": {
+            "pass": true
+          },
+          "choose": {
+            "pass": true
+          },
+          "selected": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "aria-hidden-focus",
+                "impact": "serious",
+                "help": "ARIA hidden element must not be focusable or contain focusable elements",
+                "wcag": true,
+                "nodes": 3,
+                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
+              },
+              {
+                "id": "landmark-one-main",
+                "impact": "moderate",
+                "help": "Document should have one main landmark",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
+              },
+              {
+                "id": "page-has-heading-one",
+                "impact": "moderate",
+                "help": "Page should contain a level-one heading",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
+              },
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div tabindex=\"-1\" data-floating-ui-foc...=\"\" position=\"popper\" data-position=\"popper\" data-slot=\"select-content\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" id=\"_r_2_\" role=\""
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "role": {
+            "pass": true
+          },
+          "name": {
+            "pass": true
+          },
+          "expanded": {
+            "pass": true
+          },
+          "open-enter": {
+            "pass": true
+          },
+          "open-space": {
+            "pass": true
+          },
+          "open-down": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "typeahead": {
+            "pass": true
+          },
+          "typeahead-closed": {
+            "pass": false,
+            "reason": "expected Grape to be selected or active, got \"Pick a fruit / Pick a fruit\""
+          },
+          "disabled": {
+            "pass": true
+          },
+          "choose": {
+            "pass": true
+          },
+          "selected": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          }
+        }
+      }
+    },
+    "tabs": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "enter": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "follow-focus": {
+            "pass": true
+          },
+          "panel": {
+            "pass": true
+          },
+          "tab-to-panel": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "enter": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "follow-focus": {
+            "pass": true
+          },
+          "panel": {
+            "pass": true
+          },
+          "tab-to-panel": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "enter": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "follow-focus": {
+            "pass": true
+          },
+          "panel": {
+            "pass": true
+          },
+          "tab-to-panel": {
+            "pass": true
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "enter": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "follow-focus": {
+            "pass": true
+          },
+          "panel": {
+            "pass": true
+          },
+          "tab-to-panel": {
+            "pass": true
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "enter": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "wrap": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          },
+          "follow-focus": {
+            "pass": true
+          },
+          "panel": {
+            "pass": true
+          },
+          "tab-to-panel": {
+            "pass": true
+          }
+        }
+      }
+    },
+    "tooltip": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div id=\"_r_2_\" data-floating-ui-portal=\"\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "focus": {
+            "pass": true
+          },
+          "hover": {
+            "pass": true
+          },
+          "role": {
+            "pass": true
+          },
+          "described": {
+            "pass": true
+          },
+          "blur": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "hoverable": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div data-radix-popper-co...=\"\" style=\"position: fixed; lef...\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "focus": {
+            "pass": true
+          },
+          "hover": {
+            "pass": true
+          },
+          "role": {
+            "pass": true
+          },
+          "described": {
+            "pass": true
+          },
+          "blur": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "hoverable": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div id=\"_r_3_\" data-base-ui-portal=\"\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "focus": {
+            "pass": true
+          },
+          "hover": {
+            "pass": true
+          },
+          "role": {
+            "pass": false,
+            "reason": "expected role=\"tooltip\", got 0"
+          },
+          "described": {
+            "pass": false,
+            "reason": "expected aria-describedby to point to it, got \"\""
+          },
+          "blur": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "hoverable": {
+            "pass": true
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div data-overlay-container=\"true\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "focus": {
+            "pass": true
+          },
+          "hover": {
+            "pass": true
+          },
+          "role": {
+            "pass": true
+          },
+          "described": {
+            "pass": true
+          },
+          "blur": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "hoverable": {
+            "pass": false,
+            "reason": "expected the tooltip to be shown, got false"
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "region",
+                "impact": "moderate",
+                "help": "All page content should be contained by landmarks",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<div id=\"_r_2_\" data-floating-ui-portal=\"\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "focus": {
+            "pass": true
+          },
+          "hover": {
+            "pass": true
+          },
+          "role": {
+            "pass": true
+          },
+          "described": {
+            "pass": true
+          },
+          "blur": {
+            "pass": true
+          },
+          "escape": {
+            "pass": true
+          },
+          "hoverable": {
+            "pass": true
+          }
+        }
+      }
+    },
+    "accordion": {
+      "radui": {
+        "axe": {
+          "closed": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
+              }
+            ],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "heading": {
+            "pass": true
+          },
+          "enter": {
+            "pass": true
+          },
+          "space": {
+            "pass": true
+          },
+          "controls": {
+            "pass": true
+          },
+          "single": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          }
+        }
+      },
+      "radix": {
+        "axe": {
+          "closed": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 data-orientation=\"vertical\" data-state=\"closed\"><button type=\"button\" aria-expanded=\"false\" data-state=\"closed\" data-orientation=\"vertical\" id=\"radix-_r_0_\" data-radix-collection-item=\"\">Section O"
+              }
+            ],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 data-orientation=\"vertical\" data-state=\"closed\"><button type=\"button\" aria-expanded=\"false\" data-state=\"closed\" data-orientation=\"vertical\" id=\"radix-_r_0_\" data-radix-collection-item=\"\">Section O"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "heading": {
+            "pass": true
+          },
+          "enter": {
+            "pass": true
+          },
+          "space": {
+            "pass": true
+          },
+          "controls": {
+            "pass": true
+          },
+          "single": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          }
+        }
+      },
+      "base-ui": {
+        "axe": {
+          "closed": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" data-closed=\"\"><button type=\"button\" data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" tabindex=\"0\" aria-expanded=\"false\" id=\"base"
+              }
+            ],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" data-closed=\"\"><button type=\"button\" data-orientation=\"vertical\" data-hidden=\"\" data-index=\"0\" tabindex=\"0\" aria-expanded=\"false\" id=\"base"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "heading": {
+            "pass": true
+          },
+          "enter": {
+            "pass": true
+          },
+          "space": {
+            "pass": true
+          },
+          "controls": {
+            "pass": true
+          },
+          "single": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": false,
+            "reason": "expected \"Section Two\" to be active, got \"Section One\""
+          },
+          "home-end": {
+            "pass": false,
+            "reason": "expected \"Section Five\" to be active, got \"Section Two\""
+          }
+        }
+      },
+      "react-aria": {
+        "axe": {
+          "closed": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"react-aria-Heading\"><button id=\"react-aria3230980395-_r_1_\" class=\"react-aria-Button\" data-rac=\"\" type=\"button\" tabindex=\"0\" data-react-aria-pressable=\"true\" aria-expanded=\"false\" aria-cont"
+              }
+            ],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "help": "Elements must meet minimum color contrast ratio thresholds",
+                "wcag": true,
+                "nodes": 5,
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria3230980395-_r_2_\" role=\"group\" aria-labelledby=\"react-aria3230980395-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+              }
+            ]
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"react-aria-Heading\"><button id=\"react-aria7429494686-_r_1_\" class=\"react-aria-Button\" data-rac=\"\" type=\"button\" tabindex=\"0\" data-react-aria-pressable=\"true\" aria-expanded=\"false\" aria-cont"
+              }
+            ],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "help": "Elements must meet minimum color contrast ratio thresholds",
+                "wcag": true,
+                "nodes": 4,
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria7429494686-_r_2_\" role=\"group\" aria-labelledby=\"react-aria7429494686-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+              }
+            ]
+          }
+        },
+        "checks": {
+          "heading": {
+            "pass": true
+          },
+          "enter": {
+            "pass": true
+          },
+          "space": {
+            "pass": true
+          },
+          "controls": {
+            "pass": true
+          },
+          "single": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": false,
+            "reason": "expected \"Section Two\" to be active, got \"Section One\""
+          },
+          "home-end": {
+            "pass": false,
+            "reason": "expected \"Section Five\" to be active, got \"Section Two\""
+          }
+        }
+      },
+      "radui-npm": {
+        "axe": {
+          "closed": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
+              }
+            ],
+            "incomplete": []
+          },
+          "open": {
+            "violations": [
+              {
+                "id": "heading-order",
+                "impact": "moderate",
+                "help": "Heading levels should only increase by one",
+                "wcag": false,
+                "nodes": 1,
+                "example": "<h3 class=\"\" data-orientation=\"vertical\" data-state=\"closed\" data-closed=\"\" data-slot=\"accordion-header\">"
+              }
+            ],
+            "incomplete": []
+          }
+        },
+        "checks": {
+          "heading": {
+            "pass": true
+          },
+          "enter": {
+            "pass": true
+          },
+          "space": {
+            "pass": true
+          },
+          "controls": {
+            "pass": true
+          },
+          "single": {
+            "pass": true
+          },
+          "tab": {
+            "pass": true
+          },
+          "arrows": {
+            "pass": true
+          },
+          "home-end": {
+            "pass": true
+          }
+        }
+      }
+    }
+  }
+}

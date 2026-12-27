@@ -45,12 +45,12 @@ const resample = (blocks, random) => {
     return median(values);
 };
 
-/** 95% interval for the ratio of two medians, `a` / `b`. */
-export const ratioInterval = (a, b, { iterations = 1000, seed = 1 } = {}) => {
+/** 99% interval (many steps are compared, so 95% would call some by chance) for the ratio of two medians, `a` / `b`. */
+export const ratioInterval = (a, b, { iterations = 2000, seed = 1 } = {}) => {
     const random = createRandom(seed);
     const ratios = [];
     for (let i = 0; i < iterations; i++) ratios.push(resample(a, random) / resample(b, random));
-    return { ratio: median(a.flat()) / median(b.flat()), low: quantile(ratios, 0.025), high: quantile(ratios, 0.975) };
+    return { ratio: median(a.flat()) / median(b.flat()), low: quantile(ratios, 0.005), high: quantile(ratios, 0.995) };
 };
 
 /**

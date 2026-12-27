@@ -1,9 +1,17 @@
 import { Select } from '@base-ui/react/select';
 import { makeItems, type ListFixtureProps } from '../shared';
 
+const labels = new Map<number, { value: string; label: string }[]>();
+
+/** What Base UI shows for the selected value; without it the trigger would show the raw id. */
+const labelsFor = (count: number) => {
+    if (!labels.has(count)) labels.set(count, makeItems(count).map(({ id, label }) => ({ value: id, label })));
+    return labels.get(count);
+};
+
 export default function SelectFixture({ open, onOpenChange, rev = 0, count = 20 }: ListFixtureProps) {
     return (
-        <Select.Root open={open} onOpenChange={onOpenChange}>
+        <Select.Root open={open} onOpenChange={onOpenChange} items={labelsFor(count)}>
             <Select.Label>Fruit</Select.Label>
             <Select.Trigger>
                 <Select.Value placeholder="Pick a fruit" />

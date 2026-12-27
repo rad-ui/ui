@@ -46,4 +46,4 @@ install(Fixture, ${JSON.stringify(scenario)});`);
 export const buildPage = (library, component) => build(library, `
 import { createRoot } from 'react-dom/client';
 import Fixture from './${library.src}/${component}';
-createRoot(document.getElementById('root')).render(<main><h1>Test page</h1><button>Before</button><Fixture /><button>After</button></main>);`);
+createRoot(document.getElementById('root')).render(<main><h1>Test page</h1><h2>Component</h2><button>Before</button><Fixture /><button>After</button></main>);`);

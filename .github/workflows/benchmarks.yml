@@ -1,0 +1,67 @@
+name: Benchmarks
+
+# Results are only an artifact: nothing is committed, and no pull request is blocked by them.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmarks:
+    name: Size, install, runtime and accessibility
+    # Forks would spend their own minutes on the schedule.
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'rad-ui/ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            benchmarks/package-lock.json
+
+      - name: Build the library
+        run: |
+          npm ci
+          npm run build:rollup:process
+
+      - name: Install the benchmarks
+        working-directory: benchmarks
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run prepare:local
+
+      - name: Test the statistics
+        working-directory: benchmarks
+        run: npm test
+
+      - name: Run
+        working-directory: benchmarks
+        run: npm run bench
+
+      - name: Add the report to the run summary
+        run: cat benchmarks/results/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: benchmarks
+          path: benchmarks/results/
+          retention-days: 90

@@ -1,0 +1,13 @@
+- **React Aria Components does more.** It adds its own press, hover, focus and touch handling, right-to-left layout and translated strings. That is part of its size and time.
+- **React Aria has no accordion or menu label part of the same kind.** Its accordion is a group of disclosures. Its list and menu keep a separate collection of the data, which costs time with 1,000 items and buys features like virtualizing. The items go through its `Collection`, as its docs advise.
+- **React Aria's select is a button that opens a listbox.** The others use the newer combobox role.
+- **Base UI keeps a select's options in the page after it closes**, so its next opening is cheap and its closing leaves more elements behind. The benchmark mounts anew each cycle, so it times the first opening.
+- **Base UI gives its tooltip no role and no description on purpose.** Its docs ask for a label on the trigger instead. The other three describe the trigger with the tooltip.
+- **Base UI needs two options to match the others:** tabs that follow focus (`activateOnFocus`) and labels for the selected value (`items`).
+- **Radix renders a closed select's options** into a fragment outside the page, to know their labels. That is why mounting 1,000 options takes long there, and why typing on a closed select works.
+- **Accordion and tabs keep different things in the page while hidden:** some libraries keep empty panels, some remove them. `runtime.json` has the number of elements per step.
+- **Only Rad UI was measured from a local build.** The others come from npm. Its published version is measured next to it.
+- **The packages do different jobs.** `radix-ui`, `@base-ui/react`, `react-aria-components` and `@radui/ui` each install every component they have, so install size depends on how many there are. Rad UI's also has its CSS themes, which the bundles here don't import.
+- **Everything is unstyled.** Real styles add layout and animation time, which isn't measured. Animations are off (`prefers-reduced-motion`).
+- **State changes come from the app, not from clicks,** so that all libraries start from the same event. The time a library spends on the click itself isn't in the numbers.
+- **React Aria ships its translations for all languages by default.** It has a bundler plugin to drop the ones an app doesn't need. That wasn't used, because no other library got a plugin either.

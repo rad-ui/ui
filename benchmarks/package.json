@@ -11,6 +11,7 @@
     "runtime": "node scripts/runtime.mjs",
     "commits": "node scripts/commits.mjs",
     "a11y": "node scripts/a11y.mjs",
+    "consumers": "node consumers/check.mjs",
     "report": "node scripts/report.mjs",
     "test": "node --test \"scripts/*.test.mjs\"",
     "bench": "npm run size && npm run install-cost && npm run commits && npm run a11y && npm run runtime && npm run report"
