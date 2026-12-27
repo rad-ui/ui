@@ -554,12 +554,6 @@
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },
-  "//overrides": {
-    "fork-ts-checker-webpack-plugin": "No release accepts minimatch >=11.0.8. Remove when it does, or when Storybook stops using it.",
-    "webpack-dev-middleware": "@storybook/builder-webpack5 10.x needs ^6.1.2 and 6.x has no fix. Remove when moving to Storybook 11, which uses ^8.3.0.",
-    "css-what, domutils": "Reached through css-select 4 (html-webpack-plugin > pretty-error > renderkid, and rollup-plugin-postcss > cssnano 5 > svgo 2). None of those parents has a release on a fixed version. The fixed versions are ESM-only, so they need Node 20.19+ or 22.12+. Remove when both chains are gone.",
-    "@jest/reporters, jest-config, jest-runtime": "Jest 30.3 needs glob ^10, which depends on a vulnerable minimatch (<11.0.8) and is itself flagged. Newer Jest 30 releases still use glob 13 with minimatch 10. Remove when Jest depends on glob >=14.0.8."
-  },
   "overrides": {
     "eslint-config-standard": {
       "eslint": "$eslint"
