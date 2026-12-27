@@ -17,14 +17,14 @@ const Menu = ({ contentProps, ...root }: { contentProps?: Partial<React.Componen
     </>
 );
 
-const open = async () => {
+const open = async() => {
     const user = userEvent.setup();
     await user.click(screen.getByText('Open'));
     return { user, content: await screen.findByTestId('content') };
 };
 
 describe('DropdownMenu.Content props', () => {
-    test('side and align set on Content place the menu and win over the Root', async () => {
+    test('side and align set on Content place the menu and win over the Root', async() => {
         render(<Menu side="top" align="start" contentProps={{ side: 'right', align: 'end', avoidCollisions: false }} />);
         const { content } = await open();
         await waitFor(() => expect(content).toHaveAttribute('data-side', 'right'));
@@ -33,13 +33,13 @@ describe('DropdownMenu.Content props', () => {
         ['side', 'align', 'avoidcollisions'].forEach((name) => expect(content).not.toHaveAttribute(name));
     });
 
-    test('the Root still places the menu when Content sets nothing', async () => {
+    test('the Root still places the menu when Content sets nothing', async() => {
         render(<Menu side="left" avoidCollision={false} />);
         const { content } = await open();
         await waitFor(() => expect(content).toHaveAttribute('data-side', 'left'));
     });
 
-    test('publishes size and origin variables', async () => {
+    test('publishes size and origin variables', async() => {
         render(<Menu contentProps={{ align: 'start' }} />);
         const { content } = await open();
         await waitFor(() => expect(content.style.getPropertyValue('--rad-ui-floating-reference-width')).toBe('0px'));
@@ -47,7 +47,7 @@ describe('DropdownMenu.Content props', () => {
         expect(content.style.getPropertyValue('--rad-ui-floating-transform-origin')).toMatch(/^left (top|bottom)$/);
     });
 
-    test('onEscapeKeyDown can keep the menu open', async () => {
+    test('onEscapeKeyDown can keep the menu open', async() => {
         const onEscapeKeyDown = jest.fn((event: KeyboardEvent) => event.preventDefault());
         render(<Menu contentProps={{ onEscapeKeyDown }} />);
         const { user } = await open();
@@ -56,7 +56,7 @@ describe('DropdownMenu.Content props', () => {
         expect(screen.getByTestId('content')).toBeInTheDocument();
     });
 
-    test('onInteractOutside can keep the menu open', async () => {
+    test('onInteractOutside can keep the menu open', async() => {
         const onInteractOutside = jest.fn((event) => event.preventDefault());
         render(<Menu contentProps={{ onInteractOutside }} />);
         const { user } = await open();
@@ -65,7 +65,7 @@ describe('DropdownMenu.Content props', () => {
         expect(screen.getByTestId('content')).toBeInTheDocument();
     });
 
-    test('onCloseAutoFocus: focus returns by default and stays put when prevented', async () => {
+    test('onCloseAutoFocus: focus returns by default and stays put when prevented', async() => {
         const onCloseAutoFocus = jest.fn();
         const { unmount } = render(<Menu contentProps={{ onCloseAutoFocus }} />);
         const first = await open();

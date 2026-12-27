@@ -20,7 +20,7 @@ const Example = (content: Partial<React.ComponentProps<typeof Dialog.Content>>) 
     </>
 );
 
-const open = async () => {
+const open = async() => {
     const user = userEvent.setup();
     await user.click(screen.getByText('Open'));
     await screen.findByTestId('content');
@@ -30,7 +30,7 @@ const open = async () => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
 
 describe('Dialog.Content callbacks', () => {
-    test('onEscapeKeyDown runs before closing and can prevent it', async () => {
+    test('onEscapeKeyDown runs before closing and can prevent it', async() => {
         const { rerender } = render(<Example onEscapeKeyDown={(event) => event.preventDefault()} />);
         const user = await open();
         await user.keyboard('{Escape}');
@@ -40,7 +40,7 @@ describe('Dialog.Content callbacks', () => {
         await waitFor(() => expect(screen.queryByTestId('content')).not.toBeInTheDocument());
     });
 
-    test.each(['onPointerDownOutside', 'onInteractOutside'] as const)('%s can keep it open, also on the overlay', async (name) => {
+    test.each(['onPointerDownOutside', 'onInteractOutside'] as const)('%s can keep it open, also on the overlay', async(name) => {
         const handler = jest.fn((event) => event.preventDefault());
         render(<Example {...{ [name]: handler }} />);
         const user = await open();
@@ -51,7 +51,7 @@ describe('Dialog.Content callbacks', () => {
         expect(screen.getByTestId('content')).toBeInTheDocument();
     });
 
-    test('without preventDefault an outside press closes it', async () => {
+    test('without preventDefault an outside press closes it', async() => {
         const onInteractOutside = jest.fn();
         render(<Example onInteractOutside={onInteractOutside} />);
         const user = await open();
@@ -60,7 +60,7 @@ describe('Dialog.Content callbacks', () => {
         await waitFor(() => expect(screen.queryByTestId('content')).not.toBeInTheDocument());
     });
 
-    test('onOpenAutoFocus: default focus still happens, unless prevented', async () => {
+    test('onOpenAutoFocus: default focus still happens, unless prevented', async() => {
         const onOpenAutoFocus = jest.fn();
         const { unmount } = render(<Example onOpenAutoFocus={onOpenAutoFocus} />);
         await open();
@@ -74,7 +74,7 @@ describe('Dialog.Content callbacks', () => {
         expect(screen.getByText('Close')).toHaveFocus();
     });
 
-    test('onCloseAutoFocus: returns focus, unless prevented', async () => {
+    test('onCloseAutoFocus: returns focus, unless prevented', async() => {
         const { unmount } = render(<Example onCloseAutoFocus={() => {}} />);
         const user = await open();
         await user.keyboard('{Escape}');

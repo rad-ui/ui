@@ -46,7 +46,7 @@ describe('Select with items inside custom components', () => {
         expect(screen.getByRole('combobox')).toHaveTextContent('zzz');
     });
 
-    test('opening and picking still works', async () => {
+    test('opening and picking still works', async() => {
         const user = userEvent.setup();
         render(<Fruit defaultValue="b" />);
         await user.click(screen.getByRole('combobox'));

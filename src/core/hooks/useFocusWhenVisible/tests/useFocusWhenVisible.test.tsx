@@ -15,7 +15,7 @@ const frames = (count: number) => new Promise((resolve) => { setTimeout(resolve,
 const ignoreFocus = (times: number) => {
     const focus = HTMLElement.prototype.focus;
     let left = times;
-    return jest.spyOn(HTMLInputElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options) {
+    return jest.spyOn(HTMLInputElement.prototype, 'focus').mockImplementation(function(this: HTMLElement, options) {
         if (left-- <= 0) focus.call(this, options);
     });
 };
@@ -23,7 +23,7 @@ const ignoreFocus = (times: number) => {
 describe('useFocusWhenVisible', () => {
     afterEach(() => jest.restoreAllMocks());
 
-    test('tries again while the browser ignores the focus', async () => {
+    test('tries again while the browser ignores the focus', async() => {
         const { rerender } = render(<Popup enabled={false} />);
         screen.getByText('trigger').focus();
         const spy = ignoreFocus(2);
@@ -34,7 +34,7 @@ describe('useFocusWhenVisible', () => {
         expect(spy).toHaveBeenCalledTimes(3);
     });
 
-    test('leaves focus alone once something else has it', async () => {
+    test('leaves focus alone once something else has it', async() => {
         const { rerender } = render(<Popup enabled={false} />);
         screen.getByText('trigger').focus();
         ignoreFocus(1);
