@@ -1,10 +1,15 @@
 {
   "environment": {
-    "date": "2026-12-27T08:22:22.921Z",
-    "commit": "17538f5acb5dfecc448c3589bda9a7127b6ab448",
-    "libraryCommit": "9fc07e8907102bdebb6949c37c4a99e112b4c216",
-    "dirty": false,
-    "build": "2f8c9a3ffe2e0787",
+    "date": "2026-12-27T08:33:22.405Z",
+    "commit": "9fdd006e7531181f916c181b33c0ac8b198080bc",
+    "versions": {
+      "radui": "1.3.0",
+      "radix": "1.10.0",
+      "base-ui": "1.10.0",
+      "react-aria": "1.23.0"
+    },
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
     "node": "v22.24.0",
     "os": "Linux 6.18.44-fc-v5796",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
@@ -17,123 +22,89 @@
       "version": "1.3.0",
       "entries": {
         "accordion": {
-          "min": 18695,
-          "gzip": 6862,
-          "brotli": 6175,
+          "min": 18685,
+          "gzip": 6856,
+          "brotli": 6172,
           "packages": {
-            "@radui/ui": 17793,
-            "fixture": 508,
-            "clsx": 371
+            "@radui/ui": 18154,
+            "fixture": 508
           }
         },
         "checkbox": {
-          "min": 10793,
-          "gzip": 4512,
-          "brotli": 4052,
+          "min": 10783,
+          "gzip": 4506,
+          "brotli": 4058,
           "packages": {
-            "@radui/ui": 10251,
-            "clsx": 371,
+            "@radui/ui": 10612,
             "fixture": 148
           }
         },
         "dialog": {
-          "min": 63104,
-          "gzip": 22578,
-          "brotli": 20349,
+          "min": 97543,
+          "gzip": 34800,
+          "brotli": 30859,
+          "floatingUiCopy": 78235,
           "packages": {
-            "@floating-ui/react": 25289,
-            "@radui/ui": 17756,
-            "tabbable": 5917,
-            "@floating-ui/dom": 5397,
-            "@floating-ui/utils": 3094,
-            "@floating-ui/react-dom": 2639,
-            "@floating-ui/core": 2193,
-            "fixture": 424,
-            "clsx": 372
+            "@radui/ui": 97088,
+            "fixture": 432
           }
         },
         "menu": {
-          "min": 102489,
-          "gzip": 36008,
-          "brotli": 32235,
+          "min": 107363,
+          "gzip": 37601,
+          "brotli": 33355,
+          "floatingUiCopy": 78254,
           "packages": {
-            "@floating-ui/react": 47365,
-            "@radui/ui": 26845,
-            "@floating-ui/dom": 7380,
-            "@floating-ui/core": 6814,
-            "tabbable": 5917,
-            "@floating-ui/utils": 3835,
-            "@floating-ui/react-dom": 2982,
-            "fixture": 956,
-            "clsx": 372
+            "@radui/ui": 106384,
+            "fixture": 956
           }
         },
         "select": {
-          "min": 105445,
-          "gzip": 37611,
-          "brotli": 33847,
+          "min": 120008,
+          "gzip": 42569,
+          "brotli": 37952,
+          "floatingUiCopy": 78292,
           "packages": {
-            "@radui/ui": 39367,
-            "@floating-ui/react": 38173,
-            "@floating-ui/dom": 7376,
-            "@floating-ui/core": 6493,
-            "tabbable": 5917,
-            "@floating-ui/utils": 3874,
-            "@floating-ui/react-dom": 2765,
-            "fixture": 1085,
-            "clsx": 372
+            "@radui/ui": 118900,
+            "fixture": 1085
           }
         },
         "switch": {
-          "min": 8008,
-          "gzip": 3476,
-          "brotli": 3117,
+          "min": 7997,
+          "gzip": 3471,
+          "brotli": 3121,
           "packages": {
-            "@radui/ui": 7486,
-            "clsx": 371,
+            "@radui/ui": 7846,
             "fixture": 128
           }
         },
         "tabs": {
-          "min": 14946,
-          "gzip": 5977,
-          "brotli": 5386,
+          "min": 14936,
+          "gzip": 5968,
+          "brotli": 5361,
           "packages": {
-            "@radui/ui": 14042,
-            "fixture": 510,
-            "clsx": 371
+            "@radui/ui": 14403,
+            "fixture": 510
           }
         },
         "tooltip": {
-          "min": 71021,
-          "gzip": 26076,
-          "brotli": 23357,
+          "min": 77570,
+          "gzip": 28228,
+          "brotli": 25230,
+          "floatingUiCopy": 59929,
           "packages": {
-            "@floating-ui/react": 27822,
-            "@radui/ui": 16950,
-            "@floating-ui/dom": 7343,
-            "@floating-ui/core": 6063,
-            "tabbable": 5358,
-            "@floating-ui/utils": 3819,
-            "@floating-ui/react-dom": 2953,
-            "clsx": 372,
+            "@radui/ui": 77229,
             "fixture": 318
           }
         },
         "app": {
-          "min": 187498,
-          "gzip": 63126,
-          "brotli": 55155,
+          "min": 190456,
+          "gzip": 64010,
+          "brotli": 55763,
+          "floatingUiCopy": 81400,
           "packages": {
-            "@radui/ui": 103807,
-            "@floating-ui/react": 52330,
-            "@floating-ui/dom": 7382,
-            "@floating-ui/core": 7296,
-            "tabbable": 5917,
-            "@floating-ui/utils": 3874,
-            "fixture": 3502,
-            "@floating-ui/react-dom": 2996,
-            "clsx": 371
+            "@radui/ui": 186931,
+            "fixture": 3502
           }
         }
       }
@@ -669,92 +640,6 @@
             "@internationalized/string": 1805,
             "use-sync-external-store": 836,
             "clsx": 372
-          }
-        }
-      }
-    },
-    "radui-npm": {
-      "version": "1.3.0",
-      "entries": {
-        "accordion": {
-          "min": 18685,
-          "gzip": 6856,
-          "brotli": 6172,
-          "packages": {
-            "@radui/ui": 18154,
-            "fixture": 508
-          }
-        },
-        "checkbox": {
-          "min": 10783,
-          "gzip": 4506,
-          "brotli": 4058,
-          "packages": {
-            "@radui/ui": 10612,
-            "fixture": 148
-          }
-        },
-        "dialog": {
-          "min": 97543,
-          "gzip": 34800,
-          "brotli": 30859,
-          "packages": {
-            "@radui/ui": 97088,
-            "fixture": 432
-          }
-        },
-        "menu": {
-          "min": 107363,
-          "gzip": 37601,
-          "brotli": 33355,
-          "packages": {
-            "@radui/ui": 106384,
-            "fixture": 956
-          }
-        },
-        "select": {
-          "min": 120008,
-          "gzip": 42569,
-          "brotli": 37952,
-          "packages": {
-            "@radui/ui": 118900,
-            "fixture": 1085
-          }
-        },
-        "switch": {
-          "min": 7997,
-          "gzip": 3471,
-          "brotli": 3121,
-          "packages": {
-            "@radui/ui": 7846,
-            "fixture": 128
-          }
-        },
-        "tabs": {
-          "min": 14936,
-          "gzip": 5968,
-          "brotli": 5361,
-          "packages": {
-            "@radui/ui": 14403,
-            "fixture": 510
-          }
-        },
-        "tooltip": {
-          "min": 77570,
-          "gzip": 28228,
-          "brotli": 25230,
-          "packages": {
-            "@radui/ui": 77229,
-            "fixture": 318
-          }
-        },
-        "app": {
-          "min": 190456,
-          "gzip": 64010,
-          "brotli": 55763,
-          "packages": {
-            "@radui/ui": 186931,
-            "fixture": 3502
           }
         }
       }

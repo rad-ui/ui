@@ -1,10 +1,15 @@
 {
   "environment": {
-    "date": "2026-12-27T08:27:42.563Z",
-    "commit": "17538f5acb5dfecc448c3589bda9a7127b6ab448",
-    "libraryCommit": "9fc07e8907102bdebb6949c37c4a99e112b4c216",
-    "dirty": false,
-    "build": "2f8c9a3ffe2e0787",
+    "date": "2026-12-27T08:37:03.783Z",
+    "commit": "9fdd006e7531181f916c181b33c0ac8b198080bc",
+    "versions": {
+      "radui": "1.3.0",
+      "radix": "1.10.0",
+      "base-ui": "1.10.0",
+      "react-aria": "1.23.0"
+    },
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
     "node": "v22.24.0",
     "os": "Linux 6.18.44-fc-v5796",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
@@ -13,13 +18,6 @@
     "machine": "shared cloud machine"
   },
   "axe": "4.14.1",
-  "versions": {
-    "radui": "1.3.0",
-    "radix": "1.10.0",
-    "base-ui": "1.10.0",
-    "react-aria": "1.23.0",
-    "radui-npm": "1.3.0"
-  },
   "checklist": {
     "dialog": [
       {
@@ -508,53 +506,6 @@
             "pass": true
           }
         }
-      },
-      "radui-npm": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [],
-            "incomplete": [
-              {
-                "id": "aria-hidden-focus",
-                "impact": "serious",
-                "help": "ARIA hidden element must not be focusable or contain focusable elements",
-                "wcag": true,
-                "nodes": 3,
-                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
-              }
-            ]
-          }
-        },
-        "checks": {
-          "open-focus": {
-            "pass": true
-          },
-          "name": {
-            "pass": true
-          },
-          "description": {
-            "pass": true
-          },
-          "modal": {
-            "pass": true
-          },
-          "tab-loop": {
-            "pass": true
-          },
-          "shift-tab-loop": {
-            "pass": true
-          },
-          "escape": {
-            "pass": true
-          },
-          "return-focus": {
-            "pass": true
-          }
-        }
       }
     },
     "menu": {
@@ -803,79 +754,6 @@
           },
           "open": {
             "violations": [],
-            "incomplete": []
-          }
-        },
-        "checks": {
-          "has-popup": {
-            "pass": true
-          },
-          "expanded": {
-            "pass": true
-          },
-          "open-enter": {
-            "pass": true
-          },
-          "open-space": {
-            "pass": true
-          },
-          "open-down": {
-            "pass": true
-          },
-          "open-up": {
-            "pass": true
-          },
-          "arrows": {
-            "pass": true
-          },
-          "home-end": {
-            "pass": true
-          },
-          "wrap": {
-            "pass": true
-          },
-          "typeahead": {
-            "pass": true
-          },
-          "disabled": {
-            "pass": true
-          },
-          "activate": {
-            "pass": true
-          },
-          "escape": {
-            "pass": true
-          },
-          "tab": {
-            "pass": true
-          }
-        }
-      },
-      "radui-npm": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [
-              {
-                "id": "aria-hidden-focus",
-                "impact": "serious",
-                "help": "ARIA hidden element must not be focusable or contain focusable elements",
-                "wcag": true,
-                "nodes": 4,
-                "example": "<span data-type=\"outside\" tabindex=\"0\" aria-hidden=\"true\" data-floating-ui-focus-guard=\"\" style=\"border: 0px; clip: rect(0px, 0px, 0px, 0px); height: 1px; margin: -1px; overflow: hidden; padding: 0px;"
-              },
-              {
-                "id": "region",
-                "impact": "moderate",
-                "help": "All page content should be contained by landmarks",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<div tabindex=\"-1\" data-floating-ui-focusable=\"\" class=\"\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" aria-orientation=\"vertical\" id=\"_r_1_\" role=\"menu\" aria-labelledby=\"_r_2_"
-              }
-            ],
             "incomplete": []
           }
         },
@@ -1244,96 +1122,6 @@
             "pass": true
           }
         }
-      },
-      "radui-npm": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [
-              {
-                "id": "aria-hidden-focus",
-                "impact": "serious",
-                "help": "ARIA hidden element must not be focusable or contain focusable elements",
-                "wcag": true,
-                "nodes": 3,
-                "example": "<div id=\"root\" data-floating-ui-inert=\"\" aria-hidden=\"true\">"
-              },
-              {
-                "id": "landmark-one-main",
-                "impact": "moderate",
-                "help": "Document should have one main landmark",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
-              },
-              {
-                "id": "page-has-heading-one",
-                "impact": "moderate",
-                "help": "Page should contain a level-one heading",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<html lang=\"en\" data-rad-ui-overlay-open=\"\">"
-              },
-              {
-                "id": "region",
-                "impact": "moderate",
-                "help": "All page content should be contained by landmarks",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<div tabindex=\"-1\" data-floating-ui-foc...=\"\" position=\"popper\" data-position=\"popper\" data-slot=\"select-content\" data-state=\"open\" data-open=\"\" data-side=\"bottom\" data-align=\"start\" id=\"_r_2_\" role=\""
-              }
-            ],
-            "incomplete": []
-          }
-        },
-        "checks": {
-          "role": {
-            "pass": true
-          },
-          "name": {
-            "pass": true
-          },
-          "expanded": {
-            "pass": true
-          },
-          "open-enter": {
-            "pass": true
-          },
-          "open-space": {
-            "pass": true
-          },
-          "open-down": {
-            "pass": true
-          },
-          "arrows": {
-            "pass": true
-          },
-          "home-end": {
-            "pass": true
-          },
-          "typeahead": {
-            "pass": true
-          },
-          "typeahead-closed": {
-            "pass": false,
-            "reason": "expected Grape to be selected or active, got \"Pick a fruit / Pick a fruit\""
-          },
-          "disabled": {
-            "pass": true
-          },
-          "choose": {
-            "pass": true
-          },
-          "selected": {
-            "pass": true
-          },
-          "escape": {
-            "pass": true
-          }
-        }
       }
     },
     "tabs": {
@@ -1443,41 +1231,6 @@
         }
       },
       "react-aria": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [],
-            "incomplete": []
-          }
-        },
-        "checks": {
-          "enter": {
-            "pass": true
-          },
-          "arrows": {
-            "pass": true
-          },
-          "wrap": {
-            "pass": true
-          },
-          "home-end": {
-            "pass": true
-          },
-          "follow-focus": {
-            "pass": true
-          },
-          "panel": {
-            "pass": true
-          },
-          "tab-to-panel": {
-            "pass": true
-          }
-        }
-      },
-      "radui-npm": {
         "axe": {
           "closed": {
             "violations": [],
@@ -1691,50 +1444,6 @@
             "pass": true
           }
         }
-      },
-      "radui-npm": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [
-              {
-                "id": "region",
-                "impact": "moderate",
-                "help": "All page content should be contained by landmarks",
-                "wcag": false,
-                "nodes": 1,
-                "example": "<div id=\"_r_2_\" data-floating-ui-portal=\"\">"
-              }
-            ],
-            "incomplete": []
-          }
-        },
-        "checks": {
-          "focus": {
-            "pass": true
-          },
-          "hover": {
-            "pass": true
-          },
-          "role": {
-            "pass": true
-          },
-          "described": {
-            "pass": true
-          },
-          "blur": {
-            "pass": true
-          },
-          "escape": {
-            "pass": true
-          },
-          "hoverable": {
-            "pass": true
-          }
-        }
       }
     },
     "accordion": {
@@ -1865,7 +1574,7 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 5,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria4470803478-_r_2_\" role=\"group\" aria-labelledby=\"react-aria4470803478-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria366197551-_r_2_\" role=\"group\" aria-labelledby=\"react-aria366197551-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosure-"
               }
             ]
           },
@@ -1878,7 +1587,7 @@
                 "help": "Elements must meet minimum color contrast ratio thresholds",
                 "wcag": true,
                 "nodes": 4,
-                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria2311412462-_r_2_\" role=\"group\" aria-labelledby=\"react-aria2311412462-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosur"
+                "example": "<div class=\"react-aria-DisclosurePanel\" data-rac=\"\" id=\"react-aria147352708-_r_2_\" role=\"group\" aria-labelledby=\"react-aria147352708-_r_1_\" aria-hidden=\"true\" hidden=\"until-found\" style=\"--disclosure-"
               }
             ]
           }
@@ -1909,44 +1618,6 @@
           "home-end": {
             "pass": false,
             "reason": "expected \"Section Five\" to be active, got \"Section Two\""
-          }
-        }
-      },
-      "radui-npm": {
-        "axe": {
-          "closed": {
-            "violations": [],
-            "incomplete": []
-          },
-          "open": {
-            "violations": [],
-            "incomplete": []
-          }
-        },
-        "checks": {
-          "heading": {
-            "pass": true
-          },
-          "enter": {
-            "pass": true
-          },
-          "space": {
-            "pass": true
-          },
-          "controls": {
-            "pass": true
-          },
-          "single": {
-            "pass": true
-          },
-          "tab": {
-            "pass": true
-          },
-          "arrows": {
-            "pass": true
-          },
-          "home-end": {
-            "pass": true
           }
         }
       }

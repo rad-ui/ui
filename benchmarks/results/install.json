@@ -1,10 +1,15 @@
 {
   "environment": {
-    "date": "2026-12-27T08:22:42.004Z",
-    "commit": "17538f5acb5dfecc448c3589bda9a7127b6ab448",
-    "libraryCommit": "9fc07e8907102bdebb6949c37c4a99e112b4c216",
-    "dirty": false,
-    "build": "2f8c9a3ffe2e0787",
+    "date": "2026-12-27T08:33:37.981Z",
+    "commit": "9fdd006e7531181f916c181b33c0ac8b198080bc",
+    "versions": {
+      "radui": "1.3.0",
+      "radix": "1.10.0",
+      "base-ui": "1.10.0",
+      "react-aria": "1.23.0"
+    },
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
     "node": "v22.24.0",
     "os": "Linux 6.18.44-fc-v5796",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
@@ -20,7 +25,8 @@
     "radui": {
       "version": "1.3.0",
       "packages": 8,
-      "bytes": 4257934,
+      "bytes": 4459531,
+      "ownBytes": 2572289,
       "installScripts": [],
       "audit": {
         "ok": true,
@@ -41,6 +47,7 @@
       "version": "1.10.0",
       "packages": 70,
       "bytes": 7602651,
+      "ownBytes": 122000,
       "installScripts": [],
       "audit": {
         "ok": true,
@@ -123,6 +130,7 @@
       "version": "1.10.0",
       "packages": 9,
       "bytes": 12770187,
+      "ownBytes": 11113036,
       "installScripts": [],
       "audit": {
         "ok": true,
@@ -144,6 +152,7 @@
       "version": "1.23.0",
       "packages": 13,
       "bytes": 31257547,
+      "ownBytes": 7415629,
       "installScripts": [],
       "audit": {
         "ok": true,
@@ -163,26 +172,6 @@
         "react-stately@3.52.0",
         "tslib@2.9.1",
         "use-sync-external-store@1.7.0"
-      ]
-    },
-    "radui-npm": {
-      "version": "1.3.0",
-      "packages": 8,
-      "bytes": 4459531,
-      "installScripts": [],
-      "audit": {
-        "ok": true,
-        "vulnerable": []
-      },
-      "list": [
-        "@floating-ui/core@1.8.1",
-        "@floating-ui/dom@1.8.1",
-        "@floating-ui/react-dom@2.1.10",
-        "@floating-ui/react@0.27.20",
-        "@floating-ui/utils@0.2.13",
-        "@radui/ui@1.3.0",
-        "clsx@2.1.1",
-        "tabbable@6.5.3"
       ]
     }
   }
