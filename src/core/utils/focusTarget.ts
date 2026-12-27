@@ -54,10 +54,19 @@ export const returnFocusWithEvent = (
         const handler = getHandler();
         if (!handler || !isClosing()) return target;
         const event = createAutoFocusEvent(getContent());
+        const before = document.activeElement;
         handler(event);
         if (!event.defaultPrevented) return target;
         const active = document.activeElement;
-        return active instanceof HTMLElement ? active : null;
+        if (!(active instanceof HTMLElement)) return null;
+        // This is read while React commits the close, and React then puts focus back where it was
+        // before the commit. Repeat the handler's own move once the commit is over.
+        if (active !== before) {
+            queueMicrotask(() => {
+                if (active.isConnected && document.activeElement !== active) active.focus({ preventScroll: true });
+            });
+        }
+        return active;
     },
     set current(_value) {}
 });

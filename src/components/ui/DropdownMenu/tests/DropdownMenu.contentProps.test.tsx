@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DropdownMenu from '../DropdownMenu';
 
@@ -80,5 +80,23 @@ describe('DropdownMenu.Content props', () => {
         await second.user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByTestId('content')).not.toBeInTheDocument());
         await waitFor(() => expect(screen.getByText('outside')).toHaveFocus());
+    });
+
+    // Focus enters the menu a frame after it opens, so Escape can come before or after that.
+    test.each([['before', 300], ['after', 0]])('onCloseAutoFocus: a prevented close keeps the handler\'s focus when Escape comes %s focus enters the menu', async(_when, frame) => {
+        const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => window.setTimeout(() => callback(performance.now()), frame));
+        try {
+            render(<Menu contentProps={{ onCloseAutoFocus: (event) => { event.preventDefault(); screen.getByText('outside').focus(); } }} />);
+            const { user } = await open();
+            if (frame === 0) await waitFor(() => expect(screen.getByTestId('content')).toHaveFocus());
+            else expect(screen.getByText('Open')).toHaveFocus();
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(screen.queryByTestId('content')).not.toBeInTheDocument());
+            // Let any focus move still queued happen before looking.
+            await act(async() => { await new Promise((resolve) => setTimeout(resolve, frame + 50)); });
+            expect(screen.getByText('outside')).toHaveFocus();
+        } finally {
+            raf.mockRestore();
+        }
     });
 });
