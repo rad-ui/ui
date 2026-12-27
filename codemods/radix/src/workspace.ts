@@ -67,10 +67,10 @@ export class Workspace {
             .sort((a, b) => b.directory.length - a.directory.length)[0];
     }
 
-    /** Whether the file's package, or one above it, has Tailwind. */
+    /** Whether the file's package, or one above it, lists something from Tailwind, such as `tailwind-merge` or a shared config. */
     usesTailwind(file: string): boolean {
         return this.packages.some(({ directory, json }) => file.startsWith(directory + path.sep)
-            && ['dependencies', 'devDependencies', 'peerDependencies'].some((field) => Object.keys(json[field] ?? {}).some((name) => /^(?:@tailwindcss\/|tailwindcss$)/.test(name))));
+            && ['dependencies', 'devDependencies', 'peerDependencies'].some((field) => Object.keys(json[field] ?? {}).some((name) => name.includes('tailwind'))));
     }
 
     private find(base: string): string | null {

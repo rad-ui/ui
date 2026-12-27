@@ -65,7 +65,46 @@ The report repeats these for the primitives you use.
 - **Dialog and Popover:** a text field that gets focus on open doesn't have its text selected.
 - Near the edge of the window, menus and popovers may align to the other side of the trigger, where Radix shifts them.
 
-RESULTS
+## How well it works
+
+Tested in December 2026 against a build of this branch, on public code:
+
+| Code | Files changed | Need no hand work | What's left |
+| --- | --- | --- | --- |
+| shadcn/ui: every component file (current, Tailwind 4 and older versions) and 610 examples | 156 | 156 | Toast stays on Radix |
+| [taxonomy](https://github.com/shadcn-ui/taxonomy) | 27 | 27 | Toast stays on Radix |
+| [chatbot-ui](https://github.com/mckaywrigley/chatbot-ui) | 32 | 32 | Toast stays on Radix |
+| [documenso](https://github.com/documenso/documenso) | 100 | 100 | Toast stays on Radix |
+| [langfuse](https://github.com/langfuse/langfuse) | 76 | 70 | 10 files by hand, 4 of them files the tool didn't change |
+| [excalidraw](https://github.com/excalidraw/excalidraw) | 26 | 23 | 3 files and a stylesheet by hand |
+
+"Need no hand work" means no TODO and no new type error. In the five apps that is 252 of 261 files (97%).
+
+What this does and doesn't say:
+
+- The apps were only type-checked, not run. For langfuse and documenso the check covered the changed files and what they import, without the types that their build generates, so it can miss mistakes.
+- taxonomy needed `"moduleResolution": "bundler"` and TypeScript 5 first. The report says so when it applies.
+- The shadcn/ui examples were rendered in Chromium before and after. 598 of 610 look the same. The others have a spinner that was caught at another moment, or a slider thumb a few pixels off.
+- 34 scripted checks with mouse and keyboard ran on both versions. 27 gave the same result. The one that users will notice is typing on a closed Select.
+- The older shadcn/ui files (`forwardRef`, `@radix-ui/react-*`) were type-checked, not rendered.
+
+## What Rad UI lacks
+
+What got in the way in those five apps, most frequent first:
+
+1. **A Toast with `open` on each toast.** 3 apps, about 500 `toast()` calls. The one component file stays on Radix.
+2. **Typing on a closed Select.** 3 apps, 146 Selects. Radix picks the matching option.
+3. **`data-motion` on NavigationMenu panels.** 3 apps, 24 classes that now do nothing.
+4. **Types: `type` is optional on a single Accordion.** 3 places in 1 app that extract the type with `{ type: "single" }`.
+5. **`onEscapeKeyDown`, `onPointerDownOutside` and `onCloseAutoFocus` on `Select.Content`.** 3 props in 1 file.
+6. **`virtualRef` on `Popover.Anchor`.** 2 places in 1 app. Rad UI has `anchor` on `Popover.Content`.
+7. **Types: `onSelect` on menu items gets a React event.** 2 handlers in 1 app are typed for a DOM `Event`.
+8. **Types: menu items are buttons.** 1 component typed as a `div`.
+9. **Types: a Slider's value is always `number | number[]`.** 1 component.
+10. **Types: `onValueChange` on Select takes no handler for a union of strings.** 1 component. The tool adds a cast where the function is written in place.
+11. **`"indeterminate"` on menu checkbox items.** 1 component.
+12. **DismissableLayer.** 1 file.
+
 
 ## Work on it
 
