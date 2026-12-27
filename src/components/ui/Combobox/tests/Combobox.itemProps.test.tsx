@@ -43,6 +43,6 @@ test('rows and items with their own display are hidden when the text rules them 
     await act(async() => {});
     await user.type(screen.getByRole('combobox'), 'tw');
     expect(screen.getByTestId('one')).not.toBeVisible();
-    expect(screen.getByText('one')).toHaveStyle({ display: 'none' });
-    expect(screen.getByText('two')).toHaveStyle({ display: 'grid' });
+    expect(screen.getByText('one').closest('[role="gridcell"]')).toHaveStyle({ display: 'none' });
+    expect(screen.getByText('two').closest('[role="gridcell"]')).toHaveStyle({ display: 'grid' });
 });
