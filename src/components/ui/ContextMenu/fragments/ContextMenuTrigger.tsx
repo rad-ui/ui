@@ -90,6 +90,11 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
             }
         };
 
+        // Lifting the finger can also send a mousedown, which would take focus out of the menu.
+        const handleMouseDown = (e: React.MouseEvent) => {
+            if (openedByLongPressRef.current) e.preventDefault();
+        };
+
         const handleKeyDown = (e: React.KeyboardEvent) => {
             if (isContextMenuKey(e.key, e.shiftKey)) {
                 e.preventDefault();
@@ -112,6 +117,7 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
                     onContextMenu={handleContextMenu}
                     onKeyDown={handleKeyDown}
                     onPointerDown={handlePointerDown}
+                    onMouseDown={handleMouseDown}
                     onPointerMove={handlePointerMove}
                     onPointerUp={cancelLongPress}
                     onPointerCancel={cancelLongPress}
