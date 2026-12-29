@@ -1,6 +1,10 @@
 'use client';
 import React from 'react';
+import { useFilteredItems } from '~/core/primitives/Combobox/hooks/useFilteredItems';
+import { useScrollToHighlighted } from '~/core/primitives/Combobox/hooks/useScrollToHighlighted';
 import SelectContent from './fragments/SelectContent';
+import SelectEmpty from './fragments/SelectEmpty';
+import SelectSearch from './fragments/SelectSearch';
 import SelectItem from './fragments/SelectItem';
 import SelectTrigger from './fragments/SelectTrigger';
 import SelectRoot from './fragments/SelectRoot';
@@ -25,8 +29,14 @@ const SelectBase = React.forwardRef<unknown, Record<string, never>>((_props, _re
 SelectBase.displayName = 'Select';
 
 interface SelectComponent extends React.ForwardRefExoticComponent<React.RefAttributes<unknown>> {
+    /** The entries of the Root's `items` that match the typed text, to render or hand to a virtualizer. */
+    useFilteredItems: typeof useFilteredItems;
+    /** Calls your virtualizer's scroll function when keys, typing or opening highlight an option. */
+    useScrollToHighlighted: typeof useScrollToHighlighted;
     Root: typeof SelectRoot;
     Content: typeof SelectContent;
+    Empty: typeof SelectEmpty;
+    Search: typeof SelectSearch;
     Item: typeof SelectItem;
     Trigger: typeof SelectTrigger;
     Portal: typeof SelectPortal;
@@ -46,8 +56,12 @@ interface SelectComponent extends React.ForwardRefExoticComponent<React.RefAttri
 
 const Select = SelectBase as SelectComponent;
 
+Select.useFilteredItems = useFilteredItems;
+Select.useScrollToHighlighted = useScrollToHighlighted;
 Select.Root = SelectRoot;
 Select.Content = SelectContent;
+Select.Empty = SelectEmpty;
+Select.Search = SelectSearch;
 Select.Item = SelectItem;
 Select.Trigger = SelectTrigger;
 Select.Portal = SelectPortal;
@@ -66,6 +80,8 @@ Select.ScrollDownArrow = SelectScrollDownArrow;
 
 export type { SelectRootProps } from './fragments/SelectRoot';
 export type { SelectContentProps } from './fragments/SelectContent';
+export type { SelectEmptyProps } from './fragments/SelectEmpty';
+export type { SelectSearchProps } from './fragments/SelectSearch';
 export type { SelectGroupLabelProps } from './fragments/SelectGroupLabel';
 export type { SelectSeparatorProps } from './fragments/SelectSeparator';
 export type { SelectValueProps } from './fragments/SelectValue';
@@ -83,8 +99,12 @@ export type { SelectScrollArrowProps } from './fragments/SelectScrollArrow';
 // Named part exports let React Server Components use `import * as Select from '@radui/ui/Select'`;
 // property access on the default export is undefined across the client boundary.
 export {
+    useFilteredItems,
+    useScrollToHighlighted,
     SelectRoot as Root,
     SelectContent as Content,
+    SelectEmpty as Empty,
+    SelectSearch as Search,
     SelectItem as Item,
     SelectTrigger as Trigger,
     SelectPortal as Portal,

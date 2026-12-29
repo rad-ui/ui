@@ -18,10 +18,7 @@ const AutocompleteItem = React.forwardRef<AutocompleteItemElement, AutocompleteI
             className={clsx(rootClass ? `${rootClass}-item` : undefined, className) || undefined}
             value={value}
             disabled={disabled}
-            data-disabled={disabled ? '' : undefined}
-            role="option"
             data-slot="autocomplete-item"
-            aria-disabled={disabled ? 'true' : undefined}
             ref={forwardedRef}
             {...props}
         >

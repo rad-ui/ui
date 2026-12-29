@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import MenuPrimitiveItem, { MenuPrimitiveItemProps } from './MenuPrimitiveItem';
 import { MenuItemIndicatorContext } from '../contexts/MenuItemStateContexts';
 import { useControllableState } from '~/core/hooks/useControllableState';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type MenuPrimitiveCheckboxItemProps = MenuPrimitiveItemProps & {
@@ -10,7 +11,7 @@ export type MenuPrimitiveCheckboxItemProps = MenuPrimitiveItemProps & {
     /** Initial checked state when uncontrolled. */
     defaultChecked?: boolean;
     /** Called with the new checked state when the item is toggled. */
-    onCheckedChange?: (checked: boolean) => void;
+    onCheckedChange?: (checked: boolean, details: ValueChangeDetails) => void;
     /** Close the menu after toggling. Defaults to false so several options can be toggled. */
     closeOnClick?: boolean;
 };
@@ -33,7 +34,7 @@ const MenuPrimitiveCheckboxItem = forwardRef<HTMLButtonElement, MenuPrimitiveChe
                     onSelect={(event) => {
                         onSelect?.(event);
                         if (event.defaultPrevented) return;
-                        setChecked(!checked);
+                        setChecked(!checked, createValueChangeDetails('item-press', event.nativeEvent));
                         if (!closeOnClick) event.preventDefault();
                     }}
                 >

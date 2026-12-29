@@ -64,6 +64,10 @@ const CommandInput = React.forwardRef<CommandInputElement, CommandInputProps>(({
                 onValueChange?.(nextValue);
             }}
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+                onKeyDown?.(event);
+                // While composing (Japanese, Chinese...) these keys belong to the input method.
+                if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+
                 if (event.key === KEYBOARD_KEYS.ARROW_DOWN) {
                     event.preventDefault();
                     moveActive(1);
@@ -88,8 +92,6 @@ const CommandInput = React.forwardRef<CommandInputElement, CommandInputProps>(({
                     event.preventDefault();
                     selectActiveItem();
                 }
-
-                onKeyDown?.(event);
             }}
             {...props}
         />

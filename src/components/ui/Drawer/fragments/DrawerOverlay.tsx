@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { DrawerContext } from '../context/DrawerContext';
 import { DialogPrimitiveContext } from '~/core/primitives/Dialog/context/DialogPrimitiveContext';
 import Floater from '~/core/primitives/Floater';
+import { useOverlayPress } from '~/core/primitives/Dialog/useOverlayPress';
 import { stateData } from '~/core/utils/stateAttributes';
 
 type DrawerOverlayElement = React.ElementRef<'div'>;
@@ -19,11 +20,18 @@ const EXIT_DURATION_MS = 400;
 const DrawerOverlay = forwardRef<DrawerOverlayElement, DrawerOverlayProps>(({
     className = '',
     forceMount = false,
+    onClick,
+    onPointerDown,
+    style,
     ...props
 }, ref) => {
     const { rootClass, modal, disablePointerDismissal, markIntentionalClose } = useContext(DrawerContext);
-    const { isOpen, handleOverlayClick } = useContext(DialogPrimitiveContext);
+    const { isOpen } = useContext(DialogPrimitiveContext);
 
+    const { overlayRef, ...pressHandlers } = useOverlayPress({ onClick, onPointerDown }, () => {
+        if (!disablePointerDismissal) markIntentionalClose('outside-press');
+    });
+    const mergedRef = Floater.useMergeRefs([overlayRef, ref]);
     const [isVisible, setIsVisible] = useState(isOpen);
     const [dataState, setDataState] = useState<'open' | 'closed'>(isOpen ? 'open' : 'closed');
     const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,21 +58,17 @@ const DrawerOverlay = forwardRef<DrawerOverlayElement, DrawerOverlayProps>(({
 
     if (!isVisible && !forceMount) return null;
 
-    const handleClick = disablePointerDismissal
-        ? undefined
-        : () => { markIntentionalClose(); handleOverlayClick(); };
-
     // modal=false or 'trap-focus': don't lock scroll
     const lockScroll = modal === true;
 
     return (
             <Floater.Overlay
                 lockScroll={isOpen && lockScroll}
-                ref={ref}
-                onClick={handleClick}
+                ref={mergedRef}
+                {...pressHandlers}
                 {...stateData(dataState)}
                 // When modal=false, overlay is invisible (no backdrop) but still present for z-index stacking
-                style={modal === false ? { pointerEvents: 'none', background: 'transparent' } : undefined}
+                style={modal === false ? { ...style, pointerEvents: 'none', background: 'transparent' } : style}
                 className={clsx(rootClass && `${rootClass}-overlay`, className)}
                 {...props}
             />

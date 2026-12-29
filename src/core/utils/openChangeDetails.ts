@@ -1,3 +1,5 @@
+import { callWithDetails, ChangeDetails, createChangeDetails } from './changeDetails';
+
 /** Why a popup is opening or closing, passed to `onOpenChange` as its second argument. */
 export type OpenChangeReason =
     | 'trigger-press'
@@ -12,24 +14,11 @@ export type OpenChangeReason =
     | 'imperative-action'
     | 'none';
 
-export type OpenChangeDetails = {
-    reason: OpenChangeReason;
-    /** The DOM event behind the change, when there is one. */
-    event?: Event;
-    /** Keep the current open state: the change is ignored. */
-    cancel: () => void;
-    readonly isCanceled: boolean;
-};
+export type OpenChangeDetails = ChangeDetails<OpenChangeReason>;
 
-export const createOpenChangeDetails = (reason: OpenChangeReason, event?: Event): OpenChangeDetails => {
-    let canceled = false;
-    return {
-        reason,
-        event,
-        cancel: () => { canceled = true; },
-        get isCanceled() { return canceled; }
-    };
-};
+export const createOpenChangeDetails = (reason: OpenChangeReason, event?: Event): OpenChangeDetails => (
+    createChangeDetails(reason, event)
+);
 
 /** Maps Floating UI's open-change reasons onto the public ones. */
 export const fromFloatingReason = (reason?: string): OpenChangeReason => {
@@ -55,17 +44,5 @@ export const fromFloatingReason = (reason?: string): OpenChangeReason => {
     }
 };
 
-/**
- * Calls a consumer's onOpenChange. Handlers that take one argument get just
- * the open state, as before, so existing code and exact-argument test
- * assertions keep working; two-argument handlers also get the details.
- */
-export const callOpenChange = (
-    handler: ((open: boolean, details: OpenChangeDetails) => void) | undefined,
-    open: boolean,
-    details: OpenChangeDetails
-) => {
-    if (!handler) return;
-    if (handler.length <= 1) (handler as (open: boolean) => void)(open);
-    else handler(open, details);
-};
+/** Calls a consumer's onOpenChange; only handlers that take two arguments get the details. */
+export const callOpenChange = callWithDetails<boolean, OpenChangeDetails>;

@@ -1,10 +1,13 @@
 import { createContext, RefObject } from 'react';
+import type { ValueChangeDetails, ValueCommitDetails } from '~/core/utils/changeDetails';
 
 type SliderContextType = {
     rootClass: string;
     value: number | number[];
-    setValue: (value: number | number[]) => void;
-    commitValue: (value?: number | number[]) => void;
+    /** Returns false when `onValueChange` cancelled the change. */
+    setValue: (value: number | number[], details: ValueChangeDetails) => boolean;
+    /** Reports the current value to `onValueCommit`. */
+    commitValue: (details: ValueCommitDetails) => void;
     minValue: number;
     maxValue: number;
     step: number;
@@ -25,7 +28,9 @@ type SliderContextType = {
     rootRef: RefObject<HTMLDivElement>;
     thumbRefs?: RefObject<HTMLDivElement>[];
     registerThumbRef?: (index: number, thumbRef: RefObject<HTMLDivElement>) => void;
-    thumbCollisionBehavior?: 'none' | 'push' | 'swap';
+    getCollisionBehavior?: () => 'none' | 'push' | 'swap';
+    /** Tells the root about a thumb's own `disabled`. */
+    setThumbDisabled?: (index: number, disabled: boolean) => void;
     form?: string;
     focusThumb?: (index: number) => void;
     /** Id of a mounted Slider.Label; the root and thumbs point aria-labelledby at it. */
@@ -36,7 +41,7 @@ type SliderContextType = {
 export const SliderContext = createContext<SliderContextType>({
     rootClass: '',
     value: 0,
-    setValue: () => {},
+    setValue: () => false,
     commitValue: () => {},
     minValue: 0,
     maxValue: 100,

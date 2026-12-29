@@ -6,13 +6,14 @@ import MinimapContext from '../context/MinimapContext';
 import MinimapProviderContext from '../context/MinimapProviderContext';
 
 import Primitive from '~/core/primitives/Primitive';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 
 export type MinimapItemProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
     value: string;
 };
 
-const MinimapItem = React.forwardRef<HTMLButtonElement, MinimapItemProps>(({ children, className = '', value, ...props }, ref) => {
+const MinimapItem = React.forwardRef<HTMLButtonElement, MinimapItemProps>(({ children, className = '', value, onClick, ...props }, ref) => {
     const { rootClass } = React.useContext(MinimapContext) || { rootClass: '' };
     const { visibleItems, scrollToItem } = React.useContext(MinimapProviderContext);
     const isVisible = visibleItems.includes(value);
@@ -30,7 +31,7 @@ const MinimapItem = React.forwardRef<HTMLButtonElement, MinimapItemProps>(({ chi
         <RovingFocusGroup.Item>
             <Primitive.button
                 ref={ref}
-                onClick={handleClick}
+                onClick={composeEventHandlers(onClick, handleClick)}
                 className={clsx(rootClass && `${rootClass}-item`, className)}
                 data-in-view={isVisible ? 'true' : 'false'}
                 {...props}>{children}</Primitive.button>

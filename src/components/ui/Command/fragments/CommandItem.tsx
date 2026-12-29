@@ -4,6 +4,7 @@ import React from 'react';
 import clsx from 'clsx';
 import Primitive from '~/core/primitives/Primitive';
 import { composeRefs } from '~/core/utils/mergeProps';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { isActivationKey } from '~/core/utils/keyboard';
 import { useCommandContext } from '../context/CommandContext';
 import { useCommandGroupContext } from '../context/CommandGroupContext';
@@ -109,30 +110,19 @@ const CommandItem = React.forwardRef<CommandItemElement, CommandItemProps>(({
             // Focus stays in Command.Input (aria-activedescendant), so options are not tab stops.
             tabIndex={-1}
             hidden={!visible}
-            onMouseMove={(event: React.MouseEvent<HTMLDivElement>) => {
-                if (!disabled) {
-                    setActiveItemId(localId);
-                }
-                onMouseMove?.(event);
-            }}
-            onClick={(event: React.MouseEvent<HTMLDivElement>) => {
-                if (!disabled) {
-                    setActiveItemId(localId);
-                    onSelect?.(inferredValue);
-                }
-                onClick?.(event);
-            }}
-            onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-                if (disabled) {
-                    return;
-                }
-
-                if (isActivationKey(event.key)) {
-                    event.preventDefault();
-                    onSelect?.(inferredValue);
-                }
-                onKeyDown?.(event);
-            }}
+            onMouseMove={composeEventHandlers(onMouseMove, () => {
+                if (!disabled) setActiveItemId(localId);
+            })}
+            onClick={composeEventHandlers(onClick, () => {
+                if (disabled) return;
+                setActiveItemId(localId);
+                onSelect?.(inferredValue);
+            })}
+            onKeyDown={composeEventHandlers(onKeyDown, (event: React.KeyboardEvent<HTMLDivElement>) => {
+                if (disabled || !isActivationKey(event.key)) return;
+                event.preventDefault();
+                onSelect?.(inferredValue);
+            })}
             {...props}
         >
             {children}

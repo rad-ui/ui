@@ -12,7 +12,7 @@ const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(
 
         const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
             onClick?.(e);
-            itemCtx?.dismiss();
+            if (!e.defaultPrevented) itemCtx?.dismiss();
         };
 
         return (

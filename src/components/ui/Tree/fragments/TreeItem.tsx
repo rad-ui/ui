@@ -5,6 +5,7 @@ import ButtonPrimitive from '~/core/primitives/Button';
 import clsx from 'clsx';
 
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { TreeContext } from '../contexts/TreeContext';
 
@@ -19,7 +20,7 @@ export type TreeItemProps = {
     onChildRefReady?: (childRef: RefObject<HTMLButtonElement>) => void;
 } & ComponentPropsWithoutRef<typeof ButtonPrimitive>;
 
-const TreeItem = forwardRef<TreeItemElement, TreeItemProps>(({ children, item, level = 0, className = '', parentId = null, isSelected = false, onToggleSelect, getIsSelected, onChildRefReady, ...props }, ref) => {
+const TreeItem = forwardRef<TreeItemElement, TreeItemProps>(({ children, item, level = 0, className = '', parentId = null, isSelected = false, onToggleSelect, getIsSelected, onChildRefReady, onClick, onKeyDownCapture, ...props }, ref) => {
     const id = useId();
     const thisRef = useRef<HTMLButtonElement>(null);
     useImperativeHandle(ref, () => thisRef.current as TreeItemElement);
@@ -109,8 +110,8 @@ const TreeItem = forwardRef<TreeItemElement, TreeItemProps>(({ children, item, l
                 <ButtonPrimitive
                     ref={thisRef}
                     className={clsx(rootClass && `${rootClass}-item`, className)}
-                    onClick={handleClick}
-                    onKeyDownCapture={(e: React.KeyboardEvent) => {
+                    onClick={composeEventHandlers(onClick, handleClick)}
+                    onKeyDownCapture={composeEventHandlers(onKeyDownCapture, (e: React.KeyboardEvent<HTMLButtonElement>) => {
                         // Prevent Enter from triggering click/expand; expansion is only via ArrowRight
                         if (e.key === KEYBOARD_KEYS.ENTER) {
                             // Select via parent handler
@@ -120,7 +121,7 @@ const TreeItem = forwardRef<TreeItemElement, TreeItemProps>(({ children, item, l
                             e.preventDefault();
                             e.stopPropagation();
                         }
-                    }}
+                    })}
                     type="button"
                     data-selected={isSelected}
                     aria-selected={isSelected}

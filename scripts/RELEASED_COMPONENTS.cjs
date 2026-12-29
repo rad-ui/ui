@@ -38,6 +38,7 @@ const RELEASED_COMPONENTS = [
     'Popover',
     'Theme',
     'Link',
+    'Calendar',
     'Checkbox',
     'CheckboxCards',
     'CheckboxGroup',
@@ -46,6 +47,8 @@ const RELEASED_COMPONENTS = [
     'Command',
     'ContextMenu',
     'DataList',
+    'DateField',
+    'DatePicker',
     'Drawer',
     'Disclosure',
     'DropdownMenu',
@@ -74,7 +77,9 @@ const RELEASED_COMPONENTS = [
     'TextArea',
     'TextField',
     'Toast',
-    'Tree'
+    'Tree',
+    // Preview: released, but the API may still change (see knowledge/releases)
+    'DataGrid'
 ];
 
 module.exports = RELEASED_COMPONENTS;

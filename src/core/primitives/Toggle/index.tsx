@@ -2,7 +2,8 @@ import React, { forwardRef, useState } from 'react';
 
 import ButtonPrimitive from '~/core/primitives/Button';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
-import { isActivationKey } from '~/core/utils/keyboard';
+import { callWithDetails, createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
+import { isActivationKey, KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type TogglePrimitiveElement = React.ElementRef<typeof ButtonPrimitive>;
@@ -11,7 +12,8 @@ export interface TogglePrimitiveProps extends React.ComponentPropsWithoutRef<typ
     pressed?: boolean;
     label?: string;
     disabled?: boolean;
-    onPressedChange?: (isPressed: boolean) => void;
+    /** Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onPressedChange?: (isPressed: boolean, details: ValueChangeDetails) => void;
     asChild?: boolean;
 }
 
@@ -20,9 +22,12 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
     label = '',
     defaultPressed = false,
     pressed: controlledPressed,
-    onPressedChange = () => {},
+    onPressedChange,
     disabled,
     asChild = false,
+    onClick,
+    onKeyDown,
+    onKeyUp,
     ...props
 }, ref) => {
     const [uncontrolledPressed, setUncontrolledPressed] = useState(defaultPressed);
@@ -30,23 +35,30 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
     const isControlled = controlledPressed !== undefined;
     const isPressed = isControlled ? controlledPressed : uncontrolledPressed;
 
-    const handleTogglePressed = () => {
+    const handleTogglePressed = (event: React.SyntheticEvent) => {
         if (disabled) {
             return;
         }
 
         const updatedPressed = !isPressed;
-        if (!isControlled) {
+        const details = createValueChangeDetails('item-press', event.nativeEvent);
+        callWithDetails(onPressedChange, updatedPressed, details);
+        if (!isControlled && !details.isCanceled) {
             setUncontrolledPressed(updatedPressed);
         }
-        onPressedChange(updatedPressed);
     };
 
-    const handleKeyDown = (event: any) => {
+    const handleKeyDown = (event: React.KeyboardEvent) => {
         if (isActivationKey(event.key)) {
             event.preventDefault();
-            handleTogglePressed();
+            // A held key toggles once, not once per repeat.
+            if (!event.repeat) handleTogglePressed(event);
         }
+    };
+
+    // The keydown already toggled. Firefox still clicks a button when Space is released, which would toggle it back.
+    const handleKeyUp = (event: React.KeyboardEvent) => {
+        if (event.key === KEYBOARD_KEYS.SPACE) event.preventDefault();
     };
 
     const ariaAttributes:any = label ? { 'aria-label': label } : {};
@@ -55,8 +67,9 @@ const TogglePrimitive = forwardRef<TogglePrimitiveElement, TogglePrimitiveProps>
 
     return <ButtonPrimitive
         ref={ref}
-        onClick={composeEventHandlers(props.onClick, handleTogglePressed)}
-        onKeyDown={composeEventHandlers(props.onKeyDown, handleKeyDown)}
+        onClick={composeEventHandlers(onClick, handleTogglePressed)}
+        onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
+        onKeyUp={composeEventHandlers(onKeyUp, handleKeyUp)}
         {...stateData(isPressed ? 'on' : 'off')}
         data-disabled={disabled ? '' : undefined}
         disabled={disabled}

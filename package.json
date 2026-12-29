@@ -68,6 +68,11 @@
       "require": "./dist/components/Button.cjs",
       "types": "./dist/components/Button.d.ts"
     },
+    "./Calendar": {
+      "import": "./dist/components/Calendar.js",
+      "require": "./dist/components/Calendar.cjs",
+      "types": "./dist/components/Calendar.d.ts"
+    },
     "./Callout": {
       "import": "./dist/components/Callout.js",
       "require": "./dist/components/Callout.cjs",
@@ -118,10 +123,25 @@
       "require": "./dist/components/ContextMenu.cjs",
       "types": "./dist/components/ContextMenu.d.ts"
     },
+    "./DataGrid": {
+      "import": "./dist/components/DataGrid.js",
+      "require": "./dist/components/DataGrid.cjs",
+      "types": "./dist/components/DataGrid.d.ts"
+    },
     "./DataList": {
       "import": "./dist/components/DataList.js",
       "require": "./dist/components/DataList.cjs",
       "types": "./dist/components/DataList.d.ts"
+    },
+    "./DateField": {
+      "import": "./dist/components/DateField.js",
+      "require": "./dist/components/DateField.cjs",
+      "types": "./dist/components/DateField.d.ts"
+    },
+    "./DatePicker": {
+      "import": "./dist/components/DatePicker.js",
+      "require": "./dist/components/DatePicker.cjs",
+      "types": "./dist/components/DatePicker.d.ts"
     },
     "./Dialog": {
       "import": "./dist/components/Dialog.js",
@@ -398,6 +418,7 @@
   "scripts": {
     "test": "jest",
     "test:e2e": "playwright test",
+    "test:audit": "playwright test -c playwright.audit.config.ts",
     "test:storybook:e2e": "playwright test -c playwright.storybook.config.ts",
     "test:storybook:e2e:ci": "npm run build-storybook && npm run test:storybook:e2e",
     "coverage": "jest --coverage",
@@ -494,18 +515,18 @@
     "@rollup/plugin-node-resolve": "16.0.3",
     "@rollup/plugin-terser": "1.0.0",
     "@rollup/plugin-typescript": "11.1.6",
-    "@storybook/addon-a11y": "10.3.6",
-    "@storybook/addon-links": "10.3.6",
-    "@storybook/react-webpack5": "10.3.6",
+    "@storybook/addon-a11y": "10.6.2",
+    "@storybook/addon-links": "10.6.2",
+    "@storybook/react-webpack5": "10.6.2",
     "@storybook/testing-library": "0.2.2",
     "@tailwindcss/postcss": "^4.1.11",
+    "@tanstack/react-virtual": "^3.15.4",
     "@testing-library/jest-dom": "6.6.3",
     "@testing-library/react": "16.0.0",
     "@types/jest": "^30.0.0",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.7",
     "axe-core": "^4.10.3",
-    "babel-plugin-module-resolver": "5.0.2",
     "esbuild": "^0.28.0",
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.39.4",
@@ -527,14 +548,14 @@
     "postcss-loader": "^8.1.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "rimraf": "6.1.1",
+    "rimraf": "6.1.4",
     "rollup": "4.60.0",
     "rollup-plugin-banner2": "1.3.0",
     "rollup-plugin-dts": "^6.2.1",
     "rollup-plugin-postcss": "^4.0.2",
     "sass": "^1.77.2",
     "sass-loader": "16.0.4",
-    "storybook": "10.3.6",
+    "storybook": "10.6.2",
     "stylelint": "^17.7.0",
     "stylelint-config-standard": "^40.0.0",
     "stylelint-config-standard-scss": "^17.0.0",
@@ -542,10 +563,10 @@
     "tailwindcss": "^4.1.11",
     "ts-jest": "29.4.9",
     "ts-node": "^10.9.2",
-    "tsx": "^4.21.0",
+    "tsx": "^4.22.0",
     "typescript": "5.8.3",
-    "eslint-plugin-storybook": "10.3.6",
-    "@storybook/addon-docs": "10.3.6"
+    "eslint-plugin-storybook": "10.6.2",
+    "@storybook/addon-docs": "10.6.2"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.16",
@@ -558,6 +579,21 @@
   "overrides": {
     "eslint-config-standard": {
       "eslint": "$eslint"
+    },
+    "fork-ts-checker-webpack-plugin": {
+      "minimatch": "^11.0.8"
+    },
+    "webpack-dev-middleware": "^7.4.6",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0",
+    "@jest/reporters": {
+      "glob": "^14.0.9"
+    },
+    "jest-config": {
+      "glob": "^14.0.9"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.9"
     }
   }
 }
