@@ -31,7 +31,7 @@ if (problems.length) {
   console.error(`The docs and the published @radui/ui ${version} disagree:\n`);
   problems.forEach((problem: string) => console.error(`  ${problem}`));
   console.error('\nFix the docs page (docs/app/docs/components/) and run `pnpm llms:build` again.');
-  process.exit(1);
+  if (isCheck) process.exit(1);
 }
 
 const uiRegistry = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'registry', 'ui', 'registry.json'), 'utf8'));
@@ -43,7 +43,7 @@ function generateLlmsTxt() {
 
 > Rad UI is a headless React component library (npm: @radui/ui ${version}) focused on accessibility, TypeScript and composition, with an optional theme. This index links a markdown reference for every component.
 
-Read the reference of a component before using it: part names and props differ from Radix, Base UI and shadcn/ui. ${BASE_URL}/llms-full.txt has the setup rules and all references in one file.
+Read the reference of a component before using it: part names and props differ from other libraries. ${BASE_URL}/llms-full.txt has the setup rules and all references in one file.
 
 ## Core
 - [Introduction](${BASE_URL}/docs/first-steps/introduction)

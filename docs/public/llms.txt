@@ -2,7 +2,7 @@
 
 > Rad UI is a headless React component library (npm: @radui/ui 1.3.0) focused on accessibility, TypeScript and composition, with an optional theme. This index links a markdown reference for every component.
 
-Read the reference of a component before using it: part names and props differ from Radix, Base UI and shadcn/ui. https://www.rad-ui.com/llms-full.txt has the setup rules and all references in one file.
+Read the reference of a component before using it: part names and props differ from other libraries. https://www.rad-ui.com/llms-full.txt has the setup rules and all references in one file.
 
 ## Core
 - [Introduction](https://www.rad-ui.com/docs/first-steps/introduction)

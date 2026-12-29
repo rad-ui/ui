@@ -8,10 +8,12 @@
   --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
 }
+
 :root {
-  --background: oklch(1 0 0); --foreground: oklch(0.145 0 0); --popover: oklch(1 0 0); --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0); --secondary: oklch(0.97 0 0); --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0); --accent: oklch(0.97 0 0); --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325); --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
+  --background: oklch(100% 0 0deg); --foreground: oklch(14.5% 0 0deg); --popover: oklch(100% 0 0deg); --popover-foreground: oklch(14.5% 0 0deg);
+  --primary: oklch(20.5% 0 0deg); --primary-foreground: oklch(98.5% 0 0deg); --secondary: oklch(97% 0 0deg); --secondary-foreground: oklch(20.5% 0 0deg);
+  --muted: oklch(97% 0 0deg); --muted-foreground: oklch(55.6% 0 0deg); --accent: oklch(97% 0 0deg); --accent-foreground: oklch(20.5% 0 0deg);
+  --destructive: oklch(57.7% 0.245 27.325deg); --border: oklch(92.2% 0 0deg); --input: oklch(92.2% 0 0deg); --ring: oklch(70.8% 0 0deg);
 }
+
 @layer base { * { border-color: var(--border); } body { background: var(--background); color: var(--foreground); } }
