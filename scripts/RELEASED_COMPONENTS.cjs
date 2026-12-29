@@ -74,7 +74,9 @@ const RELEASED_COMPONENTS = [
     'TextArea',
     'TextField',
     'Toast',
-    'Tree'
+    'Tree',
+    // Preview: released, but the API may still change (see knowledge/releases)
+    'DataGrid'
 ];
 
 module.exports = RELEASED_COMPONENTS;

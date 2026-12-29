@@ -8,6 +8,7 @@ import CheckboxGroup from '../CheckboxGroup/CheckboxGroup';
 import Collapsible from '../Collapsible/Collapsible';
 import Combobox from '../Combobox/Combobox';
 import ContextMenu from '../ContextMenu/ContextMenu';
+import DataGrid from '../DataGrid/DataGrid';
 import Dialog from '../Dialog/Dialog';
 import DirectionProvider from '../DirectionProvider/DirectionProvider';
 import Drawer from '../Drawer/Drawer';
@@ -49,6 +50,8 @@ export const componentTrees: Array<[string, () => React.ReactElement]> = [
     ['Collapsible open', () => <Collapsible.Root defaultOpen><Collapsible.Trigger>T</Collapsible.Trigger><Collapsible.Content>Body</Collapsible.Content></Collapsible.Root>],
     ['Combobox', () => <Combobox.Root defaultValue="a"><Combobox.Trigger aria-label="Letter"><Combobox.Value placeholder="Pick" /></Combobox.Trigger><Combobox.Content><Combobox.Item value="a">A</Combobox.Item></Combobox.Content></Combobox.Root>],
     ['ContextMenu', () => <ContextMenu.Root><ContextMenu.Trigger>Area</ContextMenu.Trigger><ContextMenu.Portal><ContextMenu.Content><ContextMenu.Item label="Copy">Copy</ContextMenu.Item></ContextMenu.Content></ContextMenu.Portal></ContextMenu.Root>],
+    ['DataGrid', () => <DataGrid.Root aria-label="People" rows={[{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Bo' }]} columns={[{ id: 'pick', label: 'Selection', header: <DataGrid.SelectAllCheckbox />, cell: ({ row }) => <DataGrid.RowCheckbox aria-label={`Select ${row.name}`} /> }, { id: 'name', header: 'Name', accessor: 'name', rowHeader: true, sortable: true, resizable: true }]} selectionMode="multiple" defaultSelectedRows={['a']} virtualized rowHeight={32}><DataGrid.Header /><DataGrid.Body /></DataGrid.Root>],
+    ['DataGrid without rows', () => <DataGrid.Root aria-label="People" rows={[]} columns={[{ id: 'name', header: 'Name' }]}><DataGrid.Header /><DataGrid.Body /><DataGrid.Empty>No people</DataGrid.Empty></DataGrid.Root>],
     ['Dialog open', () => <Dialog.Root defaultOpen><Dialog.Trigger>Open</Dialog.Trigger><Dialog.Portal><Dialog.Overlay /><Dialog.Content><Dialog.Title>T</Dialog.Title><Dialog.Description>D</Dialog.Description><Dialog.Close>Close</Dialog.Close></Dialog.Content></Dialog.Portal></Dialog.Root>],
     ['DirectionProvider', () => <DirectionProvider dir="rtl"><Tabs.Root defaultValue="a"><Tabs.List><Tabs.Trigger value="a">A</Tabs.Trigger></Tabs.List><Tabs.Content value="a">A</Tabs.Content></Tabs.Root></DirectionProvider>],
     ['Drawer open', () => <Drawer.Root defaultOpen><Drawer.Trigger>Open</Drawer.Trigger><Drawer.Portal><Drawer.Overlay /><Drawer.Content><Drawer.Handle /><Drawer.Title>T</Drawer.Title><Drawer.Description>D</Drawer.Description><Drawer.Close>Close</Drawer.Close></Drawer.Content></Drawer.Portal></Drawer.Root>],
