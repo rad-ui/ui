@@ -5,10 +5,7 @@ on:
   push:
     branches: [ main ]
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+permissions: {}            # nothing by default; the job lists what it needs
 
 concurrency:
   group: changesets-pr-${{ github.ref }}
@@ -19,9 +16,15 @@ jobs:
     # Skip when the commit is the version bump itself
     if: "!contains(github.event.head_commit.message, 'chore: version packages')"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the version branch
+      pull-requests: write   # open or update the version PR
     steps:
       - uses: actions/checkout@v5
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
+          # changesets/action pushes with its own login (GITHUB_TOKEN below).
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -33,7 +36,7 @@ jobs:
       - run: npm run build:rollup
 
       - name: Changesets (PR only)
-        uses: changesets/action@v1
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
           version: npx changeset version
           publish: ""                            # <-- disable publish path
