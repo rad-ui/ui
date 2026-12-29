@@ -554,7 +554,7 @@
     "rollup-plugin-dts": "^6.2.1",
     "rollup-plugin-postcss": "^4.0.2",
     "sass": "^1.77.2",
-    "sass-loader": "16.0.4",
+    "sass-loader": "17.2.0",
     "storybook": "10.6.2",
     "stylelint": "^17.7.0",
     "stylelint-config-standard": "^40.0.0",
