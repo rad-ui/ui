@@ -28,15 +28,15 @@ test.describe('keyboard', () => {
         expect(await tabStops(page)).toBe(1);
         await page.getByRole('button', { name: 'before' }).focus();
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toEqual([1, 1]);
+        await expect.poll(() => focused(page)).toEqual([1, 1]);
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowRight');
-        expect(await focused(page)).toEqual([2, 2]);
+        await expect.poll(() => focused(page)).toEqual([2, 2]);
         expect(await tabStops(page)).toBe(1);
         await page.keyboard.press('Tab');
         await expect(page.getByRole('button', { name: 'after' })).toBeFocused();
         await page.keyboard.press('Shift+Tab');
-        expect(await focused(page)).toEqual([2, 2]);
+        await expect.poll(() => focused(page)).toEqual([2, 2]);
         await page.keyboard.press('Shift+Tab');
         await expect(page.getByRole('button', { name: 'before' })).toBeFocused();
     });
@@ -44,18 +44,18 @@ test.describe('keyboard', () => {
     test('arrows, Home, End, Page keys and their Ctrl forms', async({ page }) => {
         await open(page, 'Basic');
         await cell(page, 'Oslo').first().click();
-        expect(await focused(page)).toEqual([2, 4]);
+        await expect.poll(() => focused(page)).toEqual([2, 4]);
         await page.keyboard.press('ArrowRight');
-        expect(await focused(page)).toEqual([2, 4]);
+        await expect.poll(() => focused(page)).toEqual([2, 4]);
         await page.keyboard.press('Home');
-        expect(await focused(page)).toEqual([2, 1]);
+        await expect.poll(() => focused(page)).toEqual([2, 1]);
         await page.keyboard.press('End');
-        expect(await focused(page)).toEqual([2, 4]);
+        await expect.poll(() => focused(page)).toEqual([2, 4]);
         await page.keyboard.press('Control+End');
-        expect(await focused(page)).toEqual([41, 4]);
+        await expect.poll(() => focused(page)).toEqual([41, 4]);
         expect(await visibleInGrid(page)).toBe(true);
         await page.keyboard.press('Control+Home');
-        expect(await focused(page)).toEqual([2, 1]);
+        await expect.poll(() => focused(page)).toEqual([2, 1]);
         expect(await visibleInGrid(page)).toBe(true);
         await page.keyboard.press('PageDown');
         const [row] = (await focused(page))!;
@@ -63,18 +63,18 @@ test.describe('keyboard', () => {
         expect(row).toBeLessThan(12);
         expect(await visibleInGrid(page)).toBe(true);
         await page.keyboard.press('PageUp');
-        expect(await focused(page)).toEqual([2, 1]);
+        await expect.poll(() => focused(page)).toEqual([2, 1]);
         await page.keyboard.press('ArrowUp');
-        expect(await focused(page)).toEqual([1, 1]);
+        await expect.poll(() => focused(page)).toEqual([1, 1]);
     });
 
     test('right-to-left swaps Left and Right', async({ page }) => {
         await open(page, 'Rtl');
         await cell(page, 'Oslo').first().click();
         await page.keyboard.press('ArrowRight');
-        expect(await focused(page)).toEqual([2, 3]);
+        await expect.poll(() => focused(page)).toEqual([2, 3]);
         await page.keyboard.press('ArrowLeft');
-        expect(await focused(page)).toEqual([2, 4]);
+        await expect.poll(() => focused(page)).toEqual([2, 4]);
     });
 
     test('a single button takes focus; Enter presses it', async({ page }) => {
@@ -104,7 +104,7 @@ test.describe('keyboard', () => {
         await page.keyboard.press('Alt+ArrowRight');
         await expect(page.getByRole('button', { name: 'Edit p0' })).toBeFocused();
         await page.keyboard.press('Escape');
-        expect(await focused(page)).toEqual([2, 3]);
+        await expect.poll(() => focused(page)).toEqual([2, 3]);
         expect(await page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('gridcell');
         // No trap: Tab past the last control leaves the grid, Shift+Tab before the first returns to the cell.
         await page.keyboard.press('F2');
@@ -131,7 +131,7 @@ test.describe('keyboard', () => {
         await expect(input).toHaveValue('OslX o');
         await page.keyboard.press('Escape');
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toEqual([3, 4]);
+        await expect.poll(() => focused(page)).toEqual([3, 4]);
         expect(await events(page, 'selection')).toEqual([]);
     });
 
@@ -146,7 +146,7 @@ test.describe('keyboard', () => {
         expect(await events(page, 'selection')).toEqual([]);
         await expect(page.getByRole('button', { name: 'Menu p0' })).toBeFocused();
         await page.keyboard.press('ArrowLeft');
-        expect(await focused(page)).toEqual([2, 4]);
+        await expect.poll(() => focused(page)).toEqual([2, 4]);
     });
 
     test('moving to a covered cell scrolls it clear of the header and pinned columns', async({ page }) => {
@@ -169,7 +169,7 @@ test.describe('keyboard', () => {
                 expect(await clear()).toBe(true);
                 expect(await visibleInGrid(page)).toBe(true);
             }
-            expect(await focused(page)).toEqual([2, 10]);
+            await expect.poll(() => focused(page)).toEqual([2, 10]);
             for (let step = 0; step < 9; step += 1) {
                 await page.keyboard.press(back);
                 expect(await clear()).toBe(true);
@@ -211,7 +211,7 @@ test.describe('selection', () => {
         expect(await page.evaluate(() => getSelection()!.toString())).toBe('');
         await page.getByRole('rowheader', { name: 'Person 2', exact: true }).click({ modifiers: ['Shift'] });
         expect((await last(page))[1]).toEqual(['p1', 'p2']);
-        expect(await focused(page)).toEqual([4, 2]);
+        await expect.poll(() => focused(page)).toEqual([4, 2]);
         await page.getByRole('rowheader', { name: 'Person 3', exact: true }).click({ force: true });
         expect((await last(page))[1]).toEqual(['p1', 'p2']);
     });
@@ -352,13 +352,13 @@ test.describe('changes to rows and columns', () => {
     test('focus moves to a neighbour when its row or column goes away', async({ page }) => {
         await open(page, 'Dynamic');
         await cell(page, 'Lyon').first().click();
-        expect(await focused(page)).toEqual([4, 4]);
+        await expect.poll(() => focused(page)).toEqual([4, 4]);
         await page.evaluate(() => (window as any).__set.setRows((rows: any[]) => rows.filter((row) => row.id !== 'p2')));
-        expect(await focused(page)).toEqual([4, 4]);
+        await expect.poll(() => focused(page)).toEqual([4, 4]);
         await page.evaluate(() => (window as any).__set.setHidden(['city']));
-        expect(await focused(page)).toEqual([4, 3]);
+        await expect.poll(() => focused(page)).toEqual([4, 3]);
         await page.evaluate(() => (window as any).__set.setRows([]));
-        expect(await focused(page)).toEqual([1, 3]);
+        await expect.poll(() => focused(page)).toEqual([1, 3]);
         await expect(page.getByRole('grid')).toHaveAccessibleDescription('Nothing here');
         expect(await tabStops(page)).toBe(1);
     });
@@ -379,10 +379,10 @@ test.describe('virtualization', () => {
         await expect(grid).toHaveAttribute('aria-rowcount', '10001');
         expect(await page.getByRole('row').count()).toBeLessThan(40);
         await page.getByRole('gridcell').first().click();
-        expect(await focused(page)).toEqual([2, 1]);
+        await expect.poll(() => focused(page)).toEqual([2, 1]);
         await page.mouse.wheel(0, 100_000);
         await expect.poll(() => grid.evaluate((element) => element.scrollTop)).toBeGreaterThan(90_000);
-        expect(await focused(page)).toEqual([2, 1]);
+        await expect.poll(() => focused(page)).toEqual([2, 1]);
         expect(await tabStops(page)).toBe(1);
         const indexes = await page.evaluate(() => Array.from(document.querySelectorAll('[aria-rowindex]')).map((row) => Number(row.getAttribute('aria-rowindex'))));
         expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
@@ -396,10 +396,10 @@ test.describe('virtualization', () => {
         });
         expect(top[0]).toBe(top[1]);
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toEqual([3, 1]);
+        await expect.poll(() => focused(page)).toEqual([3, 1]);
         expect(await visibleInGrid(page)).toBe(true);
         await page.keyboard.press('Control+End');
-        expect(await focused(page)).toEqual([10001, 20]);
+        await expect.poll(() => focused(page)).toEqual([10001, 20]);
         expect(await visibleInGrid(page)).toBe(true);
         expect(await grid.evaluate((element) => Math.abs(element.scrollHeight - element.scrollTop - element.clientHeight))).toBeLessThan(2);
         await page.keyboard.press('PageUp');
@@ -415,7 +415,7 @@ test.describe('virtualization', () => {
         });
         await page.getByRole('rowheader').first().click();
         await page.keyboard.press('Control+End');
-        expect(await focused(page)).toEqual([3001, 2]);
+        await expect.poll(() => focused(page)).toEqual([3001, 2]);
         await expect.poll(() => visibleInGrid(page)).toBe(true);
         for (const [distance, gap] of await gaps()) if (distance === 1) expect(Math.abs(gap)).toBeLessThan(1);
 
@@ -457,14 +457,14 @@ test.describe('focus and scrolling', () => {
         await expect(page.getByRole('grid')).toHaveAttribute('aria-rowcount', '40');
         await page.getByRole('button', { name: 'before' }).focus();
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toEqual([1, 1]);
+        await expect.poll(() => focused(page)).toEqual([1, 1]);
     });
 
     test('a grid taller than the window scrolls the page to the focused cell', async({ page }) => {
         await open(page, 'PageScroll');
         await page.getByRole('rowheader', { name: 'Person 0', exact: true }).click();
         await page.keyboard.press('Control+End');
-        expect(await focused(page)).toEqual([41, 4]);
+        await expect.poll(() => focused(page)).toEqual([41, 4]);
         expect(await inWindow(page)).toBe(true);
         await page.keyboard.press('Control+Home');
         expect(await inWindow(page)).toBe(true);
@@ -484,7 +484,7 @@ test.describe('focus and scrolling', () => {
         });
         await settle(page);
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toEqual([6, 2]);
+        await expect.poll(() => focused(page)).toEqual([6, 2]);
         expect(await visibleInGrid(page)).toBe(true);
     });
 
@@ -507,6 +507,8 @@ test.describe('focus and scrolling', () => {
     test('focus stays in the grid when the focused control is disabled or goes away', async({ page }) => {
         await open(page, 'InDialog');
         await page.getByRole('button', { name: 'Open' }).click();
+        // The dialog moves focus into the grid a moment after it opens, which would undo a quicker focus().
+        await expect.poll(() => focused(page)).toEqual([1, 1]);
         for (const [row, id] of [[2, 'p0'], [3, 'p1']] as const) {
             await page.getByRole('button', { name: `Save ${id}` }).focus();
             await page.keyboard.press('Enter');
@@ -522,7 +524,7 @@ test.describe('focus and scrolling', () => {
         await page.getByRole('button', { name: 'Open' }).click();
         await page.getByRole('button', { name: 'Edit p0' }).click();
         await page.keyboard.press('Escape');
-        expect(await focused(page)).toEqual([2, 3]);
+        await expect.poll(() => focused(page)).toEqual([2, 3]);
         await expect(page.getByRole('dialog')).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -538,7 +540,7 @@ test.describe('focus and scrolling', () => {
         await page.evaluate(() => (window as any).__grid.current.focusCell('nobody', 'c1'));
         expect(await tabStops(page)).toBe(1);
         await page.evaluate(() => (window as any).__grid.current.focusCell('r9000', 'c1'));
-        expect(await focused(page)).toEqual([9002, 2]);
+        await expect.poll(() => focused(page)).toEqual([9002, 2]);
         expect(await visibleInGrid(page)).toBe(true);
     });
 
@@ -547,19 +549,19 @@ test.describe('focus and scrolling', () => {
         const set = (code: string) => page.evaluate((body) => new Function('set', body)((window as any).__set), code);
         await set('set.setRows(set.wideRows)');
         await page.getByRole('gridcell').nth(22).click();
-        expect(await focused(page)).toEqual([3, 3]);
+        await expect.poll(() => focused(page)).toEqual([3, 3]);
         await set("set.setSort([{ columnId: 'c0', direction: 'descending' }])");
+        await expect.poll(async() => (await focused(page))?.[0]).toBeGreaterThan(1000);
         const [row] = (await focused(page))!;
-        expect(row).toBeGreaterThan(1000);
         expect(await tabStops(page)).toBe(1);
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toEqual([row + 1, 3]);
+        await expect.poll(() => focused(page)).toEqual([row + 1, 3]);
         expect(await visibleInGrid(page)).toBe(true);
         await set('set.setRows(set.wideRows.slice(0, 50))');
+        await expect.poll(async() => (await focused(page))?.[0]).toBeLessThanOrEqual(51);
         const [filtered] = (await focused(page))!;
-        expect(filtered).toBeLessThanOrEqual(51);
         await page.keyboard.press('ArrowUp');
-        expect((await focused(page))![0]).toBe(filtered - 1);
+        await expect.poll(async() => (await focused(page))?.[0]).toBe(filtered - 1);
         expect(await visibleInGrid(page)).toBe(true);
     });
 
@@ -570,7 +572,7 @@ test.describe('focus and scrolling', () => {
         await page.getByRole('grid').evaluate((element) => { element.scrollTop = 50_000; });
         await settle(page);
         await page.evaluate(() => { const { setRows, wideRows } = (window as any).__set; setRows(wideRows.filter((row: any) => row.id !== 'r1')); });
-        expect(await focused(page)).toEqual([3, 3]);
+        await expect.poll(() => focused(page)).toEqual([3, 3]);
     });
 
     test('the page can scroll a measured grid after keyboard use', async({ page }) => {
@@ -707,6 +709,6 @@ test('server HTML hydrates in StrictMode without warnings, and has rows before s
     expect(await tabStops(page)).toBe(1);
     await page.getByRole('gridcell').first().click();
     await page.keyboard.press('Control+End');
-    expect(await focused(page)).toEqual([10001, 20]);
+    await expect.poll(() => focused(page)).toEqual([10001, 20]);
     expect(messages).toEqual([]);
 });
