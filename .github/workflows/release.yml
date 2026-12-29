@@ -73,7 +73,8 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: npm
+          # Install from the registry only. Don't restore a cache in the job that publishes.
+          package-manager-cache: false
 
       - name: Install
         run: npm ci
@@ -100,8 +101,11 @@ jobs:
 
       - name: Skip if version already on npm
         id: exists
+        env:
+          PKG_NAME: ${{ steps.pkg.outputs.name }}
+          PKG_VERSION: ${{ steps.pkg.outputs.version }}
         run: |
-          if npm view "${{ steps.pkg.outputs.name }}@${{ steps.pkg.outputs.version }}" version >/dev/null 2>&1; then
+          if npm view "$PKG_NAME@$PKG_VERSION" version >/dev/null 2>&1; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT

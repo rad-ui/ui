@@ -3,6 +3,7 @@ import React from 'react';
 import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { ComboboxRootContext } from '../contexts/ComboboxRootContext';
+import type { ListRootComponent } from '~/core/primitives/Combobox/utils/genericTypes';
 
 const COMPONENT_NAME = 'Combobox';
 
@@ -11,7 +12,7 @@ export type ComboboxRootProps = React.ComponentPropsWithoutRef<typeof ComboboxPr
     customRootClass?: string;
 };
 
-const ComboboxRoot = React.forwardRef<ComboboxRootElement, ComboboxRootProps>(
+const ComboboxRootImpl = React.forwardRef<ComboboxRootElement, ComboboxRootProps>(
     ({ customRootClass, children, className, sideOffset = 4, ...props }, forwardedRef) => {
         const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
 
@@ -31,6 +32,9 @@ const ComboboxRoot = React.forwardRef<ComboboxRootElement, ComboboxRootProps>(
     }
 );
 
-ComboboxRoot.displayName = 'ComboboxRoot';
+ComboboxRootImpl.displayName = 'ComboboxRoot';
+
+/** Option values can be strings, or any type with `itemToStringValue` and `itemToStringLabel`. */
+const ComboboxRoot = ComboboxRootImpl as unknown as ListRootComponent<ComboboxRootProps, ComboboxRootElement>;
 
 export default ComboboxRoot;

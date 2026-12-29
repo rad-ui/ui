@@ -19,9 +19,19 @@ export const createFilter = ({ locale, ignoreAccents = true }: FilterOptions = {
         const lowered = value.toLocaleLowerCase(locale as string | string[] | undefined);
         return ignoreAccents ? lowered.normalize('NFD').replace(ACCENTS, '') : lowered;
     };
+    // A list asks about the same query once per item; fold it once.
+    let lastQuery = '';
+    let lastFolded = '';
+    const foldQuery = (query: string) => {
+        if (query !== lastQuery) {
+            lastFolded = fold(query);
+            lastQuery = query;
+        }
+        return lastFolded;
+    };
     return {
-        contains: (text, query) => fold(text).includes(fold(query)),
-        startsWith: (text, query) => fold(text).startsWith(fold(query)),
-        endsWith: (text, query) => fold(text).endsWith(fold(query))
+        contains: (text, query) => fold(text).includes(foldQuery(query)),
+        startsWith: (text, query) => fold(text).startsWith(foldQuery(query)),
+        endsWith: (text, query) => fold(text).endsWith(foldQuery(query))
     };
 };

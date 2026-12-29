@@ -5,6 +5,7 @@ import useControllableState from '~/core/hooks/useControllableState';
 
 import TogglePrimitive from '~/core/primitives/Toggle';
 import { stateData } from '~/core/utils/stateAttributes';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Toggle';
 
@@ -18,7 +19,7 @@ export interface ToggleProps extends Omit<React.ComponentPropsWithoutRef<typeof 
     /** Accent color for the toggle */
     color?: string;
     /** Callback fired when toggle state changes */
-    onPressedChange?: (isPressed: boolean) => void;
+    onPressedChange?: (isPressed: boolean, details: ValueChangeDetails) => void;
 }
 
 /**
@@ -70,7 +71,7 @@ const Toggle = forwardRef<ToggleElement, ToggleProps>(({
             ref={ref}
             className={clsx(rootClass, className)}
             pressed={isPressed}
-            onPressedChange={setIsPressed}
+            onPressedChange={(next, details) => setIsPressed(next, details)}
             {...stateData(isPressed ? 'on' : 'off')}
             data-disabled={props.disabled ? '' : undefined}
             asChild={asChild}
