@@ -175,7 +175,7 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
         let next: number;
         if (current === '') {
             // Start from 0 (clamped into range) rather than an arbitrary offset.
-            next = clamp(amount * count);
+            next = clamp(clamp(amount) + amount * (count - 1));
         } else {
             const base = min ?? 0;
             const offset = (current - base) / size;
@@ -183,7 +183,8 @@ const NumberFieldRoot = forwardRef<NumberFieldRootElement, NumberFieldRootProps>
             const raw = snapOnStep && !onGrid
                 // Off the grid: the first step lands on the next grid line in that direction.
                 ? base + (amount > 0 ? Math.ceil(offset) : Math.floor(offset)) * size + amount * (count - 1)
-                : current + amount * count;
+                // The first step can land on a bound (from outside the range); the rest count from there.
+                : clamp(current + amount) + amount * (count - 1);
             next = clamp(roundToPrecision(raw, current, resolvedStep, resolvedLargeStep, resolvedSmallStep, min));
         }
         return changeAndSync(next, source);

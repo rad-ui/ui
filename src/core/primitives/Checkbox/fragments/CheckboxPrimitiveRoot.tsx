@@ -6,6 +6,7 @@ import CheckboxPrimitiveTrigger from './CheckboxPrimitiveTrigger';
 import useControllableState from '~/core/hooks/useControllableState';
 import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useFormReset } from '~/core/hooks/useFormReset';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 
 export type CheckboxPrimitiveRootElement = ElementRef<typeof CheckboxPrimitiveTrigger>;
 export type CheckboxPrimitiveRootProps = {
@@ -52,7 +53,16 @@ const CheckboxPrimitiveRoot = forwardRef<CheckboxPrimitiveRootElement, CheckboxP
 
         // Return to the initial state when the owning form resets, like a native checkbox.
         const defaultCheckedRef = useRef(defaultChecked);
-        useFormReset(() => inputRef.current?.form, () => setIsChecked(defaultCheckedRef.current, createValueChangeDetails('form-reset')), [setIsChecked, form]);
+        const [resetCount, countReset] = React.useReducer((count: number) => count + 1, 0);
+        useFormReset(() => inputRef.current?.form, () => {
+            setIsChecked(defaultCheckedRef.current, createValueChangeDetails('form-reset'));
+            countReset();
+        }, [setIsChecked, form]);
+        // The browser reset the hidden input itself. When the change was cancelled, put it back.
+        useLayoutEffect(() => {
+            if (resetCount && inputRef.current) inputRef.current.checked = isChecked === true;
+            // eslint-disable-next-line react-hooks/exhaustive-deps -- only after a reset
+        }, [resetCount]);
 
         const contextValues = {
             isChecked,

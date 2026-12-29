@@ -131,8 +131,7 @@ const OTPFieldRoot = forwardRef<OTPFieldRootElement, OTPFieldRootProps>(({
     // Return to the default code when the owning form resets, like a native input.
     const defaultValueRef = React.useRef(defaultValue);
     useFormReset(() => hiddenInputRef.current?.form, () => {
-        valueRef.current = defaultValueRef.current;
-        setValue(defaultValueRef.current, createValueChangeDetails('form-reset'));
+        if (setValue(defaultValueRef.current, createValueChangeDetails('form-reset'))) valueRef.current = defaultValueRef.current;
     }, [form, setValue]);
 
     const insertAt = React.useCallback((index: number, text: string, details: ValueChangeDetails) => {

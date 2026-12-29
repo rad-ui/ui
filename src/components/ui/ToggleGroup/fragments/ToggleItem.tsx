@@ -108,7 +108,6 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
     return <RovingFocusGroup.Item>
         <TogglePrimitive
             ref={ref}
-            pressed={isActive}
             onPressedChange={handlePressedChange}
             aria-selected={undefined}
             className={clsx(rootClass && `${rootClass}-item`, className)}
@@ -118,6 +117,8 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
             {...ariaProps}
             {...dataProps}
             {...props}
+            // The group holds the selection, so the item reports what the group will do.
+            pressed={isActive}
         >{children}</TogglePrimitive>
     </RovingFocusGroup.Item>;
 });
