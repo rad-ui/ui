@@ -541,7 +541,7 @@
     "husky": "8.0.3",
     "jest": "30.3.0",
     "jest-environment-jsdom": "30.3.0",
-    "lint-staged": "^16.1.2",
+    "lint-staged": "^17.7.1",
     "lucide-react": "^0.575.0",
     "mkdirp": "^3.0.1",
     "postcss": "8.5.26",
