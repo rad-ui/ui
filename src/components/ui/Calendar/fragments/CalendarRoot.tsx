@@ -9,7 +9,8 @@ import { useDateValue } from '~/core/hooks/useDateValue';
 import { useLocale, useToday, useWeekStart } from '~/core/hooks/useBrowserValue';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
-import { createDateChangeDetails, DateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
+import { createChangeDetails } from '~/core/utils/changeDetails';
+import { DateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
 import { formatDate, formatDateRange, formatDigits } from '~/core/utils/dates/dateLocale';
 import {
     addDays,
@@ -276,7 +277,7 @@ const CalendarRoot = forwardRef<CalendarRootElement, CalendarRootProps>(({
             return;
         }
         const next = !anchor ? { start: date, end: date } : date < anchor ? { start: date, end: anchor } : { start: anchor, end: date };
-        if (!setRange(next, createDateChangeDetails('item-press', event))) return;
+        if (!setRange(next, createChangeDetails('item-press', event))) return;
         setAnchor(null);
         setHovered(null);
         if (isRange) setAnnouncement(formatDateRange(next.start, next.end, locale, { dateStyle: 'full' }));

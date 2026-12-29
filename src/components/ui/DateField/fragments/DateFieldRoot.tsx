@@ -8,7 +8,8 @@ import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { useDirection } from '~/core/hooks/useDirection';
 import { useDateValue } from '~/core/hooks/useDateValue';
 import { useLocale } from '~/core/hooks/useBrowserValue';
-import { createDateChangeDetails, DateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
+import { createChangeDetails } from '~/core/utils/changeDetails';
+import { DateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
 import { DateUnit } from '~/core/utils/dates/dateLocale';
 import { ISODate } from '~/core/utils/dates/isoDate';
 import DateFieldContext from '../contexts/DateFieldContext';
@@ -120,7 +121,7 @@ const DateFieldRoot = forwardRef<DateFieldRootElement, DateFieldRootProps>(({
         focus: focusFirstEmpty,
         reset: () => {
             setEpoch((current) => current + 1);
-            reset(createDateChangeDetails('form-reset'));
+            reset(createChangeDetails('form-reset'));
         }
     });
     const { invalid } = control;

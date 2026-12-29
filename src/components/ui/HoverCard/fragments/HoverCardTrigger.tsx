@@ -1,4 +1,5 @@
 import React, { useContext, forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import clsx from 'clsx';
 import HoverCardContext from '../contexts/HoverCardContext';
 
@@ -53,17 +54,18 @@ const HoverCardTrigger = forwardRef<HoverCardTriggerElement, HoverCardTriggerPro
         >{children}</Primitive.span>;
     }
 
+    const { onMouseEnter, onMouseLeave, onFocus, onBlur, ...restProps } = props;
     return <Primitive.span
         ref={mergedRef}
         className={clsx(rootTriggerClass, className)}
         {...getReferenceProps({
             'data-slot': 'hover-card-trigger',
-            onMouseEnter: (event: React.SyntheticEvent) => openWithDelay(event.nativeEvent, delay),
-            onMouseLeave: (event: React.SyntheticEvent) => closeWithDelay(event.nativeEvent, closeDelay),
+            onMouseEnter: composeEventHandlers(onMouseEnter, (event: React.MouseEvent) => openWithDelay(event.nativeEvent, delay)),
+            onMouseLeave: composeEventHandlers(onMouseLeave, (event: React.MouseEvent) => closeWithDelay(event.nativeEvent, closeDelay)),
             // Keyboard users get the card when focus lands on (or inside) the trigger.
-            onFocus: (event: React.SyntheticEvent) => openWithDelay(event.nativeEvent, delay),
-            onBlur: (event: React.SyntheticEvent) => closeWithDelay(event.nativeEvent, closeDelay),
-            ...props
+            onFocus: composeEventHandlers(onFocus, (event: React.FocusEvent) => openWithDelay(event.nativeEvent, delay)),
+            onBlur: composeEventHandlers(onBlur, (event: React.FocusEvent) => closeWithDelay(event.nativeEvent, closeDelay)),
+            ...restProps
         })}
     >{children}</Primitive.span>;
 });

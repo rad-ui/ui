@@ -24,7 +24,7 @@ const ComboboxPrimitiveClear = React.forwardRef<HTMLButtonElement, ComboboxPrimi
             onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
                 onClick?.(event);
                 if (event.defaultPrevented) return;
-                clearValue();
+                clearValue(event.nativeEvent);
             }}
         >
             {children ?? '×'}

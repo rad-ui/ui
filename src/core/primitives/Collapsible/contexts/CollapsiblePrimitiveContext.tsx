@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { OpenChangeDetails } from '~/core/utils/openChangeDetails';
 
 /**
  * Context value for CollapsiblePrimitive
@@ -16,7 +17,7 @@ export type CollapsiblePrimitiveContextValue = {
   /**
    * Callback fired when the open state changes
    */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, details?: OpenChangeDetails) => void;
   /**
    * Whether the collapsible is disabled
    */
@@ -25,6 +26,10 @@ export type CollapsiblePrimitiveContextValue = {
    * Unique ID for ARIA relationships
    */
   contentId: string;
+  /**
+   * Set by a Content with an `id` of its own, so the trigger points at it
+   */
+  setContentId?: (id: string | undefined) => void;
   /**
    * Duration of the height transition animation in milliseconds.
    * When omitted, primitives apply defaults (including prefers-reduced-motion).

@@ -1,3 +1,5 @@
+import type { ChangeDetails } from '~/core/utils/changeDetails';
+
 /** Why a date changed, passed to `onValueChange` as part of its second argument. */
 export type DateChangeReason =
     /** A day was picked in the calendar. */
@@ -15,21 +17,4 @@ export type DateChangeReason =
     /** The owning form was reset. */
     | 'form-reset';
 
-export type DateChangeDetails = {
-    reason: DateChangeReason;
-    /** The DOM event behind the change, when there is one. */
-    event?: Event;
-    /** Keep the current date: the change is ignored. */
-    cancel: () => void;
-    readonly isCanceled: boolean;
-};
-
-export const createDateChangeDetails = (reason: DateChangeReason, event?: Event): DateChangeDetails => {
-    let canceled = false;
-    return {
-        reason,
-        event,
-        cancel: () => { canceled = true; },
-        get isCanceled() { return canceled; }
-    };
-};
+export type DateChangeDetails = ChangeDetails<DateChangeReason>;

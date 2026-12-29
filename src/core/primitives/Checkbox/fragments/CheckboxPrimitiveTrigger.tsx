@@ -4,6 +4,7 @@ import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import ButtonPrimitive from '~/core/primitives/Button';
 import CheckboxPrimitiveContext from '../context/CheckboxPrimitiveContext';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -13,10 +14,10 @@ export type CheckboxPrimitiveTriggerProps = ComponentPropsWithoutRef<typeof Butt
 const CheckboxPrimitiveTrigger = forwardRef<CheckboxPrimitiveTriggerElement, CheckboxPrimitiveTriggerProps>(
     ({ children, className = '', onClick, onKeyDown, ...props }, ref) => {
         const { isChecked, setIsChecked, id, required, disabled, readOnly } = React.useContext(CheckboxPrimitiveContext);
-        const toggleChecked = () => {
+        const toggleChecked = (event: React.MouseEvent) => {
             if (readOnly) return;
             const next = isChecked === 'indeterminate' || isChecked === null ? true : !isChecked;
-            setIsChecked(next);
+            setIsChecked(next, createValueChangeDetails('item-press', event.nativeEvent));
         };
         const dataState = isChecked === 'indeterminate' || isChecked === null
             ? 'indeterminate'

@@ -15,9 +15,14 @@ import { anchorTracking, collisionMiddleware, CollisionAvoidance, FloatingAnchor
 import { useFloatingAnchor, useStableAnchor } from '~/core/hooks/useFloatingAnchor';
 import { createFilter } from '~/core/utils/filter';
 import { FinalFocus, focusFinal } from '~/core/utils/focusTarget';
+import { useItemValues } from '../utils/itemValues';
+import { useListItems } from '../utils/listItems';
+import { getGridIndex, GridCell } from '../utils/gridNavigation';
+import { ComboboxFilteredItemsContext } from '../contexts/ComboboxFilteredItemsContext';
 import { callOpenChange, createOpenChangeDetails, fromFloatingReason, OpenChangeDetails, OpenChangeReason } from '~/core/utils/openChangeDetails';
 import { usePopupActions, PopupActions } from '~/core/hooks/usePopupActions';
 import { stateData } from '~/core/utils/stateAttributes';
+import { callWithDetails, createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const noop = () => {};
 
@@ -27,7 +32,7 @@ type CollisionPadding = number | Partial<Record<Side, number>>;
 type Boundary = Element | null;
 
 export type ComboboxPrimitiveRootProps = {
-    children: React.ReactNode,
+    children?: React.ReactNode,
     className?: string,
     /**
      * Allow several selected values. `value` and `defaultValue` become arrays
@@ -39,11 +44,25 @@ export type ComboboxPrimitiveRootProps = {
     /** The initial value, or an array of values with `multiple`. */
     defaultValue?: string | string[],
     /**
+     * Text for a value that isn't a string, used in the trigger, chips and filter. Not needed for
+     * `{ value, label }` objects or when each item's text is enough.
+     */
+    itemToStringLabel?: (value: any) => string,
+    /**
+     * The string a value submits with a form. Values with the same string are the same option, so an
+     * object doesn't have to be the same instance. Not needed for objects with a string or number
+     * `value`; other objects default to their JSON.
+     */
+    itemToStringValue?: (value: any) => string,
+    /** Tells whether an item's value is the selected one, when comparing their strings isn't enough. */
+    isItemEqualToValue?: (itemValue: any, value: any) => boolean,
+    /**
      * Called with the new value, or the array of values with `multiple`. The
      * parameter is typed so both `(value: string) => …` and
      * `(value: string[]) => …` handlers, and inline callbacks, type-check.
+     * A two-parameter handler also gets details (`reason`, `event`, `cancel()`).
      */
-    onValueChange?: (value: string & string[]) => void,
+    onValueChange?: (value: string & string[], details: ValueChangeDetails) => void,
     name?: string,
     align?: Align,
     alignOffset?: number,
@@ -82,7 +101,7 @@ export type ComboboxPrimitiveRootProps = {
     /** Initial text of the search or autocomplete input. */
     defaultInputValue?: string;
     /** Called when the search or autocomplete input text changes. */
-    onInputValueChange?: (value: string) => void;
+    onInputValueChange?: (value: string, details: ValueChangeDetails) => void;
     /**
      * Open the list over the trigger with the selected option lined up on it, like a native
      * select. Falls back to normal positioning when nothing is selected.
@@ -91,8 +110,28 @@ export type ComboboxPrimitiveRootProps = {
     /**
      * Labels by value (or `{ value, label }` pairs), so the trigger shows the selected label before
      * the list has mounted, even when items are rendered inside your own components.
+     * An array can also hold the option values themselves; `useFilteredItems` gives the ones that
+     * match the typed text. In a `{ value, label }` entry, `value` is the option's value.
      */
     items?: ComboboxItemsLabels;
+    /**
+     * Render only the visible options, with a virtualizer of your choice. Needs `items`. Filtering,
+     * typeahead, keys, labels and form values then work from `items`, so options that aren't rendered
+     * behave like the others. Keep `items` the same array between renders. See `useFilteredItems`
+     * and `useScrollToHighlighted`. `alignItemWithTrigger` has no effect here.
+     */
+    virtualized?: boolean;
+    /** With `virtualized`: which entries of `items` can't be picked. Defaults to `{ value, label, disabled }` entries' own `disabled`. */
+    isItemDisabled?: (item: any) => boolean;
+    /**
+     * Show the list in the page instead of a popup: it's always open, and selecting keeps it so.
+     * Render the search input and `Content` without a trigger or `Portal`.
+     */
+    inline?: boolean;
+    /** Lay options out in rows and columns: the list becomes a `grid`, and all four arrow keys move through it. Wrap options in `Row`. */
+    grid?: boolean;
+    /** With `grid`: how many options a row holds. Needed when `virtualized`; otherwise the rows are read from the `Row` parts. */
+    columns?: number;
     /** Called after the open or close animations finish (at once when there are none). */
     onOpenChangeComplete?: (open: boolean) => void;
     /** Ref with `close()`, to close the popup from code (reason `'imperative-action'`). */
@@ -116,7 +155,7 @@ export type ComboboxPrimitiveRootProps = {
     /** Highlight options as the pointer moves over them. Defaults to true. */
     highlightItemOnHover?: boolean;
     /** Called when the highlighted option changes, with its value (or `undefined`) and index. */
-    onItemHighlighted?: (value: string | undefined, details: { index: number | null }) => void;
+    onItemHighlighted?: (value: any, details: { index: number | null }) => void;
     /** Arrow keys wrap from the last option to the first and back. */
     loop?: boolean;
     /**
@@ -135,6 +174,7 @@ export type ComboboxPrimitiveRootProps = {
 };
 
 const EMPTY_VALUES: string[] = [];
+const EMPTY_INDICES: number[] = [];
 
 function getPlacement(side: Side, align: Align): Placement {
     return align === 'center' ? side : `${side}-${align}` as Placement;
@@ -150,6 +190,9 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     name,
     defaultValue,
     onValueChange,
+    itemToStringLabel,
+    itemToStringValue,
+    isItemEqualToValue,
     multiple = false,
     onClickOutside = () => {},
     align = 'start',
@@ -180,6 +223,11 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     onInputValueChange,
     alignItemWithTrigger = false,
     items,
+    virtualized = false,
+    isItemDisabled,
+    inline = false,
+    grid = false,
+    columns,
     onOpenChangeComplete,
     modal = false,
     anchor,
@@ -212,36 +260,93 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     const isOpenRef = React.useRef(Boolean(isOpenState));
     isOpenRef.current = Boolean(isOpenState);
     const setIsOpen = React.useCallback((nextOpenOrUpdater: boolean | ((previous: boolean) => boolean), reason: OpenChangeReason = 'none', event?: Event) => {
+        if (inline) return false;
         const nextOpen = typeof nextOpenOrUpdater === 'function' ? nextOpenOrUpdater(isOpenRef.current) : nextOpenOrUpdater;
         const details = createOpenChangeDetails(reason, event);
         callOpenChange(onOpenChangeRef.current, nextOpen, details);
         if (details.isCanceled) return false;
         setOpenState(nextOpen);
         return true;
-    }, [setOpenState]);
+    }, [setOpenState, inline]);
     usePopupActions(actionsRef, () => setIsOpen(false, 'imperative-action'));
 
-    const isOpen = Boolean(isOpenState) && !disabled && !readOnly;
+    // An inline list is always open.
+    const isOpen = inline || (Boolean(isOpenState) && !disabled && !readOnly);
     const idPrefix = React.useId();
-    useRegisterDocumentOverlayOpen(isOpen);
+    useRegisterDocumentOverlayOpen(isOpen && !inline);
+    // Everything below works on string keys; values cross over only here and in callbacks.
+    const itemValues = useItemValues({ itemToStringLabel, itemToStringValue, isItemEqualToValue });
+    const { keyOf, valueOf } = itemValues;
+    const toKeys = (values: unknown) => (Array.isArray(values) ? values.map(keyOf) : EMPTY_VALUES);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyOf never changes
+    const controlledKeys = React.useMemo(() => (multiple && value !== undefined ? toKeys(value) : undefined), [multiple, value]);
+    const defaultKeysRef = React.useRef(multiple ? toKeys(defaultValue) : keyOf(defaultValue));
+
+    // With values that aren't strings, "nothing selected" is null rather than ''.
+    const emptyValueRef = React.useRef<'' | null>('');
+    const isStringValue = (entry: unknown) => entry === undefined || typeof entry === 'string';
+    if (!multiple && !(isStringValue(value) && isStringValue(defaultValue))) emptyValueRef.current = null;
+    // Stable callbacks: `handleSelect` depends on them, and a new one re-renders every option.
+    const onValueChangeRef = React.useRef(onValueChange as ((value: unknown, details: ValueChangeDetails) => void) | undefined);
+    onValueChangeRef.current = onValueChange as typeof onValueChangeRef.current;
+    const reportValue = React.useCallback((key: string, details: ValueChangeDetails) => {
+        const next = key === '' ? emptyValueRef.current : valueOf(key);
+        if (typeof next !== 'string') emptyValueRef.current = null;
+        callWithDetails(onValueChangeRef.current, next, details);
+    }, [valueOf]);
+    const reportValues = React.useCallback((keys: string[], details: ValueChangeDetails) => {
+        callWithDetails(onValueChangeRef.current, keys.map(valueOf), details);
+    }, [valueOf]);
+
     // Both states always exist (hooks can't be conditional); `multiple` picks one.
     const [singleValue, setSingleValue] = useControllableState<string>(
-        multiple ? undefined : value as string | undefined,
-        multiple ? '' : (defaultValue as string | undefined) ?? '',
-        multiple ? undefined : onValueChange as ((value: string) => void) | undefined
+        multiple || value === undefined ? undefined : keyOf(value),
+        multiple ? '' : defaultKeysRef.current as string,
+        multiple || !onValueChange ? undefined : reportValue
     );
     const [multipleValue, setMultipleValue] = useControllableState<string[]>(
-        multiple ? value as string[] | undefined : undefined,
-        multiple ? (defaultValue as string[] | undefined) ?? EMPTY_VALUES : EMPTY_VALUES,
-        multiple ? onValueChange as ((value: string[]) => void) | undefined : undefined
+        controlledKeys,
+        multiple ? defaultKeysRef.current as string[] : EMPTY_VALUES,
+        multiple && onValueChange ? reportValues : undefined
     );
     const selectedValues = multiple ? multipleValue ?? EMPTY_VALUES : EMPTY_VALUES;
     // Single-value code paths (label lookup, scroll-into-view) follow the latest pick.
     const selectedValue = multiple ? selectedValues[selectedValues.length - 1] ?? '' : singleValue;
     const setSelectedValue = setSingleValue;
+    const [searchState, setSearchState] = useControllableState<string>(inputValue, defaultInputValue, onInputValueChange);
+    const search = searchState ?? '';
+
+    const filterRef = React.useRef(filter);
+    filterRef.current = filter;
+    const defaultFilter = React.useMemo(() => createFilter({ locale }).contains, [locale]);
+
+    // The options as data. When virtualized, everything below reads them from here instead of from
+    // the rendered options, which are only the few in view.
+    const listItems = useListItems({
+        items,
+        itemValues,
+        isItemDisabled,
+        search,
+        matches: filter === null ? null : filter ?? defaultFilter,
+        limit,
+        selectedKeys: multiple ? selectedValues : singleValue ? [singleValue] : EMPTY_VALUES
+    });
+    const virtualItems = virtualized ? listItems : null;
+    const isMissingItems = virtualized && !listItems;
+    React.useEffect(() => {
+        if (isMissingItems) console.error('A virtualized list needs `items`: an array of its options.');
+    }, [isMissingItems]);
+
+    /** A label known without the item being mounted: the value's own, one from `items`, or the item's text in the element tree. */
+    const findStaticLabel = (key: string) => (virtualItems
+        ? virtualItems.labelByKey.get(key) ?? itemValues.labelOf(key)
+        : findUnmountedLabel(key));
+    const findUnmountedLabel = (key: string) => itemValues.labelOf(key)
+        ?? labelFromItems(items, key, keyOf)
+        ?? findItemLabel(children, (entry) => keyOf(entry) === key);
     // Resolve the label from the element tree so the trigger shows it before the list ever mounts.
     const [selectedLabel, setSelectedLabel] = React.useState(() => (
-        selectedValue ? labelFromItems(items, selectedValue) ?? findItemLabel(children, selectedValue) ?? selectedValue : selectedValue
+        selectedValue ? findStaticLabel(selectedValue) ?? selectedValue : selectedValue
     ));
 
     const selectedItemRef = React.useRef<any>(null);
@@ -262,20 +367,20 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     }, [activeIndexStore, activeIndex]);
     const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
     const [hasSearch, setHasSearch] = React.useState(false);
-    const [searchState, setSearchState] = useControllableState<string>(inputValue, defaultInputValue, onInputValueChange);
-    const search = searchState ?? '';
     // Stable identity: the search part resets the text from an effect keyed on this setter.
     const setSearchStateRef = React.useRef(setSearchState);
     setSearchStateRef.current = setSearchState;
-    const setSearch = React.useCallback((next: string) => setSearchStateRef.current(next), []);
+    const setSearch = React.useCallback((next: string, details?: ValueChangeDetails) => {
+        pointerIndexRef.current = null;
+        return setSearchStateRef.current(next, details);
+    }, []);
     // An autocomplete input is the anchor itself: focus stays in it and clicks don't toggle.
     const [referenceIsInput, setReferenceIsInput] = React.useState(false);
     const [labelsVersion, bumpLabelsVersion] = React.useReducer((current) => current + 1, 0);
 
-    const filterRef = React.useRef(filter);
-    filterRef.current = filter;
-    const defaultFilter = React.useMemo(() => createFilter({ locale }).contains, [locale]);
     const hiddenIndices = React.useMemo(() => {
+        // Filtered as data already: every position in the list is an option that matches.
+        if (virtualized) return EMPTY_INDICES;
         const matches = filterRef.current === null ? () => true : (filterRef.current ?? defaultFilter);
         const filtered: number[] = [];
         let shown = 0;
@@ -289,12 +394,32 @@ const ComboboxPrimitiveRoot = React.forwardRef<
             }
         }
         return filtered;
-    }, [search, labelsVersion, defaultFilter, limit]);
+    }, [search, labelsVersion, defaultFilter, limit, virtualized]);
 
     const totalDisabledIndices = React.useMemo(() => {
         const set = new Set([...disabledIndices, ...hiddenIndices]);
         return Array.from(set).sort((a, b) => a - b);
     }, [disabledIndices, hiddenIndices]);
+    const isUnavailable = React.useCallback((index: number) => (
+        Boolean(virtualItems?.isDisabled(index)) || totalDisabledIndices.includes(index)
+    ), [virtualItems, totalDisabledIndices]);
+    const getFirstAvailableIndex = React.useCallback(() => {
+        if (virtualItems) return virtualItems.firstEnabled;
+        const unavailable = new Set(totalDisabledIndices);
+        const index = elementsRef.current.findIndex((element, position) => element != null && !unavailable.has(position));
+        return index === -1 ? null : index;
+    }, [virtualItems, totalDisabledIndices]);
+
+    // Bumped when a virtualized option mounts or unmounts, for whoever points at the highlighted one.
+    const [mountedItemsStore] = React.useState(createActiveIndexStore);
+    // The lists that navigation, typeahead and selection read cover options that aren't rendered.
+    useLayoutEffect(() => {
+        if (!virtualItems) return;
+        labelsRef.current = virtualItems.labels;
+        displayLabelsRef.current = virtualItems.labels;
+        valuesRef.current = virtualItems.keys;
+        elementsRef.current.length = virtualItems.count;
+    }, [virtualItems]);
 
     // Detect a parent <form> after mount; reading `rootRef.current` during render is always null on
     // the first pass and would leave the hidden form control unrendered until some unrelated update.
@@ -304,12 +429,20 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     }, []);
     const nativeSelectRef = React.useRef<HTMLSelectElement>(null);
     const mergedSelectRef = Floater.useMergeRefs([nativeSelectRef, inputRef]);
-    const defaultValueRef = React.useRef(defaultValue);
     // Return to the default value when the owning form resets, like the native select it mirrors.
+    const [resetCount, countReset] = React.useReducer((count: number) => count + 1, 0);
     useFormReset(() => nativeSelectRef.current?.form, () => {
-        if (multiple) setMultipleValue((defaultValueRef.current as string[] | undefined) ?? EMPTY_VALUES);
-        else setSelectedValue((defaultValueRef.current as string | undefined) ?? '');
+        countReset();
+        if (multiple) setMultipleValue(defaultKeysRef.current as string[], createValueChangeDetails('form-reset'));
+        else setSelectedValue(defaultKeysRef.current as string, createValueChangeDetails('form-reset'));
     }, [isFormChild, name, setSelectedValue, setMultipleValue, multiple]);
+    // The browser reset the select itself. When the change was cancelled, put it back.
+    useLayoutEffect(() => {
+        if (!resetCount || !nativeSelectRef.current) return;
+        const selected = multiple ? selectedValues : [selectedValue];
+        Array.from(nativeSelectRef.current.options).forEach((option) => { option.selected = selected.includes(option.value); });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only after a reset
+    }, [resetCount]);
 
     // Positioning may be set on Content too (like Popover and Tooltip); there it wins over the Root's.
     const [contentPlacement, setContentPlacement] = React.useState<ComboboxContentPlacement | null>(null);
@@ -335,10 +468,12 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     // With alignItemWithTrigger: the selected option's centre, measured from the list's top
     // edge once on open. Positioning then puts that point on the trigger's centre.
     const alignedItemCenterRef = React.useRef<number | null>(null);
-    const itemAligned = alignItemWithTrigger && !multiple && !referenceIsInput && Boolean(selectedValue);
+    const itemAligned = alignItemWithTrigger && !virtualized && !inline && !multiple && !referenceIsInput && Boolean(selectedValue);
 
     const collisionKey = collisionAvoidance ? `${collisionAvoidance.side}|${collisionAvoidance.align}|${collisionAvoidance.fallbackAxisSide}` : '';
     const middleware = React.useMemo(() => {
+        // Part of the page, not positioned against anything.
+        if (inline) return [];
         if (itemAligned) {
             // The list overlaps the trigger, so there's no side to offset from or flip to;
             // shift keeps it inside the viewport.
@@ -433,7 +568,8 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         itemAligned,
         collisionPadding,
         collisionKey,
-        resolvedPlacement
+        resolvedPlacement,
+        inline
     ]);
 
     const {
@@ -465,7 +601,7 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         },
         placement: resolvedPlacement,
         strategy: positionMethod ?? positioningStrategy,
-        whileElementsMounted: (reference, floating, updatePosition) => (disableAnchorTracking
+        whileElementsMounted: inline ? undefined : (reference, floating, updatePosition) => (disableAnchorTracking
             ? anchorTracking(true)(reference, floating, updatePosition)
             : Floater.autoUpdate(
                 reference,
@@ -474,13 +610,13 @@ const ComboboxPrimitiveRoot = React.forwardRef<
                 { animationFrame: updatePositionStrategy === 'always' }
             ))
     });
-    useFloatingAnchor(useStableAnchor(anchor), refs.setPositionReference, isOpen);
+    useFloatingAnchor(useStableAnchor(anchor), refs.setPositionReference, isOpen && !inline);
 
     useLayoutEffect(() => {
-        if (isPositioned) {
+        if (isPositioned && !inline) {
             onPlaced?.();
         }
-    }, [isPositioned, onPlaced]);
+    }, [isPositioned, onPlaced, inline]);
 
     // On open, centre the selected option in the list and remember where its centre sits,
     // so the positioning above can put it on the trigger.
@@ -504,15 +640,16 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         update();
     }, [isOpen, itemAligned, selectedValue, refs, update, labelsVersion]);
 
-    const click = Floater.useClick(floatingContext, { enabled: !referenceIsInput });
-    const dismiss = Floater.useDismiss(floatingContext);
+    const click = Floater.useClick(floatingContext, { enabled: !referenceIsInput && !inline });
+    const dismiss = Floater.useDismiss(floatingContext, { enabled: !inline });
     const role = Floater.useRole(floatingContext, {
-        role: 'listbox'
+        role: grid ? 'grid' : 'listbox'
     });
 
     function handleTypeaheadMatch(index: number | null) {
-        if (index === null || totalDisabledIndices.includes(index)) return;
+        if (index === null || isUnavailable(index)) return;
         if (isOpen) {
+            pointerIndexRef.current = null;
             setActiveIndex(index);
         } else if (!multiple && !readOnly) {
             // Typing on a closed multi-select would toggle values unseen, so it only selects for single.
@@ -521,102 +658,174 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     }
 
     const handleSelect = React.useCallback(
-        (index: number | null) => {
-            if (index === null || totalDisabledIndices.includes(index)) return;
+        (index: number | null, event?: Event) => {
+            if (index === null || isUnavailable(index) || disabled || readOnly) return;
+            const details = createValueChangeDetails('item-press', event);
             if (multiple) {
                 // Toggle and stay open so several values can be picked in a row.
                 const item = elementsRef.current[index];
                 const value = item?.getAttribute('data-value') || valuesRef.current[index];
                 if (!value) return;
-                const label = item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
+                const label = itemValues.labelOf(value) || item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
                 if (label) displayLabelsByValueRef.current[value] = label;
                 setSelectedIndex(index);
                 setMultipleValue((current) => {
                     const values = current ?? EMPTY_VALUES;
                     return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
-                });
+                }, details);
                 return;
             }
-            setSelectedIndex(index);
-            setIsOpen(false, 'item-press');
-            focusFinal(finalFocusRef.current, refs.reference.current as HTMLElement | null);
-            if (index !== null) {
-                const item = elementsRef.current[index];
-                const value = item?.getAttribute('data-value') || valuesRef.current[index];
-                const label = item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
-                if (value) {
-                    setSelectedValue(value);
-                    if (label) {
-                        displayLabelsByValueRef.current[value] = label;
-                    }
-                }
-                if (label) {
-                    setSelectedLabel(label);
-                }
+            if (!inline) {
+                setIsOpen(false, 'item-press', event);
+                focusFinal(finalFocusRef.current, refs.reference.current as HTMLElement | null);
             }
+            const item = elementsRef.current[index];
+            const value = item?.getAttribute('data-value') || valuesRef.current[index];
+            const label = (value && itemValues.labelOf(value)) || item?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index];
+            if (value) {
+                // Cancelled: the trigger keeps showing the option it had.
+                if (!setSelectedValue(value, details)) return;
+                if (label) displayLabelsByValueRef.current[value] = label;
+            }
+            setSelectedIndex(index);
+            if (label) setSelectedLabel(label);
         },
-        [totalDisabledIndices, refs, setSelectedValue, setIsOpen, multiple, setMultipleValue]
+        [isUnavailable, disabled, readOnly, inline, refs, setSelectedValue, setIsOpen, multiple, setMultipleValue, itemValues]
     );
+
+    // A new object for the same option can bring a new label.
+    const valueLabel = itemValues.labelOf(selectedValue);
+    const valueLabels = selectedValues.map((entry) => itemValues.labelOf(entry)).join('\n');
 
     // Labels for every selected value, for the trigger and chips.
     const selectedLabels = React.useMemo(() => selectedValues.map((entry) => {
+        if (virtualItems) return findStaticLabel(entry) || displayLabelsByValueRef.current[entry] || entry;
         const index = valuesRef.current.findIndex((itemValue) => itemValue === entry);
-        return (index !== -1 ? elementsRef.current[index]?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index] : null)
+        return itemValues.labelOf(entry)
+            || (index !== -1 ? elementsRef.current[index]?.getAttribute('data-label') || displayLabelsRef.current[index] || labelsRef.current[index] : null)
             || displayLabelsByValueRef.current[entry]
-            || labelFromItems(items, entry)
-            || findItemLabel(children, entry)
+            || findStaticLabel(entry)
             || entry;
-    }), [selectedValues, labelsVersion, children, items]);
+    }), [selectedValues, valueLabels, labelsVersion, virtualItems ? null : children, items]);
 
-    const removeValue = React.useCallback((entry: string) => {
-        setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry));
-    }, [setMultipleValue]);
+    const removeValue = React.useCallback((entry: string, event?: Event) => {
+        if (disabled || readOnly) return false;
+        return setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry), createValueChangeDetails('chip-remove-press', event));
+    }, [setMultipleValue, disabled, readOnly]);
 
     useLayoutEffect(() => {
+        if (virtualItems) {
+            const label = findStaticLabel(selectedValue) || displayLabelsByValueRef.current[selectedValue] || selectedValue;
+            if (selectedValue) displayLabelsByValueRef.current[selectedValue] = label;
+            setSelectedLabel(label);
+            return;
+        }
         const valueIndex = valuesRef.current.findIndex(itemValue => itemValue === selectedValue);
 
         if (valueIndex === -1) {
             setSelectedIndex(null);
             setSelectedLabel(
                 displayLabelsByValueRef.current[selectedValue]
-                || (selectedValue ? labelFromItems(items, selectedValue) ?? findItemLabel(children, selectedValue) : null)
+                || (selectedValue ? findStaticLabel(selectedValue) : null)
                 || selectedValue
             );
             return;
         }
 
         setSelectedIndex(valueIndex);
-        const label = elementsRef.current[valueIndex]?.getAttribute('data-label') || displayLabelsRef.current[valueIndex] || labelsRef.current[valueIndex] || selectedValue;
+        const label = itemValues.labelOf(selectedValue) || elementsRef.current[valueIndex]?.getAttribute('data-label') || displayLabelsRef.current[valueIndex] || labelsRef.current[valueIndex] || selectedValue;
         displayLabelsByValueRef.current[selectedValue] = label;
         setSelectedLabel(label);
-    }, [labelsVersion, selectedValue, children, items]);
+    }, [labelsVersion, selectedValue, valueLabel, virtualItems ? null : children, items]);
 
+    // When virtualized, the selected option's position moves as the list is filtered. Navigation
+    // starts from it on open and would jump back to it each time it moved, so it's held while open.
+    const virtualSelectedIndex = virtualItems ? virtualItems.indexByKey.get(selectedValue) ?? null : null;
+    const heldSelectedIndexRef = React.useRef<number | null>(virtualSelectedIndex);
+    if (!isOpen) heldSelectedIndexRef.current = virtualSelectedIndex;
+    const navigationSelectedIndex = virtualItems ? heldSelectedIndexRef.current : selectedIndex;
+
+    // The option the pointer highlighted last, which must not scroll under it.
+    const pointerIndexRef = React.useRef<number | null>(null);
+    const isPointerMoveRef = React.useRef(false);
+    if (!isOpen) pointerIndexRef.current = null;
     const onItemHighlightedRef = React.useRef(onItemHighlighted);
     onItemHighlightedRef.current = onItemHighlighted;
     const handleNavigate = React.useCallback((index: number | null) => {
+        pointerIndexRef.current = isPointerMoveRef.current ? index : null;
         setActiveIndex(index);
         const highlighted = index == null
             ? undefined
             : valuesRef.current[index] ?? elementsRef.current[index]?.getAttribute('data-value') ?? undefined;
-        onItemHighlightedRef.current?.(highlighted, { index });
-    }, []);
+        onItemHighlightedRef.current?.(highlighted === undefined ? undefined : valueOf(highlighted), { index });
+    }, [valueOf]);
+
+    // The highlighted option keeps focus only while it's rendered, and an inline list without a
+    // search input is a single tab stop; both keep focus in one place and point at the option.
+    const usesVirtualFocus = hasSearch || virtualized || inline;
 
     const listNav = Floater.useListNavigation(floatingContext, {
         listRef: elementsRef,
         activeIndex,
-        selectedIndex,
+        selectedIndex: navigationSelectedIndex,
         onNavigate: handleNavigate,
         loop,
         focusItemOnHover: highlightItemOnHover,
-        virtual: hasSearch, // Enable virtual navigation only when search is present
+        virtual: usesVirtualFocus,
         virtualItemRef,
-        disabledIndices: totalDisabledIndices
+        // An inline list is open from the start; highlighting its selected option would scroll the page.
+        focusItemOnOpen: inline ? false : 'auto',
+        disabledIndices: virtualItems ? isUnavailable : totalDisabledIndices
     });
+
+    // Rows as rendered (or by `columns`), without options that are filtered out or disabled.
+    const rowIdsRef = React.useRef<(string | undefined)[]>([]);
+    const getGridRows = () => {
+        const rows: GridCell[][] = [];
+        const count = virtualItems ? virtualItems.count : elementsRef.current.length;
+        const hidden = new Set(hiddenIndices);
+        let shown = 0;
+        let column = 0;
+        let previousRow: string | number | undefined;
+        for (let index = 0; index < count; index++) {
+            if (hidden.has(index) || (!virtualItems && !elementsRef.current[index])) continue;
+            const row = columns ? Math.floor(shown / columns) : rowIdsRef.current[index];
+            shown += 1;
+            if (row === undefined || row !== previousRow) {
+                rows.push([]);
+                column = 0;
+            }
+            previousRow = row;
+            if (!isUnavailable(index)) rows[rows.length - 1].push({ index, column });
+            column += 1;
+        }
+        return rows.filter((row) => row.length > 0);
+    };
+    const gridKeyDownRef = React.useRef<(event: React.KeyboardEvent) => boolean>(() => false);
+    gridKeyDownRef.current = (event) => {
+        if (!grid || !isOpen || event.defaultPrevented || event.nativeEvent.isComposing) return false;
+        if (event.shiftKey || event.altKey || event.metaKey) return false;
+        const isBoundaryKey = event.key === 'Home' || event.key === 'End';
+        if (event.ctrlKey && !isBoundaryKey) return false;
+        // Keys that would move the caret of a text input that anchors the list stay with it.
+        if (isBoundaryKey && referenceIsInput) return false;
+        const isHorizontalKey = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+        if (isHorizontalKey && hasSearch && activeIndex === null) return false;
+        const next = getGridIndex({ key: event.key, ctrlKey: event.ctrlKey, rtl: dir === 'rtl', loop, current: activeIndex, rows: getGridRows() });
+        if (next === null) return false;
+        event.preventDefault();
+        // The popup around the input runs Floating UI's one-dimensional navigation for the same key.
+        event.stopPropagation();
+        handleNavigate(next);
+        elementsRef.current[next]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        return true;
+    };
+    const handleGridKeyDown = React.useCallback((event: React.KeyboardEvent) => gridKeyDownRef.current(event), []);
 
     const typeahead = Floater.useTypeahead(floatingContext, {
         listRef: labelsRef,
         activeIndex,
-        selectedIndex,
+        selectedIndex: virtualItems ? virtualSelectedIndex : selectedIndex,
         enabled: !hasSearch,
         onMatch: handleTypeaheadMatch,
         onTypingChange(isTyping) {
@@ -634,18 +843,30 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     ]);
 
     const transition = useTransitionStatus(isOpen, () => refs.floating.current, onOpenChangeComplete);
-    const clearValue = React.useCallback(() => {
-        if (multiple) setMultipleValue(EMPTY_VALUES);
-        setSelectedValue('');
-        setSearch('');
+    const clearValue = React.useCallback((event?: Event) => {
+        const details = () => createValueChangeDetails('clear-press', event);
+        if (multiple) setMultipleValue(EMPTY_VALUES, details());
+        setSelectedValue('', details());
+        setSearch('', details());
         (refs.reference.current as HTMLElement | null)?.focus();
     }, [setSelectedValue, setSearch, refs, multiple, setMultipleValue]);
 
     const values = React.useMemo(() => ({
+        itemValues,
         setContentPlacement,
         transitionMounted: transition.mounted,
         transitionStatus: transition.status,
         isOpen,
+        inline,
+        grid,
+        columns,
+        virtualItems,
+        usesVirtualFocus,
+        mountedItemsStore,
+        pointerIndexRef,
+        handleGridKeyDown,
+        getFirstAvailableIndex,
+        handleNavigate,
         setIsOpen,
         handleSelect,
         floatingContext,
@@ -694,6 +915,15 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         finalFocus
     }), [
         isOpen,
+        inline,
+        grid,
+        columns,
+        virtualItems,
+        usesVirtualFocus,
+        mountedItemsStore,
+        handleGridKeyDown,
+        getFirstAvailableIndex,
+        handleNavigate,
         handleSelect,
         floatingContext,
         refs,
@@ -731,7 +961,16 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         finalFocus
     ]);
 
-    const itemValues = React.useMemo(() => ({
+    const itemContext = React.useMemo(() => ({
+        virtualItems,
+        elementsRef,
+        mountedItemsStore,
+        isPointerMoveRef,
+        rowIdsRef,
+        grid,
+        columns,
+        usesVirtualFocus,
+        itemValues,
         handleSelect,
         isTypingRef,
         getItemProps,
@@ -752,6 +991,12 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         multiple,
         selectedValues
     }), [
+        virtualItems,
+        mountedItemsStore,
+        grid,
+        columns,
+        usesVirtualFocus,
+        itemValues,
         handleSelect,
         getItemProps,
         activeIndexStore,
@@ -770,7 +1015,8 @@ const ComboboxPrimitiveRoot = React.forwardRef<
 
     return (
         <ComboboxPrimitiveContext.Provider value={values}>
-        <ComboboxItemContext.Provider value={itemValues}>
+        <ComboboxItemContext.Provider value={itemContext}>
+        <ComboboxFilteredItemsContext.Provider value={listItems}>
             <Primitive.div
                 {...props}
                 className={className}
@@ -817,6 +1063,7 @@ const ComboboxPrimitiveRoot = React.forwardRef<
                     )
                 }
             </Primitive.div>
+        </ComboboxFilteredItemsContext.Provider>
         </ComboboxItemContext.Provider>
         </ComboboxPrimitiveContext.Provider>
     );

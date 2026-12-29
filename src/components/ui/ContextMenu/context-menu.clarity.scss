@@ -289,3 +289,33 @@
         opacity: 0;
     }
 }
+
+.rad-ui-context-menu-search {
+    flex-shrink: 0;
+    width: 100%;
+    margin-bottom: var(--rad-ui-density-gap-sm);
+    padding: var(--rad-ui-control-padding-y-md) var(--rad-ui-control-padding-x-md);
+    box-sizing: border-box;
+    border-radius: var(--rad-ui-control-radius-sm);
+    border: var(--rad-ui-border-width-default) solid var(--rad-ui-border-soft);
+    background-color: transparent;
+    color: var(--rad-ui-text-primary);
+    font-size: var(--rad-ui-component-font-size-sm);
+    outline: none;
+
+    &:focus {
+        border-color: var(--rad-ui-color-accent-500);
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+}
+
+.rad-ui-context-menu-empty {
+    padding: var(--rad-ui-control-padding-y-md) var(--rad-ui-control-padding-x-md);
+    color: var(--rad-ui-text-muted);
+    font-size: var(--rad-ui-component-font-size-sm);
+}
+
+// Dividers between items that the search has hidden would pile up.
+[data-filtering] > .rad-ui-context-menu-separator {
+    display: none;
+}

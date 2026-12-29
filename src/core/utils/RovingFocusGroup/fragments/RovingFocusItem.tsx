@@ -1,12 +1,14 @@
-import React, { forwardRef, useContext, useEffect, useId, useRef } from 'react';
+import React, { forwardRef, useContext, useId, useRef } from 'react';
 
 import ButtonPrimitive from '~/core/primitives/Button';
 import Primitive from '~/core/primitives/Primitive';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 
 import { RovingFocusGroupContext } from '../context/RovingFocusGroupContext';
+import { isItemDisabled } from '../isItemDisabled';
 import { RovingFocusRootContext } from '../context/RovingFocusRootContext';
 
 /**
@@ -59,7 +61,7 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
     const autoId = useId();
     const registrationId = domId ?? autoId;
     const itemRef = useRef<HTMLButtonElement>(null);
-    const { focusedItemId, setFocusedItemId, addFocusItem, focusItems, itemRefs, registerItemRef, unregisterItemRef } = useContext(RovingFocusGroupContext);
+    const { focusedItemId, setFocusedItemId, addFocusItem, itemRefs, registerItemRef, unregisterItemRef, getOrderedItems, syncTabStop } = useContext(RovingFocusGroupContext);
     const { orientation, loop, disableTabIndexing, dir } = useContext(RovingFocusRootContext);
     
     // Check if the child element is disabled
@@ -80,7 +82,7 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
     const tabIndex = disableTabIndexing ? 0 : !isDisabled && isSelected ? 0 : -1;
 
     // Register this item with the parent group on mount only
-    useEffect(() => {
+    useLayoutEffect(() => {
         registerItemRef(registrationId, itemRef);
         addFocusItem(registrationId);
         
@@ -89,6 +91,15 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [registrationId]);
+
+    // An item disabled while it is the tab stop hands it to an enabled one, and the first item
+    // enabled in a disabled group takes it.
+    const wasUnavailableRef = useRef(false);
+    useLayoutEffect(() => {
+        const unavailable = !itemRef.current || isItemDisabled(itemRef.current);
+        if (unavailable !== wasUnavailableRef.current) syncTabStop();
+        wasUnavailableRef.current = unavailable;
+    });
 
     /**
      * Focuses an item by its ID using the ref registry
@@ -104,104 +115,43 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
     };
 
     /**
-     * Finds the next enabled item index from a starting position
-     * @param startIndex - Index to start searching from
-     * @param step - direction to move (-1 for previous, 1 for next)
-     * @returns Index of the next enabled item, or -1 if none found
+     * Focuses the nearest enabled item after a position, wrapping round when `loop` is on.
+     * Does nothing when there is none.
+     * @param startIndex - Position to start from (not itself a candidate); defaults to this item
+     * @param step - Direction to move (-1 for previous, 1 for next)
      */
-    const findEnabledItemIndex = (startIndex: number, step: number): number => {
-        let currentIndex = startIndex;
-
-        // Loop at most once through all items to avoid infinite loops
-        for (let i = 0; i < focusItems.length; i++) {
-            currentIndex = currentIndex + step;
-
-            // Handle wrapping when loop is enabled
-            if (loop) {
-                if (currentIndex < 0) currentIndex = focusItems.length - 1;
-                if (currentIndex >= focusItems.length) currentIndex = 0;
-            } else {
-                // Stop if we've reached the end
-                if (currentIndex < 0 || currentIndex >= focusItems.length) {
-                    return -1;
-                }
+    const focusFrom = (step: 1 | -1, startIndex?: number) => {
+        const ids = getOrderedItems();
+        let index = startIndex ?? ids.indexOf(registrationId);
+        for (let i = 0; i < ids.length; i++) {
+            index += step;
+            if (index < 0 || index >= ids.length) {
+                if (!loop) return;
+                index = (index + ids.length) % ids.length;
             }
-
-            // Check if this item is enabled by getting the ref and checking disabled state
-            const itemId = focusItems[currentIndex];
-            const itemRef = itemRefs.get(itemId);
-            if (!itemRef?.current) continue;
-
-            // Check the data attribute that we set to indicate if child is disabled
-            const childIsDisabled = itemRef.current.getAttribute('data-child-disabled') === 'true';
-
-            if (!childIsDisabled) {
-                return currentIndex;
-            }
-        }
-
-        return -1; // No enabled items found
-    };
-
-    /**
-     * Focuses the previous enabled item in the group
-     * If at the first item and loop=true, will focus the last enabled item
-     */
-    const focusPreviousItem = () => {
-        const currentIndex = focusItems.indexOf(registrationId);
-        const previousEnabledIndex = findEnabledItemIndex(currentIndex, -1);
-
-        if (previousEnabledIndex !== -1) {
-            focusItemWithId(focusItems[previousEnabledIndex]);
-        }
-    };
-
-    /**
-     * Focuses the next enabled item in the group
-     * If at the last item and loop=true, will focus the first enabled item
-     */
-    const focusNextItem = () => {
-        const currentIndex = focusItems.indexOf(registrationId);
-        const nextEnabledIndex = findEnabledItemIndex(currentIndex, 1);
-
-        if (nextEnabledIndex !== -1) {
-            focusItemWithId(focusItems[nextEnabledIndex]);
-        }
-    };
-
-    /**
-     * Focuses the first enabled item in the group
-     */
-    const focusFirstItem = () => {
-        if (focusItems.length > 0) {
-            // Find first enabled item
-            const firstEnabledIndex = findEnabledItemIndex(-1, 1);
-            if (firstEnabledIndex !== -1) {
-                focusItemWithId(focusItems[firstEnabledIndex]);
+            const node = itemRefs.get(ids[index])?.current;
+            if (node && !isItemDisabled(node)) {
+                focusItemWithId(ids[index]);
+                return;
             }
         }
     };
 
-    /**
-     * Focuses the last enabled item in the group
-     */
-    const focusLastItem = () => {
-        if (focusItems.length > 0) {
-            // Find last enabled item
-            const lastEnabledIndex = findEnabledItemIndex(focusItems.length, -1);
-            if (lastEnabledIndex !== -1) {
-                focusItemWithId(focusItems[lastEnabledIndex]);
-            }
-        }
-    };
+    const focusPreviousItem = () => focusFrom(-1);
+    const focusNextItem = () => focusFrom(1);
+    const focusFirstItem = () => focusFrom(1, -1);
+    const focusLastItem = () => focusFrom(-1, getOrderedItems().length);
 
     /**
      * Handles keyboard navigation between items
-     * Prevents default scrolling behavior for arrow keys
+     * Prevents the default only for keys that move focus, so the other arrow keys still scroll the page
      */
     const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
         // Don't handle navigation if this item has a disabled child
         if (isDisabled) return;
+
+        // With a modifier these are the browser's: Alt+ArrowLeft goes back, Shift+arrows select text.
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
         // In a text field, arrow keys, Home and End move the caret; only leave the
         // field with ArrowLeft/ArrowRight once the caret is at that edge.
@@ -215,48 +165,38 @@ const RovingFocusItem = forwardRef<HTMLButtonElement, RovingFocusItemProps>(({
             if (!leavingLeft && !leavingRight) return;
         }
 
-        // Always prevent default for arrow keys to stop scrolling
+        const movesVertically = orientation === 'vertical' || orientation === 'both';
+        const movesHorizontally = orientation === 'horizontal' || orientation === 'both';
+
         switch (event.key) {
         case KEYBOARD_KEYS.ARROW_UP:
+            if (!movesVertically) break;
             event.preventDefault();
-            if (orientation === 'vertical' || orientation === 'both') {
-                focusPreviousItem();
-            }
-            break;
-
-        case KEYBOARD_KEYS.ARROW_LEFT:
-            event.preventDefault();
-            if (handleLeftKeyDown) {
-                handleLeftKeyDown();
-            }
-            if (orientation === 'horizontal' || orientation === 'both') {
-                if (dir === 'rtl') {
-                    focusNextItem();
-                } else {
-                    focusPreviousItem();
-                }
-            }
+            focusPreviousItem();
             break;
 
         case KEYBOARD_KEYS.ARROW_DOWN:
+            if (!movesVertically) break;
             event.preventDefault();
-            if (orientation === 'vertical' || orientation === 'both') {
-                focusNextItem();
-            }
+            focusNextItem();
+            break;
+
+        case KEYBOARD_KEYS.ARROW_LEFT:
+            if (!movesHorizontally && !handleLeftKeyDown) break;
+            event.preventDefault();
+            handleLeftKeyDown?.();
+            if (!movesHorizontally) break;
+            if (dir === 'rtl') focusNextItem();
+            else focusPreviousItem();
             break;
 
         case KEYBOARD_KEYS.ARROW_RIGHT:
+            if (!movesHorizontally && !handleRightKeyDown) break;
             event.preventDefault();
-            if (handleRightKeyDown) {
-                handleRightKeyDown();
-            }
-            if (orientation === 'horizontal' || orientation === 'both') {
-                if (dir === 'rtl') {
-                    focusPreviousItem();
-                } else {
-                    focusNextItem();
-                }
-            }
+            handleRightKeyDown?.();
+            if (!movesHorizontally) break;
+            if (dir === 'rtl') focusPreviousItem();
+            else focusNextItem();
             break;
 
         case KEYBOARD_KEYS.HOME:

@@ -1,5 +1,6 @@
 import React from 'react';
-import { DateChangeDetails, createDateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
+import { createChangeDetails } from '~/core/utils/changeDetails';
+import { DateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
 import { DateUnit, dateLayout, expandYear, parseDateText, unitPlaceholders } from '~/core/utils/dates/dateLocale';
 import { ISODate, clampDate, daysInMonth, isISODate, makeDate, splitDate, todayISO } from '~/core/utils/dates/isoDate';
 import { DateFieldContextValue, DateFieldStatus, DateParts } from '../contexts/DateFieldContext';
@@ -102,7 +103,7 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
         const number = Number(digits);
         // Three digits are a year someone hasn't finished, and there's no telling which.
         const year = digits.length <= 2 ? expandYear(number, splitDate(today ?? todayISO()).year, min, max) : null;
-        setParts({ ...partsRef.current, year }, createDateChangeDetails('input-blur', event));
+        setParts({ ...partsRef.current, year }, createChangeDetails('input-blur', event));
     };
 
     const typeDigits: DateFieldContextValue['typeDigits'] = (unit, all, added, event) => {
@@ -121,7 +122,7 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
             // A leading zero. A segment full of them is no date.
             if (full) {
                 setTypingNow(null);
-                setParts({ ...partsRef.current, [unit]: null }, createDateChangeDetails('input-change', event));
+                setParts({ ...partsRef.current, [unit]: null }, createChangeDetails('input-change', event));
             } else setTypingNow({ unit, digits });
             return;
         }
@@ -129,7 +130,7 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
             setTypingNow({ unit, digits });
             return;
         }
-        if (!setParts({ ...partsRef.current, [unit]: number }, createDateChangeDetails('input-change', event))) {
+        if (!setParts({ ...partsRef.current, [unit]: number }, createChangeDetails('input-change', event))) {
             setTypingNow(null);
             return;
         }
@@ -140,14 +141,14 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
     const clearUnit: DateFieldContextValue['clearUnit'] = (unit, event) => {
         if (locked) return;
         setTypingNow(null);
-        if (partsRef.current[unit] !== null) setParts({ ...partsRef.current, [unit]: null }, createDateChangeDetails('input-clear', event));
+        if (partsRef.current[unit] !== null) setParts({ ...partsRef.current, [unit]: null }, createChangeDetails('input-clear', event));
     };
 
     /** Sets one unit and keeps the day inside the month: 31 January, one month up, is the end of February. */
     const setUnit = (unit: DateUnit, next: number, event: Event) => {
         const updated = { ...partsRef.current, [unit]: next };
         if (updated.day !== null && updated.month !== null) updated.day = Math.min(updated.day, daysInMonth(updated.year ?? 2024, updated.month));
-        setParts(updated, createDateChangeDetails('keyboard', event));
+        setParts(updated, createChangeDetails('keyboard', event));
     };
 
     const stepUnit: DateFieldContextValue['stepUnit'] = (unit, amount, event) => {
@@ -180,13 +181,13 @@ export const useDateSegments = ({ value, setValue, locale, min, max, today, plac
         const date = parseDateText(text, locale, splitDate(today ?? todayISO()).year, min, max);
         if (!date) return false;
         setTypingNow(null);
-        return setParts(splitDate(date), createDateChangeDetails('input-paste', event));
+        return setParts(splitDate(date), createChangeDetails('input-paste', event));
     };
 
     const clear: DateFieldContextValue['clear'] = (event) => {
         if (locked) return;
         setTypingNow(null);
-        setParts(NO_PARTS, createDateChangeDetails('clear-press', event));
+        setParts(NO_PARTS, createChangeDetails('clear-press', event));
     };
 
     return {

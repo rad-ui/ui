@@ -1,5 +1,5 @@
 'use client';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import TabsRootContext, { makeContentId, makeTriggerId } from '../context/TabsRootContext';
 import clsx from 'clsx';
@@ -19,7 +19,14 @@ const TabContent = React.forwardRef<React.ElementRef<'div'>, TabContentProps>(
         const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
         const context = useContext(TabsRootContext);
         if (!context) throw new Error('TabContent must be used within a TabRoot');
-        const { tabValue: activeValue, orientation, baseId, customTriggerIds } = context;
+        const { tabValue: activeValue, orientation, baseId, customTriggerIds, registerContentId } = context;
+
+        const { id: customId } = props;
+        useEffect(() => {
+            if (value === undefined || customId === undefined) return;
+            registerContentId?.(value, customId);
+            return () => registerContentId?.(value, undefined);
+        }, [value, customId, registerContentId]);
 
         const isActive = value !== undefined && activeValue === value;
         const shouldRender = forceMount || isActive;

@@ -13,11 +13,14 @@ export interface NavigationMenuItemProps extends React.ComponentPropsWithoutRef<
 }
 
 const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, NavigationMenuItemProps>(
-    ({ value, children, className, onMouseEnter, onMouseLeave, onBlur, ...props }, ref) => {
+    ({ value, children, className, onMouseEnter, onMouseLeave, onBlur, onKeyDown, ...props }, ref) => {
         const { isOpen, setIsOpen, rootClass, delay = 0, closeDelay = 150 } = React.useContext(NavigationMenuRootContext);
         const itemRef = React.useRef<HTMLDivElement>(null);
         const triggerRef = React.useRef<HTMLButtonElement>(null);
-        const contentId = React.useId();
+        const generatedContentId = React.useId();
+        // A panel with an `id` of its own, so the trigger points at it.
+        const [customContentId, setContentId] = React.useState<string | undefined>(undefined);
+        const contentId = customContentId ?? generatedContentId;
         const contentNodeRef = React.useRef<HTMLElement | null>(null);
         // The panel may be portaled into NavigationMenu.Viewport, outside this item's DOM.
         const containsNode = (node: Node) => !!itemRef.current?.contains(node) || !!contentNodeRef.current?.contains(node);
@@ -31,7 +34,8 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         const handleTrigger = (event?: React.MouseEvent<HTMLElement>) => {
             // `detail === 0` means the click came from the keyboard (Enter/Space), which always toggles.
             const isPointerClick = !!event && event.detail > 0;
-            if (itemOpen && openedByHoverRef.current && isPointerClick) {
+            // The ref, not `itemOpen`: on a tap the hover and the click arrive before a re-render.
+            if (openedByHoverRef.current && isPointerClick) {
                 openedByHoverRef.current = false;
                 return;
             }
@@ -169,6 +173,14 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
             };
         }, [itemOpen, setIsOpen]);
 
+        // With focus in the item, Escape is used up here, so a Dialog around the menu stays open.
+        const handleEscape = (event: React.KeyboardEvent<HTMLDivElement>) => {
+            if (event.key !== KEYBOARD_KEYS.ESCAPE || !itemOpen) return;
+            event.stopPropagation();
+            setIsOpen('');
+            triggerRef.current?.focus();
+        };
+
         // Close when keyboard focus moves to something outside the item (Tab past the last link,
         // arrowing to another trigger). A null relatedTarget (e.g. clicking non-focusable content
         // inside the panel) is ignored; outside pointer presses are handled above.
@@ -180,12 +192,13 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         };
 
         return (
-            <NavigationMenuItemContext.Provider value={{ itemOpen, handleTrigger, triggerRef, contentId, registerLink, openAndFocusFirstLink, flushPendingFocus, contentNodeRef }}>
+            <NavigationMenuItemContext.Provider value={{ itemOpen, handleTrigger, triggerRef, contentId, setContentId, registerLink, openAndFocusFirstLink, flushPendingFocus, contentNodeRef }}>
                 <div
                     ref={mergeRefs(itemRef, ref)}
                     onMouseEnter={composeEventHandlers(onMouseEnter, handleMouseEnter)}
                     onMouseLeave={composeEventHandlers(onMouseLeave, handleMouseLeave)}
                     onBlur={composeEventHandlers(onBlur, handleBlur)}
+                    onKeyDown={composeEventHandlers(onKeyDown, handleEscape)}
                     className={clsx(rootClass && `${rootClass}-item`, className)}
                     {...props}
                 >

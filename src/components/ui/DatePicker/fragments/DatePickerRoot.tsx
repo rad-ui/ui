@@ -13,7 +13,7 @@ import { useLocale } from '~/core/hooks/useBrowserValue';
 import { PopupActions, usePopupActions } from '~/core/hooks/usePopupActions';
 import { stateData } from '~/core/utils/stateAttributes';
 import { createOpenChangeDetails, callOpenChange, OpenChangeDetails } from '~/core/utils/openChangeDetails';
-import { createDateChangeDetails } from '~/core/utils/dates/dateChangeDetails';
+import { createChangeDetails } from '~/core/utils/changeDetails';
 import { DateUnit } from '~/core/utils/dates/dateLocale';
 import { addDays, ISODate, reachDate } from '~/core/utils/dates/isoDate';
 import type { CalendarRangeProps, CalendarSingleProps } from '~/components/ui/Calendar/fragments/CalendarRoot';
@@ -217,7 +217,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         focus: focusControl,
         reset: () => {
             setEpoch((current) => current + 1);
-            reset(createDateChangeDetails('form-reset'));
+            reset(createChangeDetails('form-reset'));
         }
     });
     const { invalid } = control;
@@ -250,7 +250,7 @@ const DatePickerRoot = forwardRef<DatePickerRootElement, DatePickerRootProps>((a
         epoch,
         hasContent,
         clear: (event) => {
-            if (setRange({ start: null, end: null }, createDateChangeDetails('clear-press', event))) setEpoch((current) => current + 1);
+            if (setRange({ start: null, end: null }, createChangeDetails('clear-press', event))) setEpoch((current) => current + 1);
         },
         registerInput,
         reportStatus,

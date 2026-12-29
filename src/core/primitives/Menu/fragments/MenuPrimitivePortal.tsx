@@ -35,9 +35,12 @@ const MenuPrimitivePortal = forwardRef<MenuPrimitivePortalElement, MenuPrimitive
 
         if (!context) return null;
         if ((!context.transitionMounted && !forceMount) || !rootElement) return null;
+        // To keep the tab order, Floating UI leaves a `<span aria-owns>` where a submenu is rendered. That's
+        // inside the parent's `role="menu"`, which may only hold items. Tab closes menus, so it isn't needed.
+        const isInSearchedMenu = Boolean(context.parentItems?.hasSearch);
         return (
             <MenuPrimitivePortalContext.Provider value={{ forceMount }}>
-                <Floater.Portal root={rootElement} {...props}>
+                <Floater.Portal root={rootElement} preserveTabOrder={!isInSearchedMenu} {...props}>
                     <div ref={ref}>{children}</div>
                 </Floater.Portal>
             </MenuPrimitivePortalContext.Provider>
