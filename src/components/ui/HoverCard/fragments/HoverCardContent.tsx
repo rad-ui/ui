@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import clsx from 'clsx';
 import HoverCardContext from '../contexts/HoverCardContext';
 import Floater from '~/core/primitives/Floater';
@@ -36,7 +37,7 @@ export type HoverCardContentProps = ComponentPropsWithoutRef<'div'> & {
     disableAnchorTracking?: boolean;
 };
 
-const HoverCardContent = forwardRef<HoverCardContentElement, HoverCardContentProps>(({ children, className, forceMount = false, size = '', side, align, sideOffset, alignOffset, anchor, positionMethod, collisionAvoidance, sticky, arrowPadding, disableAnchorTracking, style, ...props }, ref) => {
+const HoverCardContent = forwardRef<HoverCardContentElement, HoverCardContentProps>(({ children, className, forceMount = false, size = '', side, align, sideOffset, alignOffset, anchor, positionMethod, collisionAvoidance, sticky, arrowPadding, disableAnchorTracking, style, onPointerEnter, onPointerLeave, onMouseEnter, onFocus, onBlur, ...props }, ref) => {
     const {
         isOpen,
         floatingRefs,
@@ -95,10 +96,13 @@ const HoverCardContent = forwardRef<HoverCardContentElement, HoverCardContentPro
         {...dataAttributes}
         {...getFloatingProps({
             'data-slot': 'hover-card-content',
-            onPointerEnter: (event: React.SyntheticEvent) => openWithDelay(event.nativeEvent),
-            onPointerLeave: (event: React.SyntheticEvent) => closeWithDelay(event.nativeEvent),
-            onFocus: (event: React.SyntheticEvent) => openWithDelay(event.nativeEvent),
-            onBlur: (event: React.SyntheticEvent) => closeWithDelay(event.nativeEvent),
+            onPointerEnter: composeEventHandlers(onPointerEnter, (event: React.PointerEvent) => openWithDelay(event.nativeEvent)),
+            // The trigger closes on mouseleave, which comes after the card's pointerenter when the
+            // pointer jumps straight onto it. The card's own mouseenter comes last and keeps it open.
+            onMouseEnter: composeEventHandlers(onMouseEnter, (event: React.MouseEvent) => openWithDelay(event.nativeEvent)),
+            onPointerLeave: composeEventHandlers(onPointerLeave, (event: React.PointerEvent) => closeWithDelay(event.nativeEvent)),
+            onFocus: composeEventHandlers(onFocus, (event: React.FocusEvent) => openWithDelay(event.nativeEvent)),
+            onBlur: composeEventHandlers(onBlur, (event: React.FocusEvent) => closeWithDelay(event.nativeEvent)),
             ...props
         })}>{children}</div>;
 });

@@ -66,6 +66,12 @@ const TabRoot = React.forwardRef<React.ElementRef<'div'>, TabRootProps>(({
         });
     }, []);
 
+    // The same for a panel with an `id` of its own, which its tab's aria-controls points at.
+    const [customContentIds, setCustomContentIds] = useState<Record<string, string | undefined>>({});
+    const registerContentId = useCallback((contentValue: string, id: string | undefined) => {
+        setCustomContentIds((previous) => (previous[contentValue] === id ? previous : { ...previous, [contentValue]: id }));
+    }, []);
+
     const handleTabChange = (nextValue: string, details?: ValueChangeDetails) => {
         // Re-selecting the active tab is not a change; don't notify consumers.
         if (nextValue === tabValue) return;
@@ -97,6 +103,8 @@ const TabRoot = React.forwardRef<React.ElementRef<'div'>, TabRootProps>(({
         activationMode,
         customTriggerIds,
         registerTriggerId,
+        customContentIds,
+        registerContentId,
         listRef,
         triggerElementsRef
     };

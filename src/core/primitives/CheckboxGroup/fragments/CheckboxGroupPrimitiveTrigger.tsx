@@ -38,8 +38,10 @@ const CheckboxGroupPrimitiveTrigger = forwardRef<CheckboxGroupPrimitiveTriggerEl
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
+        const prevented = event.defaultPrevented;
         event.preventDefault();
         event.stopPropagation();
+        if (prevented) return;
         // The item's own callback hears about a change only once the group has accepted it.
         const update = (next: string[]) => {
             if (setCheckedValues(next, createValueChangeDetails('item-press', event.nativeEvent))) onCheckedChange?.(!isChecked);

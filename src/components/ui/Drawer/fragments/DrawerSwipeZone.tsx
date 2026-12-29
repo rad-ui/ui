@@ -1,5 +1,6 @@
 'use client';
 import React, { forwardRef, useContext, useRef, useCallback } from 'react';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import clsx from 'clsx';
 import { DrawerContext } from '../context/DrawerContext';
 import {
@@ -39,6 +40,10 @@ const DrawerSwipeZone = forwardRef<HTMLDivElement, DrawerSwipeZoneProps>(({
     children,
     style,
     disabled = false,
+    onPointerDown: onPointerDownProp,
+    onPointerMove: onPointerMoveProp,
+    onPointerUp: onPointerUpProp,
+    onPointerCancel: onPointerCancelProp,
     ...props
 }, ref) => {
     const { rootClass, side: swipeDirection, isOpen, onOpen } = useContext(DrawerContext);
@@ -154,10 +159,10 @@ const DrawerSwipeZone = forwardRef<HTMLDivElement, DrawerSwipeZoneProps>(({
             }}
             aria-hidden="true"
             data-direction={swipeDirection}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerCancel}
+            onPointerDown={composeEventHandlers(onPointerDownProp, onPointerDown)}
+            onPointerMove={composeEventHandlers(onPointerMoveProp, onPointerMove)}
+            onPointerUp={composeEventHandlers(onPointerUpProp, onPointerUp, { checkForDefaultPrevented: false })}
+            onPointerCancel={composeEventHandlers(onPointerCancelProp, onPointerCancel, { checkForDefaultPrevented: false })}
             style={{ ...edgeStyle, ...style }}
             className={clsx(rootClass && `${rootClass}-swipe-zone`, className)}
             {...props}

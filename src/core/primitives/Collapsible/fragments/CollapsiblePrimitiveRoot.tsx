@@ -48,7 +48,9 @@ const CollapsiblePrimitiveRoot = React.forwardRef<
     transitionTimingFunction = 'linear',
     ...props
 }, forwardedRef) => {
-    const contentId = useId();
+    const generatedContentId = useId();
+    const [customContentId, setContentId] = React.useState<string | undefined>(undefined);
+    const contentId = customContentId ?? generatedContentId;
 
     // Using the useControllableState hook to manage state
     const [isOpen, setIsOpen] = useControllableState<boolean, OpenChangeReason>(
@@ -69,6 +71,7 @@ const CollapsiblePrimitiveRoot = React.forwardRef<
                 onOpenChange: handleOpenChange,
                 disabled,
                 contentId,
+                setContentId,
                 transitionDuration,
                 transitionTimingFunction
             }}

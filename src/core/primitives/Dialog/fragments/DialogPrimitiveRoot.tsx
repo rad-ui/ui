@@ -113,10 +113,11 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
         setIsOpen(open);
         if (!open) handle?.close();
     };
-    const handleOverlayClick = () => {
+    const overlayRef = React.useRef<HTMLDivElement | null>(null);
+    const handleOverlayClick = (event?: Event) => {
         if (disablePointerDismissal || !dismissOnOutsidePress) return;
         onClickOutside();
-        handleOpenChange(false, 'outside-press');
+        handleOpenChange(false, 'outside-press', event);
     };
 
     const { context: floaterContext, refs, floatingStyles } = Floater.useFloating({
@@ -129,7 +130,9 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
     const dismiss = Floater.useDismiss(floaterContext, {
         bubbles: false,
         escapeKey: !disablePointerDismissal && isTopModal,
-        outsidePress: !disablePointerDismissal && dismissOnOutsidePress && isTopModal,
+        outsidePress: !disablePointerDismissal && dismissOnOutsidePress && isTopModal
+            ? (event) => !overlayRef.current || event.target !== overlayRef.current
+            : false
     });
     const role = Floater.useRole(floaterContext, { role: 'dialog' });
 
@@ -141,7 +144,7 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
     usePopupActions(actionsRef, () => handleOpenChange(false, 'imperative-action'));
 
     useHandleTriggerId(handle, triggerId, defaultTriggerId, Boolean(isOpen));
-    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal };
+    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, overlayRef, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal };
     const content = typeof children === 'function' ? children({ payload: handleState?.payload }) : children;
     return (
         <DialogNestingContext.Provider value={nesting}>
