@@ -352,10 +352,19 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     const nativeSelectRef = React.useRef<HTMLSelectElement>(null);
     const mergedSelectRef = Floater.useMergeRefs([nativeSelectRef, inputRef]);
     // Return to the default value when the owning form resets, like the native select it mirrors.
+    const [resetCount, countReset] = React.useReducer((count: number) => count + 1, 0);
     useFormReset(() => nativeSelectRef.current?.form, () => {
+        countReset();
         if (multiple) setMultipleValue(defaultKeysRef.current as string[], createValueChangeDetails('form-reset'));
         else setSelectedValue(defaultKeysRef.current as string, createValueChangeDetails('form-reset'));
     }, [isFormChild, name, setSelectedValue, setMultipleValue, multiple]);
+    // The browser reset the select itself. When the change was cancelled, put it back.
+    useLayoutEffect(() => {
+        if (!resetCount || !nativeSelectRef.current) return;
+        const selected = multiple ? selectedValues : [selectedValue];
+        Array.from(nativeSelectRef.current.options).forEach((option) => { option.selected = selected.includes(option.value); });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only after a reset
+    }, [resetCount]);
 
     // Positioning may be set on Content too (like Popover and Tooltip); there it wins over the Root's.
     const [contentPlacement, setContentPlacement] = React.useState<ComboboxContentPlacement | null>(null);
@@ -600,6 +609,10 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         [totalDisabledIndices, refs, setSelectedValue, setIsOpen, multiple, setMultipleValue, itemValues]
     );
 
+    // A new object for the same option can bring a new label.
+    const valueLabel = itemValues.labelOf(selectedValue);
+    const valueLabels = selectedValues.map((entry) => itemValues.labelOf(entry)).join('\n');
+
     // Labels for every selected value, for the trigger and chips.
     const selectedLabels = React.useMemo(() => selectedValues.map((entry) => {
         const index = valuesRef.current.findIndex((itemValue) => itemValue === entry);
@@ -608,11 +621,12 @@ const ComboboxPrimitiveRoot = React.forwardRef<
             || displayLabelsByValueRef.current[entry]
             || findStaticLabel(entry)
             || entry;
-    }), [selectedValues, labelsVersion, children, items]);
+    }), [selectedValues, valueLabels, labelsVersion, children, items]);
 
     const removeValue = React.useCallback((entry: string, event?: Event) => {
-        setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry), createValueChangeDetails('chip-remove-press', event));
-    }, [setMultipleValue]);
+        if (disabled || readOnly) return false;
+        return setMultipleValue((current) => (current ?? EMPTY_VALUES).filter((item) => item !== entry), createValueChangeDetails('chip-remove-press', event));
+    }, [setMultipleValue, disabled, readOnly]);
 
     useLayoutEffect(() => {
         const valueIndex = valuesRef.current.findIndex(itemValue => itemValue === selectedValue);
@@ -631,7 +645,7 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         const label = itemValues.labelOf(selectedValue) || elementsRef.current[valueIndex]?.getAttribute('data-label') || displayLabelsRef.current[valueIndex] || labelsRef.current[valueIndex] || selectedValue;
         displayLabelsByValueRef.current[selectedValue] = label;
         setSelectedLabel(label);
-    }, [labelsVersion, selectedValue, children, items]);
+    }, [labelsVersion, selectedValue, valueLabel, children, items]);
 
     const onItemHighlightedRef = React.useRef(onItemHighlighted);
     onItemHighlightedRef.current = onItemHighlighted;

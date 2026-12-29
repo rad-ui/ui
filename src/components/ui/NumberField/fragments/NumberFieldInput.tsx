@@ -101,6 +101,8 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
     } = context;
 
     const isEditable = !disabled && !readOnly;
+    // A step after typing replaces the typed text, so the value is no longer a typed one.
+    const isDraftShown = draft !== null && draft.syncCount === syncCount;
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event);
@@ -151,7 +153,7 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
             break;
         case 'Enter':
             // Clamp before an implicit form submission; do not prevent submission.
-            commitValue({ reason: 'input-blur', event: event.nativeEvent }, draft !== null);
+            commitValue({ reason: 'input-blur', event: event.nativeEvent }, isDraftShown);
             break;
         }
         if (commitAfter) notifyCommit(source);
@@ -192,7 +194,7 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
                     aria-valuetext={formatted || undefined}
                     {...props}
                     {...sharedAttributes}
-                    value={draft && draft.syncCount === syncCount ? draft.text : formatted}
+                    value={isDraftShown ? draft.text : formatted}
                     onKeyDown={handleKeyDown}
                     onChange={(event) => {
                         onChange?.(event);
@@ -205,7 +207,7 @@ const NumberFieldInput = forwardRef<NumberFieldInputElement, NumberFieldInputPro
                         if (parsed !== null) handleOnChange(parsed, { reason: typingReason(event), event: event.nativeEvent });
                     }}
                     onBlur={(event) => {
-                        if (isEditable) commitValue({ reason: 'input-blur', event: event.nativeEvent }, draft !== null);
+                        if (isEditable) commitValue({ reason: 'input-blur', event: event.nativeEvent }, isDraftShown);
                         setDraft(null);
                         onBlur?.(event);
                     }}

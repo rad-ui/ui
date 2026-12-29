@@ -13,7 +13,9 @@ const withDecimals = (format: Intl.NumberFormatOptions): Intl.NumberFormatOption
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
     minimumSignificantDigits: undefined,
-    maximumSignificantDigits: undefined
+    maximumSignificantDigits: undefined,
+    // These can drop the decimal again.
+    ...{ roundingIncrement: 1, trailingZeroDisplay: 'auto' }
 });
 
 /** Any script's digit (Arabic, Bengali, Devanagari, Han and so on) as 0-9, or null if it isn't one. */
@@ -21,11 +23,11 @@ const digitValue = (char: string): number | null => {
     const han = HAN_DIGITS.indexOf(char);
     if (han !== -1) return han;
     if (!DECIMAL_DIGIT.test(char)) return null;
-    // Unicode keeps each script's digits in one run of ten, 0 first.
+    // Unicode keeps each script's digits in one run of ten, 0 first. Two such runs can be neighbours.
     const code = char.codePointAt(0) as number;
-    let zero = code;
-    while (code - zero < 9 && DECIMAL_DIGIT.test(String.fromCodePoint(zero - 1))) zero -= 1;
-    return code - zero;
+    let start = code;
+    while (DECIMAL_DIGIT.test(String.fromCodePoint(start - 1))) start -= 1;
+    return (code - start) % 10;
 };
 
 /** Full-width forms (from East Asian keyboards) become plain ones, and every script's digits become 0-9. */

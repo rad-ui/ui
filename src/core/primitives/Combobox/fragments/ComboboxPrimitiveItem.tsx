@@ -66,7 +66,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
 
     // Ids are namespaced per root so several comboboxes with the same option values never
     // produce duplicate ids (which would break aria-activedescendant).
-    const itemId = `${idPrefix}-option-${typeof itemValue === 'string' && value ? value : index}`;
+    const itemId = typeof itemValue === 'string' && value ? `${idPrefix}-option-${value}` : `${idPrefix}-item-${index}`;
 
     // With a search field, focus stays in the input (virtual focus), so options are never tab stops.
     const itemTabIndex = disabled || hasSearch ? -1 : isActive ? 0 : -1;

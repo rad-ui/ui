@@ -186,6 +186,9 @@ const SliderRoot = forwardRef<SliderRootElement, SliderRootProps>(({
         const newValue = getValueFromPointer(e);
         if (newValue === null) return;
         const current = latestValueRef.current;
+        // The thumb can be disabled in the middle of its drag.
+        const draggedIndex = Array.isArray(current) ? activeThumbIndexRef.current : 0;
+        if (draggedIndex !== null && disabledThumbsRef.current.has(draggedIndex)) return;
 
         if (Array.isArray(current)) {
             if (current.length === 0) return;

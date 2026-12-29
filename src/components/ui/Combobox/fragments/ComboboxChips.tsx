@@ -46,10 +46,10 @@ const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>
         const removedIndex = removedIndexRef.current;
         removedIndexRef.current = null;
         if (removedIndex === null) return;
-        const reference = refs.reference.current as HTMLElement | null;
-        const active = reference?.ownerDocument.activeElement;
+        const trigger = refs.domReference.current as HTMLElement | null;
+        const active = trigger?.ownerDocument.activeElement;
         if (active && active !== active.ownerDocument.body) return;
-        (removeButtonsRef.current[Math.min(removedIndex, count - 1)] ?? reference)?.focus();
+        (removeButtonsRef.current[Math.min(removedIndex, count - 1)] ?? trigger)?.focus();
     }, [count, refs]);
 
     if (!selectedValues?.length) return null;
@@ -65,8 +65,7 @@ const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>
             {selectedValues.map((value, index) => {
                 const label = selectedLabels[index] ?? value;
                 const remove = (event?: Event) => {
-                    removedIndexRef.current = index;
-                    removeValue(value, event);
+                    removedIndexRef.current = removeValue(value, event) ? index : null;
                 };
                 const handleKeyDown = (event: React.KeyboardEvent) => {
                     if (event.key === 'Backspace' || event.key === 'Delete') {
