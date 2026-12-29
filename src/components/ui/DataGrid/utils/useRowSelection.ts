@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef } from 'react';
 import type { DataGridSelectionMode } from '../types';
 import type { RowPressOptions } from '../context/DataGridContext';
-import { createChangeDetails, type DataGridSelectionChangeDetails } from './changeDetails';
+import { createChangeDetails } from '~/core/utils/changeDetails';
+import type { DataGridSelectionChangeDetails } from './changeDetails';
 import { useDetailedState } from './useDetailedState';
 
 type Options = {
