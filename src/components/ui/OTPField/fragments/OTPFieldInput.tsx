@@ -91,6 +91,12 @@ const OTPFieldInput = forwardRef<OTPFieldInputElement, OTPFieldInputProps>(({
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
                 onKeyDown?.(event);
                 if (event.defaultPrevented) return;
+                // Typing the character a slot already holds changes nothing, so no change event moves on.
+                if (char && event.key === char && !event.ctrlKey && !event.metaKey && !event.altKey && !readOnly) {
+                    event.preventDefault();
+                    focusSlot(index + 1);
+                    return;
+                }
                 switch (event.key) {
                 case 'Backspace':
                     event.preventDefault();

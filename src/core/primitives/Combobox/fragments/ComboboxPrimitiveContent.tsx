@@ -50,7 +50,7 @@ function getPlacementState(placement: string) {
 const ComboboxPrimitiveContent = React.forwardRef<
     React.ElementRef<'div'>,
     ComboboxPrimitiveContentProps & React.ComponentPropsWithoutRef<'div'>
->(({ children, className, style, onKeyDownCapture, forceMount = false, side, align, sideOffset, alignOffset, ...props }, forwardedRef) => {
+>(({ children, className, style, onKeyDownCapture, forceMount = false, position: _position, side, align, sideOffset, alignOffset, ...props }, forwardedRef) => {
     const { forceMount: portalForceMount } = useContext(ComboboxPrimitivePortalContext);
     const {
         isOpen,
@@ -195,6 +195,8 @@ const ComboboxPrimitiveContent = React.forwardRef<
         'aria-activedescendant': _floatingActiveId,
         ...popupProps
     } = floatingProps as Record<string, any>;
+    // The search input has focus and points at the active option; the popup around it has no role.
+    if (hasSearchPart) delete popupProps['aria-activedescendant'];
 
     // Role and state of the element that owns the options.
     const listProps = {

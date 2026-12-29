@@ -5,12 +5,12 @@ import { useIsActiveIndex } from '~/core/utils/activeIndexStore';
 import { ComboboxItemContext, ComboboxItemStateContext } from '../contexts/ComboboxPrimitiveContext';
 import Primitive from '../../Primitive';
 import Floater from '../../Floater';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
 import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
 import { ComboboxRowContext } from '../contexts/ComboboxRowContext';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
-import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;

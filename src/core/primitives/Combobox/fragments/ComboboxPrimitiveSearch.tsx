@@ -78,6 +78,9 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     }, [search]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        props.onKeyDown?.(event);
+        // Enter and Backspace while composing (Japanese, Chinese...) belong to the input method.
+        if (event.defaultPrevented || event.nativeEvent.isComposing) return;
         if (activeIndex !== null && event.key === KEYBOARD_KEYS.ENTER) {
             event.preventDefault();
             handleSelect(activeIndex, event.nativeEvent);
@@ -86,7 +89,6 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         if (multiple && !readOnly && event.key === 'Backspace' && !search && selectedValues.length) {
             removeValue(selectedValues[selectedValues.length - 1], event.nativeEvent);
         }
-        props.onKeyDown?.(event);
     };
 
     const { onKeyDown: referenceKeyDown, onKeyUp: referenceKeyUp, ...referenceProps } = getReferenceProps({

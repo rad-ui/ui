@@ -1,7 +1,9 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import MenuPrimitive from '~/core/primitives/Menu/MenuPrimitive';
 import MenuPrimitiveRootContext from '~/core/primitives/Menu/contexts/MenuPrimitiveRootContext';
-import { isContextMenuKey } from '~/core/utils/keyboard';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { stateData } from '~/core/utils/stateAttributes';
+import { isActivationKey, isContextMenuKey, KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import ContextMenuContext from '../contexts/ContextMenuContext';
 import clsx from 'clsx';
 import { useMergeRefs } from '@floating-ui/react';
@@ -19,11 +21,15 @@ const LONG_PRESS_DELAY = 500;
 const LONG_PRESS_MOVE_TOLERANCE = 10;
 
 const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTriggerProps>(
-    ({ children, className, ...props }, ref) => {
+    ({
+        children, className, asChild: _asChild, handle: _handle, payload: _payload,
+        onContextMenu, onKeyDown, onPointerDown, onMouseDown, onPointerMove, onPointerUp, onPointerCancel, onClick,
+        ...props
+    }, ref) => {
         const context = React.useContext(ContextMenuContext);
         const menuContext = React.useContext(MenuPrimitiveRootContext);
         const contextTriggerRef = React.useRef<HTMLSpanElement>(null);
-        const mergedRef = useMergeRefs([contextTriggerRef, ref]);
+        const mergedRef = useMergeRefs([contextTriggerRef, menuContext?.refs.setReference, ref]);
         const longPressTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
         const longPressStartRef = React.useRef<{ x: number; y: number } | null>(null);
         const openedByLongPressRef = React.useRef(false);
@@ -96,7 +102,10 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
         };
 
         const handleKeyDown = (e: React.KeyboardEvent) => {
-            if (isContextMenuKey(e.key, e.shiftKey)) {
+            // Enter, Space and ArrowDown open it from the area itself. Inside it they belong to the
+            // control that has focus, such as a text field.
+            const opensFromArea = e.target === e.currentTarget && (isActivationKey(e.key) || e.key === KEYBOARD_KEYS.ARROW_DOWN);
+            if (opensFromArea || isContextMenuKey(e.key, e.shiftKey)) {
                 e.preventDefault();
                 if (!contextTriggerRef.current) return;
                 const rect = contextTriggerRef.current.getBoundingClientRect();
@@ -106,41 +115,44 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
             }
         };
 
+        const handleClick = (e: React.MouseEvent) => {
+            // Lifting the finger after a long press can fire a click; it must neither close the
+            // menu that just opened nor follow a link under it.
+            if (openedByLongPressRef.current) {
+                openedByLongPressRef.current = false;
+                e.preventDefault();
+                return;
+            }
+            if (menuContext?.isOpen) setIsOpen(false);
+        };
+
+        // The menu's own trigger handlers open it on a click and claim keys such as Space. The area
+        // may hold links, checkboxes and text fields, so take only the ARIA attributes from them.
+        const ariaProps = Object.fromEntries(
+            Object.entries(menuContext?.getReferenceProps() ?? {}).filter(([, value]) => typeof value !== 'function')
+        );
+
         return (
-            <MenuPrimitive.Trigger
+            <span
+                role="button"
+                tabIndex={0}
+                {...ariaProps}
+                aria-haspopup={menuContext?.hasSearch ? 'dialog' : 'menu'}
+                {...stateData(menuContext?.isOpen ? 'open' : 'closed')}
+                {...(props as React.HTMLAttributes<HTMLSpanElement>)}
+                ref={mergedRef}
                 className={clsx(rootClass && `${rootClass}-trigger`, className)}
-                asChild={true}
-                {...props}
+                onContextMenu={composeEventHandlers(onContextMenu as React.MouseEventHandler, handleContextMenu)}
+                onKeyDown={composeEventHandlers(onKeyDown as React.KeyboardEventHandler, handleKeyDown)}
+                onPointerDown={composeEventHandlers(onPointerDown as React.PointerEventHandler, handlePointerDown)}
+                onMouseDown={composeEventHandlers(onMouseDown as React.MouseEventHandler, handleMouseDown)}
+                onPointerMove={composeEventHandlers(onPointerMove as React.PointerEventHandler, handlePointerMove)}
+                onPointerUp={composeEventHandlers(onPointerUp as React.PointerEventHandler, cancelLongPress, { checkForDefaultPrevented: false })}
+                onPointerCancel={composeEventHandlers(onPointerCancel as React.PointerEventHandler, cancelLongPress, { checkForDefaultPrevented: false })}
+                onClick={composeEventHandlers(onClick as React.MouseEventHandler, handleClick)}
             >
-                <span
-                    ref={mergedRef}
-                    onContextMenu={handleContextMenu}
-                    onKeyDown={handleKeyDown}
-                    onPointerDown={handlePointerDown}
-                    onMouseDown={handleMouseDown}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={cancelLongPress}
-                    onPointerCancel={cancelLongPress}
-                    onClick={(e) => {
-                        e.preventDefault();
-                        // Lifting the finger after a long press can fire a click;
-                        // it must not close the menu that just opened.
-                        if (openedByLongPressRef.current) {
-                            openedByLongPressRef.current = false;
-                            return;
-                        }
-                        setIsOpen(false);
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    aria-haspopup={menuContext?.hasSearch ? 'dialog' : 'menu'}
-                    // The trigger renders a <span>; drop the button-only `type`
-                    // attribute the underlying button primitive adds.
-                    {...({ type: undefined } as Record<string, unknown>)}
-                >
-                    {children}
-                </span>
-            </MenuPrimitive.Trigger>
+                {children}
+            </span>
         );
     }
 );

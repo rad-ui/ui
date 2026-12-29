@@ -1,12 +1,12 @@
 'use client';
 import React, { useContext, useEffect, useRef } from 'react';
 import clsx from 'clsx';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { mergeRefs } from '~/core/utils/mergeRefs';
 import { ToastProviderContext } from '../contexts/ToastContext';
 
-export type ToastViewportProps = {
+export type ToastViewportProps = React.ComponentPropsWithoutRef<'section'> & {
     children: React.ReactNode;
-    className?: string;
-    style?: React.CSSProperties;
 };
 
 function toCssLength(value: number | string | undefined): string | undefined {
@@ -17,7 +17,7 @@ function toCssLength(value: number | string | undefined): string | undefined {
 const DEFAULT_HOTKEY = ['altKey', 'KeyT'];
 const MODIFIERS = { altKey: 'Alt', ctrlKey: 'Control', metaKey: 'Meta', shiftKey: 'Shift' } as const;
 
-const ToastViewport: React.FC<ToastViewportProps> = ({ children, className, style }) => {
+const ToastViewport = React.forwardRef<HTMLElement, ToastViewportProps>(({ children, className, style, onMouseEnter, onMouseLeave, onFocusCapture, onBlurCapture, onKeyDown, ...props }, ref) => {
     const {
         rootClass,
         position,
@@ -39,7 +39,8 @@ const ToastViewport: React.FC<ToastViewportProps> = ({ children, className, styl
         invert,
     } = useContext(ToastProviderContext);
 
-    const listRef = useRef<HTMLElement>(null);
+    const listRef = useRef<HTMLElement | null>(null);
+    const mergedRef = React.useMemo(() => mergeRefs(ref, listRef), [ref]);
     const focusBeforeHotkeyRef = useRef<HTMLElement | null>(null);
 
     // Hotkey (default Alt+T): move focus to the toasts so keyboard users can reach their actions before they
@@ -78,9 +79,10 @@ const ToastViewport: React.FC<ToastViewportProps> = ({ children, className, styl
     // list element, and each toast is its own status live region.
     return (
         <section
-            ref={listRef}
-            role="region"
             aria-label={containerAriaLabel}
+            {...props}
+            ref={mergedRef}
+            role="region"
             aria-keyshortcuts={hotkeyLabel || undefined}
             tabIndex={-1}
             data-position={position}
@@ -102,26 +104,26 @@ const ToastViewport: React.FC<ToastViewportProps> = ({ children, className, styl
                 '--toast-mobile-offset-right': toCssLength(typeof mobileOffset === 'object' ? mobileOffset.right : undefined),
                 ...style,
             } as React.CSSProperties}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            onFocusCapture={() => setIsHovered(true)}
-            onKeyDown={(event) => {
+            onMouseEnter={composeEventHandlers(onMouseEnter, () => setIsHovered(true))}
+            onMouseLeave={composeEventHandlers(onMouseLeave, () => setIsHovered(false))}
+            onFocusCapture={composeEventHandlers(onFocusCapture, () => setIsHovered(true))}
+            onKeyDown={composeEventHandlers(onKeyDown, (event: React.KeyboardEvent<HTMLElement>) => {
                 // Escape on the viewport itself hands focus back to where the hotkey was pressed.
                 if (event.key === 'Escape' && event.target === listRef.current && focusBeforeHotkeyRef.current) {
                     focusBeforeHotkeyRef.current.focus();
                     focusBeforeHotkeyRef.current = null;
                 }
-            }}
-            onBlurCapture={(e) => {
+            })}
+            onBlurCapture={composeEventHandlers(onBlurCapture, (e: React.FocusEvent<HTMLElement>) => {
                 if (!listRef.current?.contains(e.relatedTarget as Node)) {
                     setIsHovered(false);
                 }
-            }}
+            })}
         >
             {children}
         </section>
     );
-};
+});
 
 ToastViewport.displayName = 'ToastViewport';
 export default ToastViewport;

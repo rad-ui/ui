@@ -103,7 +103,8 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
             onKeyDown?.(event);
             if (event.defaultPrevented) return;
-            if (event.key === 'Enter' && isOpen && activeIndex !== null) {
+            // Enter while composing (Japanese, Chinese...) confirms the text, not a suggestion.
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing && isOpen && activeIndex !== null) {
                 event.preventDefault();
                 handleSelect(activeIndex, event.nativeEvent);
             }

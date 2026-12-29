@@ -57,6 +57,8 @@ const AccordionItem = React.forwardRef<React.ElementRef<'div'>, AccordionItemPro
             if (effectiveDisabled) {
                 return;
             }
+            // The open item of an accordion that isn't collapsible can't be closed.
+            if (!nextOpen && !isMultiple && !collapsible) openDetails.cancel();
             const details = createValueChangeDetails(openDetails.reason === 'escape-key' ? 'keyboard' : 'item-press', openDetails.event);
             if (isMultiple) {
                 setActiveItems((prev) => {

@@ -4,8 +4,7 @@ import clsx from 'clsx';
 import { ToggleContext } from '../contexts/toggleContext';
 import TogglePrimitive from '~/core/primitives/Toggle';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
-import { createValueChangeDetails } from '~/core/utils/changeDetails';
-import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 /**
  * Props for the ToggleItem component
@@ -40,7 +39,7 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
     disabled = false,
     asChild = false,
     iconOnly = false,
-    onClick,
+    onPressedChange,
     ...props
 }, ref) => {
     const { type, activeToggles: rawActiveToggles, setActiveToggles, rootClass, disabled: groupDisabled } = useContext(ToggleContext);
@@ -60,12 +59,13 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
     /**
      * Handles the toggle selection/deselection based on the group type (single/multiple)
      */
-    const handleToggleSelect = (event: React.MouseEvent) => {
+    const handlePressedChange = (pressed: boolean, details: ValueChangeDetails) => {
         if (isDisabled) {
             return;
         }
 
-        const details = createValueChangeDetails('item-press', event.nativeEvent);
+        callWithDetails(onPressedChange, pressed, details);
+        if (details.isCanceled) return;
         let activeToggleArray = activeToggles;
 
         // For Single Case
@@ -108,7 +108,7 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
     return <RovingFocusGroup.Item>
         <TogglePrimitive
             ref={ref}
-            onClick={composeEventHandlers(onClick, handleToggleSelect)}
+            onPressedChange={handlePressedChange}
             aria-selected={undefined}
             className={clsx(rootClass && `${rootClass}-item`, className)}
             disabled={isDisabled}
