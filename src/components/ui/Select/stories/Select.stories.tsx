@@ -1,6 +1,7 @@
 import React from 'react';
 import Select from '../Select';
 import SandboxEditor from '~/components/tools/SandboxEditor/SandboxEditor';
+import { VirtualRows, LONG_LIST } from '../../Combobox/stories/VirtualRows';
 
 // More on how to set up stories at: https://storybook.js.org/docs/react/writing-stories/introduction#default-export
 export default {
@@ -391,6 +392,34 @@ export const ItemTextAndIndicator = () => (
                             </span>
                         </Select.Item>
                     ))}
+                </Select.Content>
+            </Select.Portal>
+        </Select.Root>
+    </SandboxEditor>
+);
+
+export const Virtualized = () => (
+    <SandboxEditor>
+        <Select.Root virtualized items={LONG_LIST} defaultValue="Option 7000">
+            <Select.Trigger aria-label="Option" />
+            <Select.Portal>
+                <Select.Content>
+                    <VirtualRows parts={Select} />
+                </Select.Content>
+            </Select.Portal>
+        </Select.Root>
+    </SandboxEditor>
+);
+
+export const WithSearch = () => (
+    <SandboxEditor>
+        <Select.Root>
+            <Select.Trigger aria-label="Country"><Select.Value placeholder="Pick a country" /></Select.Trigger>
+            <Select.Portal>
+                <Select.Content>
+                    <Select.Search aria-label="Search countries" />
+                    {['Brazil', 'Canada', 'France', 'Germany', 'India', 'Japan', 'Kenya'].map((name) => <Select.Item key={name} value={name}>{name}</Select.Item>)}
+                    <Select.Empty>No country matches</Select.Empty>
                 </Select.Content>
             </Select.Portal>
         </Select.Root>

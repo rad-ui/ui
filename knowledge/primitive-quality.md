@@ -63,6 +63,7 @@ A component moves to `done` when all of these hold, with tests:
 | 2026-12-09 | More part gaps closed: `Backdrop` on Popover, HoverCard, Select, Combobox, Autocomplete and the three menus, plus `NavigationMenu.Backdrop`/`Icon`; `Dialog.Viewport`/`AlertDialog.Viewport` (tall dialogs scroll as a whole); `Viewport` on Popover, HoverCard and Tooltip (content crossfades when a shared popup moves between triggers); menu `LinkItem`; `ScrollArea.Content`; `Combobox.ItemIndicator`; `Drawer.VirtualKeyboardProvider`; `openOnHover` on detached Popover triggers. Fixed: pressing another detached Popover trigger while open closed it instead of moving it |
 | 2026-12-26 | Went through every part and prop for gaps. Closed: change details with `cancel()` on every value callback, form reset on NumberField, Slider and OTPField, NumberField interaction (focus, touch, wheel, typing, rounding), per-thumb `disabled`, chip keyboard navigation. Fixed: `onClick` broke Toggle; a text selection interrupted Slider drags; a click in `Combobox.Search` closed the list |
 | 2026-12-26 | Select and Combobox take values of any type. The list keeps working on string keys; `useItemValues` maps between the two, and values with the same string are the same option |
+| 2026-12-27 | List gaps closed: `virtualized` lists on Combobox, Select and Autocomplete (the consumer brings the virtualizer; `scripts/measure-long-lists.mjs` measures them), Combobox `inline` and `grid`, `Chip`/`ChipRemove`, and `Search`/`Empty` in DropdownMenu, ContextMenu and Select. Virtualized lists read everything from the Root's `items`, never from rendered options. Browser spec `e2e/storybook/lists.spec.ts` |
 
 ## Known gaps
 
@@ -70,6 +71,4 @@ Left out on purpose: `render` and `nativeButton` (`asChild` stays), separate `Po
 
 Still open:
 
-- Combobox `inline`, `virtualized` and `grid` lists, and separate `Chip` / `ChipRemove` parts.
-- A filter input inside Menu and Select (`FilterProvider`, `Input`, `List`, `Empty`).
 - Listbox and PasswordField.

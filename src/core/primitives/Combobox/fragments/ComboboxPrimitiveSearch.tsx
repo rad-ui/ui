@@ -7,6 +7,8 @@ import Floater from '../../Floater';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { markAsComboboxSearchPart } from '../contexts/ComboboxSearchPart';
 import { createValueChangeDetails } from '~/core/utils/changeDetails';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
+import { useActiveOptionId } from '../hooks/useActiveOptionId';
 
 const ComboboxPrimitiveSearch = React.forwardRef<
     React.ElementRef<typeof Primitive.input>,
@@ -24,6 +26,13 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         search,
         setSearch,
         setActiveIndex,
+        virtualItems,
+        mountedItemsStore,
+        getFirstAvailableIndex,
+        handleGridKeyDown,
+        inline,
+        grid,
+        disabled,
         hiddenIndices,
         disabledIndices,
         multiple,
@@ -32,6 +41,7 @@ const ComboboxPrimitiveSearch = React.forwardRef<
         removeValue
     } = context;
     const activeIndex = useActiveIndex(activeIndexStore);
+    const activeOptionId = useActiveOptionId({ activeIndexStore, mountedItemsStore, elementsRef });
 
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -39,12 +49,13 @@ const ComboboxPrimitiveSearch = React.forwardRef<
     React.useEffect(() => {
         setHasSearch(true);
         // Reset navigation state
-        setActiveIndex(0);
+        setActiveIndex(virtualItems ? virtualItems.firstEnabled : 0);
 
         return () => {
             setHasSearch(false);
             setSearch('');
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount; the effect below follows the options
     }, [setHasSearch, setActiveIndex, setSearch]);
 
     // Keep the highlight on the first visible, enabled option as the query narrows the list,
@@ -55,10 +66,16 @@ const ComboboxPrimitiveSearch = React.forwardRef<
             isFirstRender.current = false;
             return;
         }
-        const unavailable = new Set([...hiddenIndices, ...disabledIndices]);
-        const firstAvailable = elementsRef.current.findIndex((element, index) => element != null && !unavailable.has(index));
-        setActiveIndex(firstAvailable === -1 ? null : firstAvailable);
-    }, [search, hiddenIndices, disabledIndices, elementsRef, setActiveIndex]);
+        setActiveIndex(getFirstAvailableIndex());
+        // Virtualized options come and go as the list scrolls, so `disabledIndices` changes without the list changing.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search, hiddenIndices, virtualItems ? virtualItems.keys : disabledIndices, elementsRef, setActiveIndex]);
+    // Also before the browser hands over the next key: an Enter that waited while a long list filtered
+    // would find the old highlight. (Opening the list resets the highlight after this one.)
+    useLayoutEffect(() => {
+        if (search) setActiveIndex(getFirstAvailableIndex());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         props.onKeyDown?.(event);
@@ -91,9 +108,14 @@ const ComboboxPrimitiveSearch = React.forwardRef<
             type="search"
             className={className}
             placeholder="Search..."
-            ref={Floater.useMergeRefs([inputRef, forwardedRef])}
+            // An inline list has no trigger, so the input is what the list belongs to.
+            ref={Floater.useMergeRefs([inputRef, inline ? refs.setReference : null, forwardedRef])}
             aria-activedescendant={virtualItemRef.current?.id || (activeIndex !== null ? elementsRef.current[activeIndex]?.id : undefined)}
             {...referenceProps}
+            // A grid popup leaves the role to us; Floating UI only sets it for a listbox.
+            {...(grid && { role: 'combobox' })}
+            {...(virtualItems && { 'aria-activedescendant': activeOptionId })}
+            disabled={props.disabled ?? (disabled || undefined)}
             // These would toggle the popup, as on the trigger: a click in the text would close the list.
             onPointerDown={props.onPointerDown}
             onMouseDown={props.onMouseDown}
@@ -104,6 +126,7 @@ const ComboboxPrimitiveSearch = React.forwardRef<
                     handleKeyDown(event);
                     return;
                 }
+                if (handleGridKeyDown(event)) return;
                 referenceKeyDown?.(event);
             }}
             onKeyUp={(event: React.KeyboardEvent<HTMLInputElement>) => {

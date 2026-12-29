@@ -1,5 +1,6 @@
 import React, { useState, useRef, useContext, forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
-import MenuPrimitiveRootContext, { MenuItemContext } from '../contexts/MenuPrimitiveRootContext';
+import MenuPrimitiveRootContext, { MenuFilter, MenuItemContext } from '../contexts/MenuPrimitiveRootContext';
+import { containsMenuSearch } from '../utils/searchPart';
 import { createActiveIndexStore } from '~/core/utils/activeIndexStore';
 import Floater from '~/core/primitives/Floater';
 import { useControllableState } from '~/core/hooks/useControllableState';
@@ -122,11 +123,15 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     onOpenChangeRef.current = onOpenChange;
     const isOpenRef = React.useRef(Boolean(isOpen));
     isOpenRef.current = Boolean(isOpen);
+    const openReasonRef = React.useRef<string | undefined>(undefined);
+    const beforeCloseRef = React.useRef<(reason: OpenChangeReason) => void>(noop);
     const setIsOpen = React.useCallback((nextOpenOrUpdater: React.SetStateAction<boolean>, reason: OpenChangeReason = 'none', event?: Event) => {
         const nextOpen = typeof nextOpenOrUpdater === 'function' ? nextOpenOrUpdater(isOpenRef.current) : nextOpenOrUpdater;
         const details = createOpenChangeDetails(reason, event);
         callOpenChange(onOpenChangeRef.current, nextOpen, details);
         if (details.isCanceled) return;
+        if (nextOpen) openReasonRef.current = reason;
+        else beforeCloseRef.current(reason);
         setOpenState(nextOpen);
     }, [setOpenState]);
     usePopupActions(actionsRef, () => { setIsOpen(false, 'imperative-action'); handle?.close(); });
@@ -147,6 +152,39 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     const elementsRef = useRef([]);
     const labelsRef = useRef([]);
     const virtualItemRef = useRef(null);
+
+    // With a Search part, focus stays in its input while the arrow keys move the highlight. Looked up
+    // in the element tree first, so the trigger announces the right kind of popup before it opens.
+    const [hasSearch, setHasSearch] = useState(() => typeof children !== 'function' && containsMenuSearch(children));
+    const searchRef = useRef<HTMLInputElement | null>(null);
+    const [filter, setFilter] = useState<MenuFilter | null>(null);
+    const listId = React.useId();
+    const isUnavailable = React.useCallback((index: number) => {
+        const element = elementsRef.current[index] as HTMLElement | null | undefined;
+        return !element || element.hidden || element.hasAttribute('disabled') || element.getAttribute('aria-disabled') === 'true';
+    }, []);
+    const [itemsVersion, onItemsChange] = React.useReducer((version: number) => version + 1, 0);
+    const [matchCount, setMatchCount] = useState(0);
+    const handledQueryRef = useRef('');
+    // Runs after the items have shown or hidden themselves for the new text.
+    useIsomorphicLayoutEffect(() => {
+        if (!filter) {
+            handledQueryRef.current = '';
+            return;
+        }
+        const elements = elementsRef.current as (HTMLElement | null)[];
+        setMatchCount(elements.filter((element) => element && !element.hidden).length);
+        const first = elements.findIndex((_element, index) => !isUnavailable(index));
+        const firstAvailable = first === -1 ? null : first;
+        const isNewQuery = handledQueryRef.current !== filter.query;
+        handledQueryRef.current = filter.query;
+        const highlightsFirst = filter.autoHighlight === 'always' || Boolean(filter.autoHighlight && filter.query);
+        setActiveIndex((current) => {
+            if (isNewQuery) return highlightsFirst ? firstAvailable : null;
+            if (current === null) return filter.autoHighlight === 'always' ? firstAvailable : null;
+            return isUnavailable(current) ? (highlightsFirst ? firstAvailable : null) : current;
+        });
+    }, [filter, itemsVersion, isUnavailable]);
 
     const nodeId = Floater.useFloatingNodeId();
     const parentId = Floater.useFloatingParentNodeId();
@@ -243,7 +281,8 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         rtl: isRtl,
         loop,
         focusItemOnHover: highlightItemOnHover,
-        onNavigate: handleNavigate
+        onNavigate: handleNavigate,
+        ...(hasSearch && { virtual: true, disabledIndices: isUnavailable })
     });
     const click = Floater.useClick(floatingContext, {});
     const hover = Floater.useHover(floatingContext, {
@@ -261,7 +300,9 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     const typeahead = Floater.useTypeahead(floatingContext, {
         listRef: labelsRef,
         onMatch: isOpen ? setActiveIndex : undefined,
-        activeIndex
+        activeIndex,
+        // Typing goes to the search input.
+        enabled: !hasSearch
     });
 
     // Wires aria-haspopup/aria-expanded/aria-controls on the trigger (role="menuitem"
@@ -278,6 +319,15 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     ]);
 
     const parentMenuContext = useContext(MenuPrimitiveRootContext);
+    const parentItemContext = useContext(MenuItemContext);
+    // A submenu whose input has focus takes it along when it closes under the pointer; hand it back.
+    beforeCloseRef.current = (reason) => {
+        const floating = refs.floating.current;
+        if (!isNested || !hasSearch || !floating || reason === 'item-press' || reason === 'focus-out') return;
+        if (floating.contains(floating.ownerDocument.activeElement)) {
+            (refs.domReference.current as HTMLElement | null)?.focus({ preventScroll: true });
+        }
+    };
     const getRootTrigger = React.useCallback((): Element | null => {
         if (isNested && parentMenuContext) return parentMenuContext.getRootTrigger();
         return refs.domReference.current;
@@ -310,9 +360,24 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         dir: direction,
         getRootTrigger,
         modal: modal && !isNested,
-        setArrowNode
+        setArrowNode,
+        hasSearch,
+        setHasSearch,
+        searchRef,
+        setFilter,
+        query: filter?.query ?? '',
+        matchCount,
+        listId,
+        openReasonRef,
+        parentItems: isNested ? parentItemContext : null
     };
-    const itemValues = React.useMemo(() => ({ getItemProps, activeIndexStore }), [getItemProps, activeIndexStore]);
+    const itemValues = React.useMemo(() => ({
+        getItemProps,
+        activeIndexStore,
+        hasSearch,
+        filter,
+        onItemsChange
+    }), [getItemProps, activeIndexStore, hasSearch, filter]);
     // A handle lets detached triggers open this menu and anchor it.
     const subscribeHandle = React.useCallback((listener: () => void) => handle?.subscribe(listener) ?? (() => {}), [handle]);
     const handleState = React.useSyncExternalStore(subscribeHandle, () => handle?.getState(), () => handle?.getState());

@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Autocomplete from '../Autocomplete/Autocomplete';
 import Combobox from '../Combobox/Combobox';
@@ -183,4 +183,36 @@ test('Autocomplete fills in the text of an object suggestion', async() => {
     await pick('Grace');
     expect(onValueChange).toHaveBeenLastCalledWith('Grace');
     expect(screen.getByRole('combobox', { name: 'User' })).toHaveValue('Grace');
+});
+
+describe('{ value, label } options passed as items too', () => {
+    const options = [{ value: 'a', label: 'Apple' }, { value: 'b', label: 'Banana' }, { value: 'c', label: 'Cherry' }];
+    const pickLast = async(rendered: number, props: object, toValue: (option: typeof options[number]) => unknown) => {
+        const onValueChange = jest.fn();
+        render(
+            <Select.Root virtualized items={options} onValueChange={onValueChange} {...props}>
+                <Select.Trigger />
+                <Select.Content>{options.slice(0, rendered).map((option, index) => <Select.Item key={option.value} index={index} value={toValue(option)}>{option.label}</Select.Item>)}</Select.Content>
+            </Select.Root>
+        );
+        await userEvent.click(trigger());
+        // Opening moves focus into the list a moment later.
+        await waitFor(() => expect(screen.getByRole('listbox').contains(document.activeElement)).toBe(true));
+        await userEvent.keyboard('{End}');
+        await userEvent.keyboard('{Enter}');
+        expect(trigger()).toHaveTextContent('Cherry');
+        return onValueChange.mock.calls[0][0];
+    };
+
+    test.each([3, 1])('object items give the object, with %i of 3 rows rendered', async(rendered) => {
+        expect(await pickLast(rendered, {}, (option) => option)).toBe(options[2]);
+    });
+
+    test.each([3, 1])('also with itemToStringValue, with %i of 3 rows rendered', async(rendered) => {
+        expect(await pickLast(rendered, { itemToStringValue: (option: { value: string }) => `id-${option.value}` }, (option) => option)).toBe(options[2]);
+    });
+
+    test.each([3, 1])('string items give the string, with %i of 3 rows rendered', async(rendered) => {
+        expect(await pickLast(rendered, {}, (option) => option.value)).toBe('c');
+    });
 });

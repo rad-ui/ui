@@ -9,12 +9,16 @@ import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useComboboxGroupContext } from '../contexts/ComboboxGroupContext';
 import { getItemText, markAsComboboxItemPart } from '../utils/itemLabels';
+import { ComboboxRowContext } from '../contexts/ComboboxRowContext';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 
 export interface ComboboxPrimitiveItemProps {
     children: React.ReactNode;
     /** A string, or any other value (see the Root's `itemToStringValue`). */
     value: any;
     label?: string;
+    /** When the list is `virtualized`: position in `useFilteredItems()`. Only needed when two options have the same value. */
+    index?: number;
     disabled?: boolean;
     className?: string;
     [key: string]: any;
@@ -23,7 +27,7 @@ export interface ComboboxPrimitiveItemProps {
 const ComboboxPrimitiveItem = React.forwardRef<
     React.ElementRef<typeof Primitive.div>,
     ComboboxPrimitiveItemProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
->(({ children, value: itemValue, label, disabled, className, style, onClick, onKeyDown, ...props }, forwardedRef) => {
+>(({ children, value: itemValue, label, index: indexProp, disabled: disabledProp, className, style, onClick, onKeyDown, ...props }, forwardedRef) => {
     const context = useContext(ComboboxItemContext);
 
     if (!context) {
@@ -51,26 +55,41 @@ const ComboboxPrimitiveItem = React.forwardRef<
         idPrefix,
         multiple,
         selectedValues,
-        itemValues
+        itemValues,
+        virtualItems,
+        elementsRef,
+        mountedItemsStore,
+        isPointerMoveRef,
+        rowIdsRef,
+        grid,
+        columns,
+        usesVirtualFocus
     } = context;
     const value = itemValues.keyOf(itemValue);
     const itemRef = React.useRef<HTMLButtonElement>(null);
+    // A virtualized option knows its place from the data; the order of the few rendered ones says nothing.
+    const isVirtual = virtualItems !== null;
+    const virtualIndex = virtualItems ? indexProp ?? virtualItems.indexByKey.get(value) ?? -1 : -1;
+    const disabled = Boolean(disabledProp || virtualItems?.isDisabled(virtualIndex)) || undefined;
     // Prefer the visible text so the trigger, typeahead, and search all match what users see.
-    const itemLabel = label || getItemText(children).trim() || itemValues.labelOf(value) || value;
-    const { ref, index } = Floater.useListItem({ label: itemLabel });
+    const itemLabel = virtualItems?.labels[virtualIndex] ?? (label || getItemText(children).trim() || itemValues.labelOf(value) || value);
+    const { ref, index: listIndex } = Floater.useListItem({ label: itemLabel });
+    const index = isVirtual ? virtualIndex : listIndex;
 
-    const isHidden = hiddenIndices.includes(index);
+    const isHidden = isVirtual ? index === -1 : hiddenIndices.includes(index);
     const isActive = useIsActiveIndex(activeIndexStore, index);
-    const isSelected = multiple ? selectedValues.includes(value) : selectedIndex === index || selectedValue === value;
+    const isSelected = multiple ? selectedValues.includes(value) : (!isVirtual && selectedIndex === index) || selectedValue === value;
 
     const itemState = React.useMemo(() => ({ selected: isSelected, active: isActive, disabled: Boolean(disabled) }), [isSelected, isActive, disabled]);
 
     // Ids are namespaced per root so several comboboxes with the same option values never
     // produce duplicate ids (which would break aria-activedescendant).
-    const itemId = typeof itemValue === 'string' && value ? `${idPrefix}-option-${value}` : `${idPrefix}-item-${index}`;
+    const itemId = virtualItems
+        ? `${idPrefix}-option-${virtualItems.sourceIndices[index] ?? value}`
+        : typeof itemValue === 'string' && value ? `${idPrefix}-option-${value}` : `${idPrefix}-item-${index}`;
 
     // With a search field, focus stays in the input (virtual focus), so options are never tab stops.
-    const itemTabIndex = disabled || hasSearch ? -1 : isActive ? 0 : -1;
+    const itemTabIndex = disabled || usesVirtualFocus ? -1 : isActive ? 0 : -1;
 
     const groupContext = useComboboxGroupContext();
 
@@ -81,8 +100,34 @@ const ComboboxPrimitiveItem = React.forwardRef<
         }
     }, [groupContext, itemId, isHidden]);
 
+    const row = useContext(ComboboxRowContext);
+    React.useEffect(() => row?.registerItem(itemId, !isHidden), [row, itemId, isHidden]);
+    const rowId = row?.rowId;
+    useLayoutEffect(() => {
+        if (index === -1) return;
+        const rowIds = rowIdsRef.current;
+        rowIds[index] = rowId;
+        return () => { if (rowIds[index] === rowId) rowIds[index] = undefined; };
+    }, [rowIdsRef, index, rowId]);
+
+    // Rendered options put themselves at their own place in the full list.
+    useLayoutEffect(() => {
+        const node = itemRef.current;
+        if (!isVirtual || index === -1 || !node) return;
+        const elements = elementsRef.current;
+        const notify = () => mountedItemsStore.set((mountedItemsStore.get() ?? 0) + 1);
+        elements[index] = node;
+        notify();
+        return () => {
+            // Leaves the array's length alone: it's the number of options.
+            if (elements[index] === node) delete elements[index];
+            notify();
+        };
+    }, [isVirtual, index, itemId, elementsRef, mountedItemsStore]);
+
     // Value and label registration
     React.useEffect(() => {
+        if (isVirtual) return;
         valuesRef.current[index] = value;
         labelsRef.current[index] = itemLabel;
         displayLabelsRef.current[index] = itemLabel;
@@ -91,13 +136,14 @@ const ComboboxPrimitiveItem = React.forwardRef<
             delete labelsRef.current[index];
             delete displayLabelsRef.current[index];
         };
-    }, [displayLabelsRef, index, value, itemLabel, labelsRef, valuesRef]);
+    }, [isVirtual, displayLabelsRef, index, value, itemLabel, labelsRef, valuesRef]);
     React.useEffect(() => {
+        if (isVirtual) return;
         bumpLabelsVersion();
         return () => {
             bumpLabelsVersion();
         };
-    }, [index, itemLabel, value, bumpLabelsVersion]);
+    }, [isVirtual, index, itemLabel, value, bumpLabelsVersion]);
     // Disabled indices management
     React.useEffect(() => {
         const currentIndex = index;
@@ -132,11 +178,22 @@ const ComboboxPrimitiveItem = React.forwardRef<
         }
     }, [hasSearch, isSelected, selectedItemRef]);
 
+    // Focus belongs to the search input or the list, which points at the options. Pressing one would
+    // move focus onto it (Floating UI's click handler does too), where typing goes nowhere and focus
+    // is lost once the option unmounts.
+    const handleClick = composeEventHandlers(onClick, (event: React.MouseEvent<HTMLDivElement>) => {
+        if (!disabled) handleSelect(index, event.nativeEvent);
+    });
+    const keepFocusProps = usesVirtualFocus && {
+        onMouseDown: composeEventHandlers(props.onMouseDown, (event: React.MouseEvent) => event.preventDefault()),
+        onClick: handleClick
+    };
+
     return (
         <Primitive.div
-            ref={Floater.useMergeRefs([ref, itemRef, setSelectedItemNode, forwardedRef])}
+            ref={Floater.useMergeRefs([isVirtual ? null : ref, itemRef, setSelectedItemNode, forwardedRef])}
             id={itemId}
-            role="option"
+            role={grid ? 'gridcell' : 'option'}
             className={className}
             // Last, so an item with its own `display` is still hidden when the search filters it out.
             style={isHidden ? { ...style, display: 'none' } : style}
@@ -146,12 +203,24 @@ const ComboboxPrimitiveItem = React.forwardRef<
             aria-selected={isSelected}
             aria-disabled={disabled ? true : undefined}
             data-disabled={disabled ? '' : undefined}
+            aria-setsize={virtualItems && !grid ? virtualItems.count : undefined}
+            aria-posinset={virtualItems && !grid && !isHidden ? index + 1 : undefined}
+            aria-colindex={grid && columns && virtualItems && !isHidden ? index % columns + 1 : undefined}
             {...getItemProps({
                 ...props,
                 tabIndex: itemTabIndex,
-                onClick: composeEventHandlers(onClick, (event: React.MouseEvent<HTMLDivElement>) => {
-                    if (!disabled) handleSelect(index, event.nativeEvent);
+                // Around Floating UI's own handler, which highlights the option.
+                ...(isVirtual && {
+                    onMouseMoveCapture: (event: React.MouseEvent<HTMLDivElement>) => {
+                        isPointerMoveRef.current = true;
+                        props.onMouseMoveCapture?.(event);
+                    },
+                    onMouseMove: (event: React.MouseEvent<HTMLDivElement>) => {
+                        isPointerMoveRef.current = false;
+                        props.onMouseMove?.(event);
+                    }
                 }),
+                onClick: handleClick,
                 onKeyDown: composeEventHandlers(onKeyDown, (event: React.KeyboardEvent<HTMLDivElement>) => {
                     if (disabled) return;
                     if (event.key === KEYBOARD_KEYS.ENTER) {
@@ -165,6 +234,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
                     }
                 })
             })}
+            {...keepFocusProps}
         >
             <ComboboxItemStateContext.Provider value={itemState}>
                 {children}

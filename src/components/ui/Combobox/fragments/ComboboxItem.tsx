@@ -18,9 +18,6 @@ const ComboboxItem = React.forwardRef<ComboboxItemElement, ComboboxItemProps>(({
             className={clsx(rootClass ? `${rootClass}-item` : undefined, className) || undefined}
             value={value}
             disabled={disabled}
-            data-disabled={disabled ? '' : undefined}
-            role="option"
-            aria-disabled={disabled ? 'true' : undefined}
             ref={forwardedRef}
             {...props}
         >

@@ -23,7 +23,7 @@ const LONG_PRESS_MOVE_TOLERANCE = 10;
 const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTriggerProps>(
     ({
         children, className, asChild: _asChild, handle: _handle, payload: _payload,
-        onContextMenu, onKeyDown, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClick,
+        onContextMenu, onKeyDown, onPointerDown, onMouseDown, onPointerMove, onPointerUp, onPointerCancel, onClick,
         ...props
     }, ref) => {
         const context = React.useContext(ContextMenuContext);
@@ -96,6 +96,11 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
             }
         };
 
+        // Lifting the finger can also send a mousedown, which would take focus out of the menu.
+        const handleMouseDown = (e: React.MouseEvent) => {
+            if (openedByLongPressRef.current) e.preventDefault();
+        };
+
         const handleKeyDown = (e: React.KeyboardEvent) => {
             // Enter, Space and ArrowDown open it from the area itself. Inside it they belong to the
             // control that has focus, such as a text field.
@@ -131,8 +136,8 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
             <span
                 role="button"
                 tabIndex={0}
-                aria-haspopup="menu"
                 {...ariaProps}
+                aria-haspopup={menuContext?.hasSearch ? 'dialog' : 'menu'}
                 {...stateData(menuContext?.isOpen ? 'open' : 'closed')}
                 {...(props as React.HTMLAttributes<HTMLSpanElement>)}
                 ref={mergedRef}
@@ -140,6 +145,7 @@ const ContextMenuTrigger = forwardRef<ContextMenuTriggerElement, ContextMenuTrig
                 onContextMenu={composeEventHandlers(onContextMenu as React.MouseEventHandler, handleContextMenu)}
                 onKeyDown={composeEventHandlers(onKeyDown as React.KeyboardEventHandler, handleKeyDown)}
                 onPointerDown={composeEventHandlers(onPointerDown as React.PointerEventHandler, handlePointerDown)}
+                onMouseDown={composeEventHandlers(onMouseDown as React.MouseEventHandler, handleMouseDown)}
                 onPointerMove={composeEventHandlers(onPointerMove as React.PointerEventHandler, handlePointerMove)}
                 onPointerUp={composeEventHandlers(onPointerUp as React.PointerEventHandler, cancelLongPress, { checkForDefaultPrevented: false })}
                 onPointerCancel={composeEventHandlers(onPointerCancel as React.PointerEventHandler, cancelLongPress, { checkForDefaultPrevented: false })}

@@ -22,10 +22,7 @@ const SelectItem = React.forwardRef<SelectItemElement, SelectItemProps>(({ custo
             value={value}
             label={itemLabel}
             disabled={disabled}
-            data-disabled={disabled ? '' : undefined}
             data-slot="select-item"
-            role="option"
-            aria-disabled={disabled ? 'true' : undefined}
             ref={forwardedRef}
             {...props}
         >
