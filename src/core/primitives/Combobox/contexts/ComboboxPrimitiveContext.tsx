@@ -35,6 +35,8 @@ export type ComboboxPrimitiveContextType = {
     handleSelect: (index: number | null, event?: Event) => void,
     refs: {
         reference: React.RefObject<any>;
+        /** The trigger's element. `reference` is what the popup is positioned against, which `anchor` can change. */
+        domReference: React.RefObject<Element | null>;
         floating: React.RefObject<any>;
         setReference: (node: any) => void;
         setFloating: (node: any) => void;
@@ -86,8 +88,8 @@ export type ComboboxPrimitiveContextType = {
     selectedValues: string[];
     /** Labels for `selectedValues`, in the same order. */
     selectedLabels: string[];
-    /** Deselects one value (multiple only), for chip remove buttons. */
-    removeValue: (value: string, event?: Event) => void;
+    /** Deselects one value (multiple only), for chip remove buttons. False when it wasn't removed (cancelled, disabled or read-only). */
+    removeValue: (value: string, event?: Event) => boolean;
     /** True when a text input is the anchor (Autocomplete): focus stays in it while open. */
     referenceIsInput: boolean;
     setReferenceIsInput: React.Dispatch<React.SetStateAction<boolean>>;

@@ -117,6 +117,8 @@ const ToggleItem = React.forwardRef<ToggleItemElement, ToggleItemProps>(({
             {...ariaProps}
             {...dataProps}
             {...props}
+            // The group holds the selection, so the item reports what the group will do.
+            pressed={isActive}
         >{children}</TogglePrimitive>
     </RovingFocusGroup.Item>;
 });

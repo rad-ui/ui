@@ -55,17 +55,16 @@ const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>
         const removedIndex = removedIndexRef.current;
         removedIndexRef.current = null;
         if (removedIndex === null) return;
-        const reference = refs.reference.current as HTMLElement | null;
-        const active = reference?.ownerDocument.activeElement;
+        const trigger = refs.domReference.current as HTMLElement | null;
+        const active = trigger?.ownerDocument.activeElement;
         if (active && active !== active.ownerDocument.body) return;
-        (removeButtonsRef.current[Math.min(removedIndex, count - 1)] ?? reference)?.focus();
+        (removeButtonsRef.current[Math.min(removedIndex, count - 1)] ?? trigger)?.focus();
     }, [count, refs]);
 
     const removeAt = React.useCallback((index: number, event?: Event) => {
         const value = selectedValues[index];
         if (value === undefined) return;
-        removedIndexRef.current = index;
-        removeValue(value, event);
+        removedIndexRef.current = removeValue(value, event) ? index : null;
     }, [selectedValues, removeValue]);
     const chipsContext = React.useMemo(() => ({ getRemoveLabel, removeButtonsRef, removeAt }), [getRemoveLabel, removeAt]);
 

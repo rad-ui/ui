@@ -86,7 +86,7 @@ const ComboboxPrimitiveItem = React.forwardRef<
     // produce duplicate ids (which would break aria-activedescendant).
     const itemId = virtualItems
         ? `${idPrefix}-option-${virtualItems.sourceIndices[index] ?? value}`
-        : `${idPrefix}-option-${typeof itemValue === 'string' && value ? value : index}`;
+        : typeof itemValue === 'string' && value ? `${idPrefix}-option-${value}` : `${idPrefix}-item-${index}`;
 
     // With a search field, focus stays in the input (virtual focus), so options are never tab stops.
     const itemTabIndex = disabled || usesVirtualFocus ? -1 : isActive ? 0 : -1;
