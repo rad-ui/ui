@@ -7,6 +7,7 @@ import { ComboboxPrimitiveContext } from '~/core/primitives/Combobox/contexts/Co
 import { useActiveIndex } from '~/core/utils/activeIndexStore';
 import { AutocompleteRootContext } from '../contexts/AutocompleteRootContext';
 import { stateData } from '~/core/utils/stateAttributes';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 
 type AutocompleteInputElement = React.ElementRef<typeof Primitive.input>;
 export type AutocompleteInputProps = Omit<React.ComponentPropsWithoutRef<typeof Primitive.input>, 'value' | 'defaultValue'>;
@@ -65,9 +66,7 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         : null;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
-    const pick = (index: number) => handleSelect(index);
-
-    const referenceProps = getReferenceProps({
+        const referenceProps = getReferenceProps({
         ...props,
         value: highlightedLabel ?? search,
         disabled,
@@ -77,7 +76,7 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         },
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
             onChange?.(event);
-            setSearch(event.target.value);
+            setSearch(event.target.value, createValueChangeDetails(event.target.value ? 'input-change' : 'input-clear', event.nativeEvent));
             if (!isOpen) setIsOpen(true);
         },
         onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
@@ -92,7 +91,7 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
             if (event.defaultPrevented) return;
             if (event.key === 'Enter' && isOpen && activeIndex !== null) {
                 event.preventDefault();
-                pick(activeIndex);
+                handleSelect(activeIndex, event.nativeEvent);
             }
         }
     }) as Record<string, unknown>;

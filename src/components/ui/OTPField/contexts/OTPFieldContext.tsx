@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 export type OTPFieldValidationType = 'numeric' | 'alpha' | 'alphanumeric' | 'none';
 
@@ -25,9 +26,9 @@ export type OTPFieldContextValue = {
     indexOf: (element: HTMLInputElement | null) => number;
     focusSlot: (index: number) => void;
     /** Writes `text` starting at `index`, keeping only allowed characters. */
-    insertAt: (index: number, text: string) => void;
+    insertAt: (index: number, text: string, details: ValueChangeDetails) => void;
     /** Removes the character at `index`, shifting the rest left. */
-    removeAt: (index: number) => void;
+    removeAt: (index: number, details: ValueChangeDetails) => void;
 };
 
 const OTPFieldContext = React.createContext<OTPFieldContextValue | null>(null);

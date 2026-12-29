@@ -1,3 +1,4 @@
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import React, { createContext } from 'react';
 
 export type TabsRootContextType = {
@@ -5,7 +6,7 @@ export type TabsRootContextType = {
   /** Stable id prefix used to link each tab to its panel. */
   baseId: string;
   tabValue: string;
-  handleTabChange: (value: string) => void;
+  handleTabChange: (value: string, details?: ValueChangeDetails) => void;
   orientation?: 'horizontal' | 'vertical';
   activationMode?: 'automatic' | 'manual';
   /** Consumer-provided trigger ids, keyed by tab value, so panels stay labelled by their tab. */

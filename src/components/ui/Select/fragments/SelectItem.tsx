@@ -12,7 +12,7 @@ export type SelectItemProps = React.ComponentPropsWithoutRef<typeof ComboboxPrim
 
 const SelectItem = React.forwardRef<SelectItemElement, SelectItemProps>(({ customRootClass, children, className, value, label, disabled, ...props }, forwardedRef) => {
     const { rootClass } = useContext(SelectRootContext);
-    const itemLabel = label || getItemText(children).trim() || value;
+    const itemLabel = label || getItemText(children).trim() || undefined;
     // With a Select.ItemText the parts are laid out by the caller; otherwise all children are the text.
     const hasItemText = findItemTextPart(children) !== null;
 

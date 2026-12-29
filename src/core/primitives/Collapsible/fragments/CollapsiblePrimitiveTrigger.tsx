@@ -2,6 +2,7 @@ import React from 'react';
 import ButtonPrimitive from '~/core/primitives/Button';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useCollapsiblePrimitiveContext } from '../contexts/CollapsiblePrimitiveContext';
+import { createOpenChangeDetails } from '~/core/utils/openChangeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 type CollapsiblePrimitiveTriggerElement = React.ElementRef<typeof ButtonPrimitive>;
@@ -19,7 +20,7 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
         // Allow event to propagate while still calling onOpenChange
         props.onClick?.(event);
         if (!disabled) {
-            onOpenChange(!open);
+            onOpenChange(!open, createOpenChangeDetails('trigger-press', event.nativeEvent));
         }
     };
 
@@ -29,7 +30,7 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
             return;
         }
         if (event.key === KEYBOARD_KEYS.ESCAPE && open && !disabled) {
-            onOpenChange(false);
+            onOpenChange(false, createOpenChangeDetails('escape-key', event.nativeEvent));
         }
     };
 

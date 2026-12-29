@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import Primitive from '~/core/primitives/Primitive';
 import { CollapsiblePrimitiveContext } from '../contexts/CollapsiblePrimitiveContext';
 import useControllableState from '~/core/hooks/useControllableState';
+import { OpenChangeDetails, OpenChangeReason } from '~/core/utils/openChangeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 type CollapsiblePrimitiveRootElement = React.ElementRef<typeof Primitive.div>;
@@ -16,9 +17,10 @@ export type CollapsiblePrimitiveRootProps =
          */
         open?: boolean;
         /**
-         * Callback fired when the open state changes
+         * Called when it opens or closes; a two-parameter handler also gets details
+         * (`reason`, `event`, `cancel()`)
          */
-        onOpenChange?: (open: boolean) => void;
+        onOpenChange?: (open: boolean, details: OpenChangeDetails) => void;
         /**
          * Disables the collapsible
          */
@@ -49,15 +51,15 @@ const CollapsiblePrimitiveRoot = React.forwardRef<
     const contentId = useId();
 
     // Using the useControllableState hook to manage state
-    const [isOpen, setIsOpen] = useControllableState<boolean>(
+    const [isOpen, setIsOpen] = useControllableState<boolean, OpenChangeReason>(
         open,
         defaultOpen,
         onOpenChange
     );
 
-    const handleOpenChange = (newOpen: boolean) => {
+    const handleOpenChange = (newOpen: boolean, details?: OpenChangeDetails) => {
         if (disabled) return;
-        setIsOpen(newOpen);
+        setIsOpen(newOpen, details);
     };
 
     return (

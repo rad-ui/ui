@@ -118,7 +118,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
             activeElement.focus({ preventScroll: true });
         } else if (event.key === 'Enter' || (event.key === ' ' && !isTypingRef.current)) {
             event.preventDefault();
-            handleSelect(activeIndex);
+            handleSelect(activeIndex, event.nativeEvent);
         }
     };
 

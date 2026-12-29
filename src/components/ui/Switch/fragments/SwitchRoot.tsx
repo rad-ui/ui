@@ -12,6 +12,7 @@ import {
 import useControllableState from '~/core/hooks/useControllableState';
 import { useFormReset } from '~/core/hooks/useFormReset';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import clsx from 'clsx';
 import { useFieldControlProps, useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
@@ -28,7 +29,8 @@ export type SwitchRootProps = ComponentPropsWithoutRef<typeof ButtonPrimitive> &
     size?: string;
     defaultChecked?: boolean;
     checked?: boolean;
-    onCheckedChange?: (checked: boolean) => void;
+    /** Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onCheckedChange?: (checked: boolean, details: ValueChangeDetails) => void;
     disabled?: boolean;
     /** Show the state without letting the user change it. Stays focusable. */
     readOnly?: boolean;
@@ -82,9 +84,9 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>((fieldAwarePro
     const accentAttributes = createDataAccentColorAttribute(color);
     const composedAttributes = composeAttributes(dataAttributes, accentAttributes);
 
-    const handleCheckedChange = () => {
+    const handleCheckedChange = (event: React.MouseEvent) => {
         if (disabled || readOnly) return;
-        setIsChecked(!isChecked);
+        setIsChecked(!isChecked, createValueChangeDetails('item-press', event.nativeEvent));
     };
 
     const buttonRef = React.useRef<HTMLButtonElement>(null);
@@ -101,7 +103,7 @@ const SwitchRoot = forwardRef<SwitchRootElement, SwitchRootProps>((fieldAwarePro
     useFormReset(
         // The hidden input knows its form even when `form` points outside the tree.
         () => (rendersFormInput ? hiddenInputRef.current?.form ?? buttonRef.current?.closest('form') : null),
-        () => setIsChecked(Boolean(defaultCheckedRef.current)),
+        () => setIsChecked(Boolean(defaultCheckedRef.current), createValueChangeDetails('form-reset')),
         [rendersFormInput, setIsChecked, form]
     );
 
