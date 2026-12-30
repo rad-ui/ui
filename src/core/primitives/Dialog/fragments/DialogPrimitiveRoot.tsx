@@ -3,6 +3,7 @@ import React, { forwardRef } from 'react';
 import { needsHostElement } from '~/core/utils/hostElement';
 import { DialogPrimitiveContext } from '../context/DialogPrimitiveContext';
 import { DialogNestingContext } from '../context/DialogNestingContext';
+import useNestedEscape from '~/core/hooks/useNestedEscape';
 import Floater from '~/core/primitives/Floater';
 import type { DialogHandle } from '../handle';
 import { useControllableState } from '~/core/hooks/useControllableState';
@@ -150,10 +151,11 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
         escapeKey: !disablePointerDismissal && isTopModal,
         outsidePress: !disablePointerDismissal && dismissOnOutsidePress && isTopModal ? handleOutsidePress : false,
     });
+    const nestedDismiss = useNestedEscape(dismiss, nodeId);
     const role = Floater.useRole(floaterContext, { role: 'dialog' });
 
     const { getReferenceProps, getFloatingProps, getItemProps } = Floater.useInteractions([
-        dismiss,
+        nestedDismiss,
         role
     ]);
 

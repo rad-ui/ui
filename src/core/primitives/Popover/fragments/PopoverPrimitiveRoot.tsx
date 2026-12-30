@@ -2,6 +2,7 @@
 
 import React, { forwardRef } from 'react';
 import { needsHostElement } from '~/core/utils/hostElement';
+import useNestedEscape from '~/core/hooks/useNestedEscape';
 import Floater from '~/core/primitives/Floater';
 import Primitive from '~/core/primitives/Primitive';
 import { useControllableState } from '~/core/hooks/useControllableState';
@@ -267,12 +268,13 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
         }
     });
 
+    const nestedDismiss = useNestedEscape(dismiss, nodeId);
     const role = Floater.useRole(floatingContext, { role: 'dialog' });
 
     const { getReferenceProps, getFloatingProps } = Floater.useInteractions([
         click,
         hover,
-        dismiss,
+        nestedDismiss,
         role
     ]);
 
