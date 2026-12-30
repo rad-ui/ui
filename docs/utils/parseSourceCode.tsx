@@ -79,7 +79,7 @@ const readPackagedClarityStyle = (componentStylePath: string) => {
     if (typeof target !== 'string') return null;
 
     // Export targets are package-relative ("./dist/styles/clarity/*").
-    const filePath = path.join(RADUI_PACKAGE_DIR, target.replace('*', componentStylePath));
+    const filePath = path.join(RADUI_PACKAGE_DIR, target.split('*').join(componentStylePath));
     return fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
 }
 
