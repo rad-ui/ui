@@ -62,6 +62,7 @@ Open these as needed based on the task:
 - `knowledge/features/styling-namespaces.md`
   Use for `Theme classNamespace` behavior and generated class rules.
 - `knowledge/good_practices/index.md`
+- `knowledge/good_practices/dependency-overrides.md`
   Use for implementation guardrails, especially SSR-safe class generation and avoiding `querySelector`.
 - `knowledge/querySelector-to-refs/components-analysis.md`
   Use when touching components that currently rely on `querySelector`.

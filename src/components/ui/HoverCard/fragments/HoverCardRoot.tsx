@@ -83,7 +83,10 @@ const HoverCardRoot = forwardRef<HoverCardRootElement, HoverCardRootProps>(({ ch
         if (!newOpen) handle?.close();
     };
 
+    // Popups inside the card are its children: Escape closes them first.
+    const nodeId = Floater.useFloatingNodeId();
     const { refs: floatingRefs, floatingStyles, context: floatingContext, placement: resolvedPlacement } = Floater.useFloating({
+        nodeId,
         open,
         onOpenChange: (nextOpen, event, reason) => handleOpenChange(nextOpen, fromFloatingReason(reason), event),
         placement: toPlacement(positioning.side ?? 'bottom', positioning.align),
@@ -114,7 +117,9 @@ const HoverCardRoot = forwardRef<HoverCardRootElement, HoverCardRootProps>(({ ch
     const closeTimeoutRef = useRef<number | null>(null);
 
     const role = Floater.useRole(floatingContext, { role: 'dialog' });
-    const dismiss = Floater.useDismiss(floatingContext);
+    // Focus is usually elsewhere while a card is open. Capture hears Escape before a Dialog around it
+    // does, so it closes only the card.
+    const dismiss = Floater.useDismiss(floatingContext, { capture: { escapeKey: true } });
 
     // The trigger is a non-interactive wrapper (usually around a link), so it
     // only receives the dismiss handlers; aria-expanded/aria-haspopup are not
@@ -235,7 +240,9 @@ const HoverCardRoot = forwardRef<HoverCardRootElement, HoverCardRootProps>(({ ch
 
     return <HoverCardContext.Provider value={sendValues}>
         <div ref={ref} className={clsx(rootClass && `${rootClass}-root`, className)} data-slot="hover-card-root" {...props}>
-            {typeof children === 'function' ? children({ payload: handleState?.payload }) : children}
+            <Floater.FloatingNode id={nodeId}>
+                {typeof children === 'function' ? children({ payload: handleState?.payload }) : children}
+            </Floater.FloatingNode>
         </div>
     </HoverCardContext.Provider>;
 });

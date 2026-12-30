@@ -1,6 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { composeRefs } from '~/core';
+import { useFormReset } from '~/core/hooks/useFormReset';
 import TextFieldContext from '../contexts/TextFieldContext';
 
 export type TextFieldInputProps = React.ComponentPropsWithoutRef<'input'> & {
@@ -26,6 +27,11 @@ const TextFieldInput = React.forwardRef<HTMLInputElement, TextFieldInputProps>((
             setHasValue(String(defaultValue).length > 0);
         }
     }, [defaultValue, setHasValue, value]);
+
+    // A form reset puts the text back without an input event.
+    useFormReset(() => inputRef.current?.form, () => {
+        if (value === undefined) setHasValue(Boolean(inputRef.current?.value));
+    }, [inputRef, props.form]);
 
     const handleInput = (event: React.FormEvent<HTMLInputElement>) => {
         setHasValue(event.currentTarget.value.length > 0);

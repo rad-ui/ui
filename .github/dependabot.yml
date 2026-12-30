@@ -1,12 +1,55 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Pull requests go to the default branch. Don't set `target-branch`: Dependabot
+# then ignores this file for security updates, and version updates pile up on a
+# branch nobody merges until the open pull request limit stops them.
 version: 2
 updates:
-  - package-ecosystem: "npm" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  # The published package and its tooling (npm, package-lock.json).
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-    target-branch: "security-fixes"
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      root-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      root:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # The docs site (pnpm, docs/pnpm-lock.yaml).
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      docs-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      docs:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # Third-party actions are pinned to a commit; this keeps the pins current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

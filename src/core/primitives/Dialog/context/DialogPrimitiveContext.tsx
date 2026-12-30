@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import { createContext } from 'react';
 import type { OpenChangeReason } from '~/core/utils/openChangeDetails';
 import type { DismissHandlers } from '~/core/utils/outsideInteraction';
@@ -6,7 +7,9 @@ import type { DismissHandlers } from '~/core/utils/outsideInteraction';
 type DialogPrimitiveContextType = {
   isOpen: boolean;
   handleOpenChange: (open: boolean, reason?: OpenChangeReason, event?: Event) => void;
-  handleOverlayClick: () => void;
+  handleOverlayClick: (event?: Event) => void;
+  /** The overlay's element: it closes the dialog itself, on click (see useOverlayPress). */
+  overlayRef?: React.MutableRefObject<HTMLDivElement | null>;
   getItemProps: (userProps?: Record<string, unknown>) => any;
   getReferenceProps: (userProps?: Record<string, unknown>) => any;
   getFloatingProps: (userProps?: Record<string, unknown>) => any;

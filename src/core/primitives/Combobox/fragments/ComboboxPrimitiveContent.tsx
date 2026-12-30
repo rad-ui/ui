@@ -9,6 +9,8 @@ import { getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import useFocusWhenVisible from '~/core/hooks/useFocusWhenVisible';
 import { firstFocusable, toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
+import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { useActiveOptionId } from '../hooks/useActiveOptionId';
 
 export type ComboboxPrimitiveContentProps = {
     children: React.ReactNode;
@@ -49,7 +51,7 @@ function getPlacementState(placement: string) {
 const ComboboxPrimitiveContent = React.forwardRef<
     React.ElementRef<'div'>,
     ComboboxPrimitiveContentProps & React.ComponentPropsWithoutRef<'div'>
->(({ children, className, style, onKeyDownCapture, forceMount = false, side, align, sideOffset, alignOffset, ...props }, forwardedRef) => {
+>(({ children, className, style, onKeyDownCapture, forceMount = false, position: _position, side, align, sideOffset, alignOffset, ...props }, forwardedRef) => {
     const { forceMount: portalForceMount } = useContext(ComboboxPrimitivePortalContext);
     const {
         isOpen,
@@ -74,7 +76,18 @@ const ComboboxPrimitiveContent = React.forwardRef<
         transitionMounted,
         transitionStatus,
         modal = false,
-        setContentPlacement
+        setContentPlacement,
+        inline = false,
+        grid = false,
+        columns,
+        virtualItems,
+        usesVirtualFocus,
+        mountedItemsStore,
+        handleGridKeyDown,
+        handleNavigate,
+        getFirstAvailableIndex,
+        selectedIndex,
+        disabled
     } = useContext(ComboboxPrimitiveContext);
 
     // Positioning props on Content are handed to the Root, which places the list. Without this they
@@ -86,6 +99,9 @@ const ComboboxPrimitiveContent = React.forwardRef<
     }, [setContentPlacement, side, align, sideOffset, alignOffset]);
     useLayoutEffect(() => () => setContentPlacement?.(null), [setContentPlacement]);
     const mergedRef = Floater.useMergeRefs([refs.setFloating, forwardedRef]);
+    const activeOptionId = useActiveOptionId({ activeIndexStore, mountedItemsStore, elementsRef });
+    // When virtualized, options place themselves; Floating UI would number the rendered ones from 0.
+    const [unusedListRefs] = React.useState(() => ({ elementsRef: { current: [] }, labelsRef: { current: [] } }));
 
     // Closed, force-mounted content must never hold focus. A focus move queued while the list
     // was opening can land after a quick close; send it back to the trigger (or `finalFocus`).
@@ -111,16 +127,18 @@ const ComboboxPrimitiveContent = React.forwardRef<
     // phase, ahead of Floating UI's handler), and let Enter/Space select it directly.
     const handleContainerKeyDownCapture = (event: React.KeyboardEvent<HTMLDivElement>) => {
         onKeyDownCapture?.(event);
+        if (event.defaultPrevented) return;
+        if (!hasSearch && handleGridKeyDown(event)) return;
         const activeIndex = activeIndexStore.get();
         if (event.defaultPrevented || hasSearch || event.target !== event.currentTarget || activeIndex === null) return;
         const activeElement = elementsRef.current[activeIndex];
-        if (!activeElement) return;
+        if (!activeElement && !virtualItems) return;
 
         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-            activeElement.focus({ preventScroll: true });
+            if (!usesVirtualFocus) activeElement?.focus({ preventScroll: true });
         } else if (event.key === 'Enter' || (event.key === ' ' && !isTypingRef.current)) {
             event.preventDefault();
-            handleSelect(activeIndex);
+            handleSelect(activeIndex, event.nativeEvent);
         }
     };
 
@@ -142,10 +160,17 @@ const ComboboxPrimitiveContent = React.forwardRef<
     const listChildren = hasSearchPart ? childArray.filter((child) => !isSearchPart(child)) : [];
 
     useFocusWhenVisible(
-        isOpen && !isHiddenUntilPositioned && !referenceIsInput,
+        isOpen && !inline && !isHiddenUntilPositioned && !referenceIsInput,
         () => refs.floating.current,
-        () => hasSearchPart ? firstFocusable(refs.floating.current) : selectedItemRef.current ?? refs.floating.current
+        () => hasSearchPart ? firstFocusable(refs.floating.current) : (usesVirtualFocus ? null : selectedItemRef.current) ?? refs.floating.current
     );
+
+    // A virtualizer renders no options until it has measured the popup, so an empty popup can't be told
+    // by its options; styles that hide one need these.
+    const virtualizedData = virtualItems && {
+        'data-virtualized': '',
+        'data-empty': virtualItems.count === 0 ? '' : undefined
+    };
 
     const floatingProps = (getFloatingProps as (userProps?: Record<string, unknown>) => Record<string, unknown>)({
         ...props,
@@ -166,6 +191,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
         },
         dir,
         ...stateData(isOpen ? 'open' : 'closed'),
+        ...virtualizedData,
         'data-side': placementState.side,
         'data-align': placementState.align,
         'data-positioned': isPositioned ? '' : undefined
@@ -174,8 +200,65 @@ const ComboboxPrimitiveContent = React.forwardRef<
         id: listboxId,
         role: listboxRole,
         'aria-orientation': listboxOrientation,
+        'aria-activedescendant': _floatingActiveId,
         ...popupProps
     } = floatingProps as Record<string, any>;
+    // The search input has focus and points at the active option; the popup around it has no role.
+    if (hasSearchPart) delete popupProps['aria-activedescendant'];
+
+    // Role and state of the element that owns the options.
+    const listProps = {
+        id: listboxId,
+        role: listboxRole,
+        'aria-orientation': grid ? undefined : listboxOrientation,
+        'aria-multiselectable': multiple || undefined,
+        // Options that aren't rendered still count.
+        'aria-rowcount': grid && virtualItems && columns ? Math.ceil(virtualItems.count / columns) : undefined,
+        'aria-colcount': grid && virtualItems ? columns : undefined
+    };
+    // Without a search input the list itself holds focus and points at the highlighted option.
+    const ownsFocus = usesVirtualFocus && !hasSearch && !hasSearchPart;
+    const focusProps = ownsFocus ? { 'aria-activedescendant': activeOptionId } : undefined;
+    const listRefs = virtualItems ? unusedListRefs : { elementsRef, labelsRef };
+
+    if (inline) {
+        const inlineProps = {
+            ...props,
+            className,
+            style,
+            dir,
+            ...stateData('open'),
+            'data-inline': '',
+            ...virtualizedData,
+            onKeyDown: popupProps.onKeyDown,
+            onKeyDownCapture: handleContainerKeyDownCapture,
+            onPointerMove: popupProps.onPointerMove
+        };
+        const listFocusProps = ownsFocus && {
+            ...focusProps,
+            tabIndex: disabled ? -1 : 0,
+            'aria-disabled': disabled || undefined,
+            onFocus: composeEventHandlers(props.onFocus, () => {
+                if (activeIndexStore.get() === null) handleNavigate(selectedIndex ?? getFirstAvailableIndex());
+            }),
+            onMouseDown: composeEventHandlers(props.onMouseDown, (event: React.MouseEvent<HTMLDivElement>) => {
+                event.currentTarget.focus({ preventScroll: true });
+            }, { checkForDefaultPrevented: false })
+        };
+        return (
+            <Floater.FloatingList {...listRefs}>
+                {hasSearchPart ? (
+                    <div ref={mergedRef} {...inlineProps}>
+                        {leadingSearch}
+                        <div {...listProps} data-slot="combobox-listbox">{listChildren}</div>
+                        {trailingSearch}
+                    </div>
+                ) : (
+                    <div ref={mergedRef} {...inlineProps} {...listFocusProps} {...listProps}>{children}</div>
+                )}
+            </Floater.FloatingList>
+        );
+    }
 
     if (!transitionMounted && !forceMount && !portalForceMount) return null;
 
@@ -194,13 +277,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
     const popup = hasSearchPart ? (
         <div ref={mergedRef} {...shownProps} id={`${listboxId}-popup`}>
             {leadingSearch}
-            <div
-                id={listboxId}
-                role={listboxRole}
-                aria-orientation={listboxOrientation}
-                aria-multiselectable={multiple || undefined}
-                data-slot="combobox-listbox"
-            >
+            <div {...listProps} data-slot="combobox-listbox">
                 {listChildren}
             </div>
             {trailingSearch}
@@ -209,10 +286,8 @@ const ComboboxPrimitiveContent = React.forwardRef<
         <div
             ref={mergedRef}
             {...shownProps}
-            id={listboxId}
-            role={listboxRole}
-            aria-orientation={listboxOrientation}
-            aria-multiselectable={multiple || undefined}
+            {...focusProps}
+            {...listProps}
         >
             {children}
         </div>
@@ -232,7 +307,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
             disabled={!isOpen || isHiddenUntilPositioned || referenceIsInput}
             returnFocus={toReturnFocus(finalFocus)}
         >
-            <Floater.FloatingList elementsRef={elementsRef} labelsRef={labelsRef}>
+            <Floater.FloatingList {...listRefs}>
                 {popup}
             </Floater.FloatingList>
         </Floater.FocusManager>

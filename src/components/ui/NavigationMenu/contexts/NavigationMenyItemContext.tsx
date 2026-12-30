@@ -5,6 +5,7 @@ export interface NavigationMenuItemContextProps {
    handleTrigger: (event?: React.MouseEvent<HTMLElement>) => void,
    triggerRef: React.RefObject<HTMLButtonElement>,
    contentId?: string,
+   setContentId?: (id: string | undefined) => void,
    /** Links register here so the item can move focus into the panel without querying the DOM. */
    registerLink?: (node: HTMLElement) => () => void,
    /** Opens the panel (if needed) and focuses its first link once it is rendered. */

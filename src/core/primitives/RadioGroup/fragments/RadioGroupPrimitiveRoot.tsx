@@ -3,7 +3,9 @@ import Primitive from '../../Primitive';
 import RadioGroupContext from '../context/RadioGroupContext';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import useControllableState from '~/core/hooks/useControllableState';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useFormReset } from '~/core/hooks/useFormReset';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useDirection } from '~/core/hooks/useDirection';
@@ -13,8 +15,11 @@ export type RadioGroupPrimitiveRootElement = React.ElementRef<typeof Primitive.d
 export type RadioGroupPrimitiveRootProps = React.ComponentPropsWithoutRef<typeof Primitive.div> & {
     value?: string;
     defaultValue?: string;
-    /** Written as a method so a handler for your own union of strings type-checks. */
-    onValueChange?(value: string): void;
+    /**
+     * Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`).
+     * Written as a method so a handler for your own union of strings type-checks.
+     */
+    onValueChange?(value: string, details: ValueChangeDetails): void;
     disabled?: boolean;
     /** Show the selection without letting the user change it. Radios stay focusable. */
     readOnly?: boolean;
@@ -62,10 +67,24 @@ const RadioGroupPrimitiveRoot = React.forwardRef<RadioGroupPrimitiveRootElement,
             if (typeof inputRef === 'function') inputRef(node);
             else if (inputRef) (inputRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
         }, [inputRef]);
+        const requiredInputRef = React.useRef<HTMLInputElement | null>(null);
+        const setRequiredInput = React.useCallback((node: HTMLInputElement | null) => {
+            requiredInputRef.current = node;
+            if (!name) formInputRef.current = node;
+        }, [name]);
         const defaultValueRef = React.useRef(defaultValue);
 
         // Native radios return to their default selection when their form resets.
-        useFormReset(() => formInputRef.current?.form, () => setSelectedValue(defaultValueRef.current), [setSelectedValue, name, required, form]);
+        const [resetCount, countReset] = React.useReducer((count: number) => count + 1, 0);
+        useFormReset(() => formInputRef.current?.form, () => {
+            setSelectedValue(defaultValueRef.current, createValueChangeDetails('form-reset'));
+            countReset();
+        }, [setSelectedValue, name, required, form]);
+        // The browser reset the validation input itself. When the change was cancelled, put it back.
+        useLayoutEffect(() => {
+            if (resetCount && requiredInputRef.current) requiredInputRef.current.checked = !(selectedValue === '' || selectedValue == null);
+            // eslint-disable-next-line react-hooks/exhaustive-deps -- only after a reset
+        }, [resetCount]);
 
         const sendItems = {
             selectedValue,
@@ -118,10 +137,11 @@ const RadioGroupPrimitiveRoot = React.forwardRef<RadioGroupPrimitiveRootElement,
                 )}
                 {required && (
                     // Unnamed so it never adds a FormData entry; it only exists so native
-                    // constraint validation blocks submission while nothing is selected.
+                    // constraint validation blocks submission while nothing is selected. A checkbox:
+                    // browsers don't validate a radio that has no name.
                     <input
-                        ref={name ? undefined : formInputRef}
-                        type='radio'
+                        ref={setRequiredInput}
+                        type='checkbox'
                         form={form}
                         checked={!isEmpty}
                         onChange={() => {}}

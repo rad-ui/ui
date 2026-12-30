@@ -20,6 +20,8 @@ const SelectContent = React.forwardRef<SelectContentElement, SelectContentProps>
     if (isProbe) return <>{children}</>;
 
     return (
+        // Outside Content, which looks for a Search part among its direct children.
+        <SelectContentContext.Provider value={contentNode}>
         <ComboboxPrimitive.Content
             className={clsx(rootClass ? `${rootClass}-content` : undefined, className) || undefined}
             position={position}
@@ -28,8 +30,9 @@ const SelectContent = React.forwardRef<SelectContentElement, SelectContentProps>
             ref={ref}
             {...props}
         >
-            <SelectContentContext.Provider value={contentNode}>{children}</SelectContentContext.Provider>
+            {children}
         </ComboboxPrimitive.Content>
+        </SelectContentContext.Provider>
     );
 });
 

@@ -27,6 +27,7 @@ const CollapsiblePrimitiveContent = React.forwardRef<
         open,
         onOpenChange,
         contentId,
+        setContentId,
         transitionDuration,
         transitionTimingFunction
     } = useCollapsiblePrimitiveContext();
@@ -211,6 +212,12 @@ const CollapsiblePrimitiveContent = React.forwardRef<
         node.addEventListener('beforematch', handleBeforeMatch);
         return () => node.removeEventListener('beforematch', handleBeforeMatch);
     }, [hiddenUntilFound, open, isPresent]);
+
+    const { id: customId } = props;
+    useLayoutEffect(() => {
+        setContentId?.(customId);
+        return () => setContentId?.(undefined);
+    }, [customId, setContentId]);
 
     const shouldRender = open || isPresent || forceMount || hiddenUntilFound;
 

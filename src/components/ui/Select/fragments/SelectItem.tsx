@@ -14,12 +14,12 @@ export type SelectItemProps = React.ComponentPropsWithoutRef<typeof ComboboxPrim
 const SelectItem = React.forwardRef<SelectItemElement, SelectItemProps>(({ customRootClass, children, className, value, label, disabled, ...props }, forwardedRef) => {
     const { rootClass, reportItemLabel } = useContext(SelectRootContext);
     const isProbe = useContext(SelectLabelProbeContext);
-    const itemLabel = label || getItemText(children).trim() || value;
+    const itemLabel = label || getItemText(children).trim() || undefined;
     // With a Select.ItemText the parts are laid out by the caller; otherwise all children are the text.
     const hasItemText = findItemTextPart(children) !== null;
 
     useLayoutEffect(() => {
-        if (isProbe) reportItemLabel?.(value, itemLabel);
+        if (isProbe && typeof value === 'string') reportItemLabel?.(value, itemLabel ?? value);
     }, [isProbe, reportItemLabel, value, itemLabel]);
     if (isProbe) return null;
 
@@ -29,10 +29,7 @@ const SelectItem = React.forwardRef<SelectItemElement, SelectItemProps>(({ custo
             value={value}
             label={itemLabel}
             disabled={disabled}
-            data-disabled={disabled ? '' : undefined}
             data-slot="select-item"
-            role="option"
-            aria-disabled={disabled ? 'true' : undefined}
             ref={forwardedRef}
             {...props}
         >

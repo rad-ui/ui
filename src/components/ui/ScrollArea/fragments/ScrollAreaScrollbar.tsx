@@ -10,6 +10,11 @@ import { stateData } from '~/core/utils/stateAttributes';
 type ScrollAreaScrollbarElement = ElementRef<typeof Primitive.div>;
 export type ScrollAreaScrollbarProps = ComponentPropsWithoutRef<typeof Primitive.div> & {
     orientation?: 'horizontal' | 'vertical';
+    /**
+     * Keep the scrollbar laid out while nothing overflows, with `data-state="hidden"`,
+     * so it can fade out or hold its space.
+     */
+    forceMount?: boolean;
 };
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -22,6 +27,7 @@ const ScrollAreaScrollbar = forwardRef<ScrollAreaScrollbarElement, ScrollAreaScr
     children,
     className = '',
     orientation = 'vertical',
+    forceMount = false,
     style,
     onMouseDown,
     onMouseUp,
@@ -208,7 +214,7 @@ const ScrollAreaScrollbar = forwardRef<ScrollAreaScrollbarElement, ScrollAreaScr
                 // the offset would push it off the track.
                 ...(orientation === 'horizontal' ? { direction: 'ltr' as const } : null),
                 ...style,
-                ...(shouldKeepInDOM ? null : { display: 'none' })
+                ...(shouldKeepInDOM || forceMount ? null : { display: 'none' })
             }}
             onMouseDown={(event) => {
                 onMouseDown?.(event);

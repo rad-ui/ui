@@ -2,6 +2,7 @@
 import React, { forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DrawerVirtualKeyboardContext } from '../context/DrawerVirtualKeyboardContext';
 import useVirtualKeyboardInset from '../hooks/useVirtualKeyboardInset';
+import { mergeProps } from '~/core/utils/mergeProps';
 import clsx from 'clsx';
 import { DrawerContext } from '../context/DrawerContext';
 import { DrawerPopupContext } from '../context/DrawerPopupContext';
@@ -263,6 +264,9 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { style: _ignored = undefined, ...floatingProps } = (getFloatingProps() ?? {}) as any;
 
+    // Your handlers run before the swipe's and Floating UI's instead of replacing them.
+    const contentProps = mergeProps(mergeProps(floatingProps, { ...pointerProps, ...touchProps }), props);
+
     if (!mounted) return null;
 
     // modal=false: no focus trap; modal=true or 'trap-focus': trap focus
@@ -285,9 +289,6 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
                 <Primitive.div
                     ref={mergedRef}
                     asChild={asChild}
-                    {...floatingProps}
-                    {...pointerProps}
-                    {...touchProps}
                     style={popupStyle}
                     role={role}
                     aria-modal={resolvedAriaModal}
@@ -304,7 +305,7 @@ const DrawerContent = forwardRef<DrawerContentElement, DrawerContentProps>(({
                     data-nested-drawer-open={childOpenCount > 0 ? 'true' : undefined}
                     data-nested-drawer-swiping={nestedSwiping ? 'true' : undefined}
                     className={clsx(rootClass && `${rootClass}-content`, className)}
-                    {...props}
+                    {...contentProps}
                 >
                     <div className={clsx(rootClass && `${rootClass}-content-inner`)}>
                         {children}

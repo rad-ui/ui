@@ -18,12 +18,18 @@ export interface NavigationMenuContentProps extends React.ComponentPropsWithoutR
 
 const NavigationMenuContent = React.forwardRef<NavigationMenuContentElement, NavigationMenuContentProps>(
     ({ children, className, loop, onKeyDown, forceMount = false, ...props }, ref) => {
-        const { itemOpen, contentId, flushPendingFocus, contentNodeRef, triggerRef } = React.useContext(NavigationMenuItemContext);
+        const { itemOpen, contentId, setContentId, flushPendingFocus, contentNodeRef, triggerRef } = React.useContext(NavigationMenuItemContext);
         const { rootClass, contentLoop, dir, viewport, setActiveContent, triggersRef, onOpenChangeComplete } = React.useContext(NavigationMenuRootContext);
         const contentRef = React.useRef<HTMLDivElement | null>(null);
         const resolvedLoop = loop ?? contentLoop;
 
         React.useImperativeHandle(ref, () => contentRef.current as HTMLDivElement);
+
+        const { id: customId } = props;
+        React.useEffect(() => {
+            setContentId?.(customId);
+            return () => setContentId?.(undefined);
+        }, [customId, setContentId]);
 
         const setContentNode = React.useCallback((node: HTMLDivElement | null) => {
             contentRef.current = node;

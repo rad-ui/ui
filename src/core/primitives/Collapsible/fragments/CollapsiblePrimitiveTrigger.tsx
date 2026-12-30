@@ -2,6 +2,7 @@ import React from 'react';
 import ButtonPrimitive from '~/core/primitives/Button';
 import { KEYBOARD_KEYS } from '~/core/utils/keyboard';
 import { useCollapsiblePrimitiveContext } from '../contexts/CollapsiblePrimitiveContext';
+import { createOpenChangeDetails } from '~/core/utils/openChangeDetails';
 import { stateData } from '~/core/utils/stateAttributes';
 
 type CollapsiblePrimitiveTriggerElement = React.ElementRef<typeof ButtonPrimitive>;
@@ -16,10 +17,10 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
     const { open, onOpenChange, disabled, contentId } = useCollapsiblePrimitiveContext();
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        // Allow event to propagate while still calling onOpenChange
+        // The consumer's handler runs first and can keep it as it is with preventDefault().
         props.onClick?.(event);
-        if (!disabled) {
-            onOpenChange(!open);
+        if (!disabled && !event.defaultPrevented) {
+            onOpenChange(!open, createOpenChangeDetails('trigger-press', event.nativeEvent));
         }
     };
 
@@ -29,7 +30,10 @@ const CollapsiblePrimitiveTrigger = React.forwardRef<
             return;
         }
         if (event.key === KEYBOARD_KEYS.ESCAPE && open && !disabled) {
-            onOpenChange(false);
+            const details = createOpenChangeDetails('escape-key', event.nativeEvent);
+            onOpenChange(false, details);
+            // This Escape is used up: a Dialog around it stays open.
+            if (!details.isCanceled) event.stopPropagation();
         }
     };
 

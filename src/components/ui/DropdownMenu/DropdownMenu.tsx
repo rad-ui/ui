@@ -2,6 +2,8 @@ import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import DropdownMenuRoot from './fragments/DropdownMenuRoot';
 import DropdownMenuTrigger from './fragments/DropdownMenuTrigger';
 import DropdownMenuContent from './fragments/DropdownMenuContent';
+import DropdownMenuSearch from './fragments/DropdownMenuSearch';
+import DropdownMenuEmpty from './fragments/DropdownMenuEmpty';
 import DropdownMenuPortal from './fragments/DropdownMenuPortal';
 import DropdownMenuBackdrop from './fragments/DropdownMenuBackdrop';
 import DropdownMenuItem from './fragments/DropdownMenuItem';
@@ -25,6 +27,8 @@ type DropdownMenuComponent = React.ForwardRefExoticComponent<DropdownMenuProps &
     Root: typeof DropdownMenuRoot;
     Trigger: typeof DropdownMenuTrigger;
     Content: typeof DropdownMenuContent;
+    Empty: typeof DropdownMenuEmpty;
+    Search: typeof DropdownMenuSearch;
     Portal: typeof DropdownMenuPortal;
     Backdrop: typeof DropdownMenuBackdrop;
     Item: typeof DropdownMenuItem;
@@ -53,6 +57,8 @@ DropdownMenu.displayName = 'DropdownMenu';
 DropdownMenu.Root = DropdownMenuRoot;
 DropdownMenu.Trigger = DropdownMenuTrigger;
 DropdownMenu.Content = DropdownMenuContent;
+DropdownMenu.Empty = DropdownMenuEmpty;
+DropdownMenu.Search = DropdownMenuSearch;
 DropdownMenu.Portal = DropdownMenuPortal;
 DropdownMenu.Backdrop = DropdownMenuBackdrop;
 DropdownMenu.Item = DropdownMenuItem;
@@ -72,6 +78,8 @@ DropdownMenu.createHandle = createPopupHandle;
 export type { DropdownMenuRootProps } from './fragments/DropdownMenuRoot';
 export type { DropdownMenuTriggerProps } from './fragments/DropdownMenuTrigger';
 export type { DropdownMenuContentProps } from './fragments/DropdownMenuContent';
+export type { DropdownMenuEmptyProps } from './fragments/DropdownMenuEmpty';
+export type { DropdownMenuSearchProps } from './fragments/DropdownMenuSearch';
 export type { DropdownMenuPortalProps } from './fragments/DropdownMenuPortal';
 export type { DropdownMenuBackdropProps } from './fragments/DropdownMenuBackdrop';
 export type { DropdownMenuItemProps } from './fragments/DropdownMenuItem';
@@ -91,6 +99,8 @@ export {
     DropdownMenuRoot as Root,
     DropdownMenuTrigger as Trigger,
     DropdownMenuContent as Content,
+    DropdownMenuEmpty as Empty,
+    DropdownMenuSearch as Search,
     DropdownMenuPortal as Portal,
     DropdownMenuBackdrop as Backdrop,
     DropdownMenuItem as Item,

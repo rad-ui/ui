@@ -234,7 +234,8 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
 
         const focus = useFocus(context, { enabled: !disabled });
 
-        const dismiss = useDismiss(context);
+        // Capture hears Escape before a Dialog around it does, so it closes only the tooltip, wherever focus is.
+        const dismiss = useDismiss(context, { capture: { escapeKey: true } });
 
         const role = useRole(context, { role: 'tooltip' });
 

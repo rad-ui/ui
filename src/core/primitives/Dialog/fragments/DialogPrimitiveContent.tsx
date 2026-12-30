@@ -121,11 +121,17 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
         const target = resolveFinalFocus();
 
         if (target) {
+            const content = refs.floating?.current as HTMLElement | null | undefined;
             requestAnimationFrame(() => {
+                // The page stays usable under a dialog that isn't modal. When a press on another
+                // control closed it, focus is there now and must not be pulled back.
+                const active = document.activeElement;
+                const movedOn = active && active !== document.body && !content?.contains(active);
+                if (modal !== true && finalFocus === true && movedOn) return;
                 target.focus();
             });
         }
-    }, [finalFocus, isOpen, referenceElement]);
+    }, [finalFocus, isOpen, modal, referenceElement, refs]);
 
     // A specific target (a ref, or a function) is focused here with preventScroll, so a tall, scrolling
     // dialog opens at its top instead of jumping to that element (#2278). The focus manager then gets -1

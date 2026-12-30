@@ -114,22 +114,24 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
         setIsOpen(open);
         if (!open) handle?.close();
     };
+    const overlayRef = React.useRef<HTMLDivElement | null>(null);
     const contentHandlersRef = React.useRef<DismissHandlers>({});
     // The overlay's click follows the press the Content's handlers already saw: respect their answer.
     const outsidePressPreventedRef = React.useRef(false);
     const handleOutsidePress = (event: MouseEvent) => {
         const allowed = allowsOutsidePress(contentHandlersRef.current, event);
         outsidePressPreventedRef.current = !allowed;
-        return allowed;
+        // A press on the overlay is closed by its own click.
+        return allowed && (!overlayRef.current || event.target !== overlayRef.current);
     };
-    const handleOverlayClick = () => {
+    const handleOverlayClick = (event?: Event) => {
         if (disablePointerDismissal || !dismissOnOutsidePress) return;
         if (outsidePressPreventedRef.current) {
             outsidePressPreventedRef.current = false;
             return;
         }
         onClickOutside();
-        handleOpenChange(false, 'outside-press');
+        handleOpenChange(false, 'outside-press', event);
     };
 
     const { context: floaterContext, refs, floatingStyles } = Floater.useFloating({
@@ -158,7 +160,7 @@ const DialogPrimitiveRootInner = forwardRef<HTMLDivElement, DialogPrimitiveRootP
     usePopupActions(actionsRef, () => handleOpenChange(false, 'imperative-action'));
 
     useHandleTriggerId(handle, triggerId, defaultTriggerId, Boolean(isOpen));
-    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal, contentHandlersRef };
+    const contextProps = { isOpen, handleOpenChange, floaterContext, handleOverlayClick, overlayRef, getReferenceProps, getFloatingProps, getItemProps, refs, floatingStyles, nested: Boolean(parentNesting), openChildCount, onOpenChangeComplete, modal, isTopModal, contentHandlersRef };
     const content = typeof children === 'function' ? children({ payload: handleState?.payload }) : children;
     return (
         <DialogNestingContext.Provider value={nesting}>

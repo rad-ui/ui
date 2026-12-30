@@ -11,6 +11,8 @@ import { createContext, RefObject } from 'react';
  * @property {Map<string, RefObject<HTMLElement>>} itemRefs - Map of item IDs to their refs
  * @property {Function} registerItemRef - Function to register an item's ref
  * @property {Function} unregisterItemRef - Function to unregister an item's ref
+ * @property {Function} getOrderedItems - The registered item ids in document order, read when called
+ * @property {Function} syncTabStop - Moves the tab stop to an enabled item when its item is gone or disabled
  */
 export type RovingFocusGroupContextTypes = {
   focusedItemId: string | null;
@@ -22,6 +24,8 @@ export type RovingFocusGroupContextTypes = {
   itemRefs: Map<string, RefObject<HTMLElement>>;
   registerItemRef: (id: string, ref: RefObject<HTMLElement>) => void;
   unregisterItemRef: (id: string) => void;
+  getOrderedItems: () => string[];
+  syncTabStop: () => void;
 }
 
 /**
@@ -38,5 +42,7 @@ export const RovingFocusGroupContext = createContext<RovingFocusGroupContextType
     groupRef: null,
     itemRefs: new Map(),
     registerItemRef: () => {},
-    unregisterItemRef: () => {}
+    unregisterItemRef: () => {},
+    getOrderedItems: () => [],
+    syncTabStop: () => {}
 });

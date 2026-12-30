@@ -12,3 +12,4 @@
 #{baremetal.$theme-root} :where(.rad-ui-combobox-empty) { @include baremetal.body-text; padding: 0.5rem; }
 #{baremetal.$theme-root} :where(.rad-ui-combobox-separator) { @include baremetal.divider; }
 #{baremetal.$theme-root} :where(.rad-ui-combobox-backdrop) { position: fixed; inset: 0; }
+#{baremetal.$theme-root} :where(.rad-ui-combobox-row) { display: flex; gap: 0.25rem; }
