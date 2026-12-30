@@ -72,8 +72,8 @@ importers:
         specifier: ^1.379.3
         version: 1.379.3
       posthog-node:
-        specifier: ^5.35.15
-        version: 5.35.15
+        specifier: ^6.13.4
+        version: 6.13.4
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -790,8 +790,14 @@ packages:
   '@posthog/core@1.30.6':
     resolution: {integrity: sha512-9X9IUm4Iw9M+nxWOou8LdsvUCyAhDNwzYchMZOcOUVu+CY2oq19GJHC7fZ7UERoUppKVbgWQD51NlfFMHkjGKg==}
 
+  '@posthog/core@1.74.9':
+    resolution: {integrity: sha512-MHAstsYhYJDsxaJcllIucMouC4Ral9aixowUVoV8qX8xIQaqAYc/9PXxYNUoudcsonPdr+SVgZEjVixoRfVfzA==}
+
   '@posthog/types@1.379.3':
     resolution: {integrity: sha512-xx5GLkb/S/eSSQ0H0hnkn1BT7ZG1ZVetQ8/G/h8B5XyOM5prR96a/bgkcIbnK25GFSYyIMNx0X3syvBCYorkUA==}
+
+  '@posthog/types@1.430.2':
+    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
   '@radui/fx@0.2.0':
     resolution: {integrity: sha512-aWQZn5g+MMi6VEak5uGQOsD7udgR/e4QJnhCg4Xz10a9I0e1UCmD9AUqNupPWfoeUyfQuxYSbNBQ9db2r7SN4Q==}
@@ -2513,12 +2519,18 @@ packages:
   posthog-js@1.379.3:
     resolution: {integrity: sha512-Ej0Z6ZdaG8c0NoHtY0k1xiV/ws2WooX44Yr1GcuPU82uee+r6EuWf6fBsp9EDc5F/6MHe0RRpZG0YbLqM3TLTg==}
 
-  posthog-node@5.35.15:
-    resolution: {integrity: sha512-1WN6SteQJ9t8BDXEXwxotFLKEHf1tIVVJVn6SG6woFsZa8wxfDucz4EVOuFrSgOCLBDW2tdz+kxGbW33yAVkgw==}
-    engines: {node: ^20.20.0 || >=22.22.0}
+  posthog-node@6.13.4:
+    resolution: {integrity: sha512-dePaLtujaXExVI4NxGntk2WSs6j4Zy2N1pzKedcBwNav5Q2S47R9SCaoxd32leqy7eR9h1RhdEaJc+OuYOj56w==}
+    engines: {node: '>=22.22.0'}
     peerDependencies:
+      '@opentelemetry/api': ^1.2.0
+      '@react-email/render': ^2.1.0
       rxjs: ^7.0.0
     peerDependenciesMeta:
+      '@opentelemetry/api':
+        optional: true
+      '@react-email/render':
+        optional: true
       rxjs:
         optional: true
 
@@ -3551,7 +3563,13 @@ snapshots:
     dependencies:
       '@posthog/types': 1.379.3
 
+  '@posthog/core@1.74.9':
+    dependencies:
+      '@posthog/types': 1.430.2
+
   '@posthog/types@1.379.3': {}
+
+  '@posthog/types@1.430.2': {}
 
   '@radui/fx@0.2.0(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
@@ -5690,9 +5708,9 @@ snapshots:
       query-selector-shadow-dom: 1.0.1
       web-vitals: 5.3.0
 
-  posthog-node@5.35.15:
+  posthog-node@6.13.4:
     dependencies:
-      '@posthog/core': 1.30.6
+      '@posthog/core': 1.74.9
 
   preact@10.29.2: {}
 

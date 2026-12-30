@@ -46,7 +46,7 @@
     "next": "16.4.5",
     "node-fetch": "^3.3.2",
     "posthog-js": "^1.379.3",
-    "posthog-node": "^5.35.15",
+    "posthog-node": "^6.13.4",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-markdown": "^10.1.0",
