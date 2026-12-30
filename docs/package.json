@@ -52,7 +52,7 @@
     "react-markdown": "^10.1.0",
     "refractor": "^4.9.0",
     "remark-gfm": "^4.0.1",
-    "sass": "^1.100.0",
+    "sass": "^1.109.0",
     "typescript": "5.2.2",
     "@tailwindcss/postcss": "^4.1.11",
     "tailwindcss": "^4.1.11"
