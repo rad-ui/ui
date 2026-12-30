@@ -1,5 +1,139 @@
 # @radui/ui
 
+## 1.4.0
+
+### Minor Changes
+
+- 5da96a1: New in preview: `Calendar`, `DateField` and `DatePicker`, for one date or a range. The API may still change.
+
+  - `Calendar`: arrow, Home/End and Page Up/Down keys, `min`/`max`, unavailable dates, several months, month and year selects, ranges with a preview.
+  - `DateField`: day, month and year segments in the locale's order, with typing, arrows, paste and clearing.
+  - `DatePicker`: both together in a popover, with `Field` and `Form` support.
+
+  Dates are plain `YYYY-MM-DD` strings, so they don't shift between time zones. `dateToISO` and `isoToDate` convert from and to a JavaScript `Date`. Names, digits, the first day of the week and right-to-left layout follow the locale. No new dependencies.
+
+- 14ab3ea: `Combobox` has new layouts and chip parts:
+
+  - `inline` on the Root shows the list in the page instead of a popup. With a `Search` part focus stays in the input; without one the list is a single tab stop.
+  - `grid` on the Root with `Combobox.Row` lays options out in rows and columns, with grid roles and all four arrow keys, mirrored in RTL. With `virtualized`, set `columns` too. `Autocomplete` has `grid` and `Row` as well.
+  - `Combobox.Chip` and `Combobox.ChipRemove` build your own chips inside `Combobox.Chips` and keep its keyboard behaviour and labels. `Combobox.Chips` also takes a list of chips instead of a function.
+
+- aa71ac8: New in preview: `DataGrid`, an interactive grid for rows and columns of data. The API may still change. For a static table, keep using `Table`.
+
+  - Keyboard navigation as in the ARIA grid pattern, with one tab stop, controls inside cells, and right-to-left.
+  - Sorting by one or several columns, or by your server with `manualSorting`.
+  - Row selection by row id: single, multiple, Shift ranges, select all, disabled rows.
+  - Column resizing by pointer and keyboard, hidden columns, pinned columns and a sticky header.
+  - Virtualized rows, with a fixed height or measured.
+  - Empty and loading states.
+
+  No new dependencies.
+
+- e51b2dc: `NumberField`, `Slider` and `OTPField` return to their default value when their form resets, like native inputs. Before, they kept the edited value and submitted it.
+
+  New options: `disabled` on `Slider.Thumb` locks one thumb while the others move; `openOnHover={false}` on a menu's `Sub` makes the submenu open on click only; `forceMount` on `ScrollArea.Scrollbar` and `Avatar.Image` keeps them rendered when there is nothing to scroll or the image fails.
+
+  `Combobox.Chips`: the arrow keys move between chips, Backspace and Delete remove the focused one, and focus goes to the next chip or the trigger instead of being lost. Chips can't be removed while the Combobox is read-only.
+
+  Fixed: an `onClick` on `Toggle` stopped it from toggling. Dragging a `Slider` that was covered by a text selection stopped after the first move.
+
+- 14ab3ea: `Combobox`, `Select` and `Autocomplete` stay fast with thousands of options. Set `virtualized` and `items` on the Root and render only the options in view, with any virtualizer:
+
+  - `useFilteredItems()` gives the entries of `items` that match the typed text, and `useScrollToHighlighted(scrollToIndex)` calls your virtualizer when keys, typing or opening move the highlight. Both are also on `Combobox`, `Select` and `Autocomplete`.
+  - Filtering, typeahead, arrow keys, Home and End, labels, form values and "option 12 of 10,000" work for options that aren't rendered. `isItemDisabled` says which entries can't be picked.
+  - The popup has `data-virtualized`, and `data-empty` while nothing matches.
+
+  Fixed: `Enter` right after typing in a slow list could be ignored because the highlight hadn't moved yet. An `onClick` or `onKeyDown` on a `Select`, `Combobox` or `Autocomplete` item stopped it from being picked; call `preventDefault()` in it to do that.
+
+- 14ab3ea: `DropdownMenu`, `ContextMenu` and `Select` can have a filter input: put `Search`, and optionally `Empty`, directly inside the content.
+
+  - Focus stays in the input while the arrow keys move the highlight; Enter picks the highlighted item and Escape closes the menu.
+  - Submenus can have their own `Search`. The arrow keys go in and out of them, mirrored in RTL.
+  - A menu's `Search` takes `value`, `onValueChange`, `filter`, `locale` and `autoHighlight`. Items are matched by `label` or their text. A filtered-out checkbox item keeps its state.
+  - A menu with a `Search` is a dialog that holds the input and the `role="menu"` list, since a menu may only own items. The list has `data-filtering` while there is text.
+
+  Fixed: lifting the finger after a long press on `ContextMenu.Trigger` could move focus out of the menu.
+
+- e51b2dc: `NumberField` interaction, closer to a native control:
+
+  - Pressing a stepper button or the scrub area with the mouse focuses the input, so the arrow keys carry on from there. On touch screens it doesn't, so the keyboard stays closed; a tap steps once, holding repeats, and a finger that moves scrolls the page.
+  - Shift and Alt/Option work on the stepper buttons (`largeStep`, `smallStep`).
+  - Stepper buttons without text are named "Increase" and "Decrease" by default.
+  - With `format`, letters the format can't hold are ignored, pasted text such as "Total: $1,200" keeps its number, full-width digits are understood, and rounding options in `format` (`maximumFractionDigits` and so on) apply to the value when the field is left.
+  - The wheel leaves pinch zoom and sideways scrolling to the page, and Shift + wheel works where the browser turns it sideways.
+  - `step="any"` steps by 1 without step validation. `locale` accepts anything `Intl` does. `NumberField.ScrubArea` takes `teleportDistance`, reports one change per movement, and passes a press without a drag on to the label inside it.
+  - `onValueCommit` fires when someone types back a value they had committed before it was changed from outside.
+
+- e51b2dc: `Select` and `Combobox` items can hold any value, not just strings: `<Select.Item value={user}>`. `value`, `defaultValue`, `onValueChange`, `onItemHighlighted`, `renderValue`, `Select.Value` / `Combobox.Value` and `Combobox.Chips` then work with that value, and types follow it. `null` means nothing is selected.
+
+  - `itemToStringValue` gives the string a value submits with a form. Values with the same string are the same option, so a selected object doesn't have to be the same instance as the item's.
+  - `itemToStringLabel` gives the text for the trigger and chips.
+  - `isItemEqualToValue` compares values when their strings aren't enough.
+
+  `{ value, label }` objects, numbers and booleans need none of these. String values work exactly as before, including `''` for nothing selected. In `Autocomplete`, picking an item with an object value fills in its text.
+
+  Fixed: clicking in `Combobox.Search` closed the list.
+
+- 0d60bb7: Additions that let Radix UI and shadcn/ui code move over with fewer changes. Nothing you use today is renamed or removed.
+
+  - DropdownMenu, ContextMenu and Menubar: `Content` takes `side`, `align`, `sideOffset`, `alignOffset`, `collisionBoundary`, `collisionPadding`, `avoidCollisions`, `sticky` and `arrowPadding`. They win over the same props on `Root`.
+  - Dialog, AlertDialog and the menus: `Content` takes `onEscapeKeyDown`, `onPointerDownOutside`, `onFocusOutside`, `onInteractOutside` and `onCloseAutoFocus`, and the dialogs also take `onOpenAutoFocus`. Calling `event.preventDefault()` keeps the popup open, or leaves focus where it is.
+  - Popover, Tooltip, HoverCard and the menus set `--rad-ui-floating-available-width`, `--rad-ui-floating-available-height`, `--rad-ui-floating-reference-width`, `--rad-ui-floating-reference-height` and `--rad-ui-floating-transform-origin` on their content, as Select and Combobox do.
+  - Tooltip: new `Portal` and `Arrow` parts. Without them the tooltip works as before.
+  - Types: `Dialog.Trigger` and `AlertDialog.Trigger` list the native button props, so `onClick` gets a typed event. `children` is optional on `Menubar.Root`, `Select.Root`, `Combobox.Root` and `Autocomplete.Root`.
+  - NavigationMenu: new `List` and `Indicator` parts, `asChild` on `Link`, and `value` on `Item` is optional.
+  - Select: the trigger shows the selected item's label before the list first opens, also when items are inside your own components. It showed the raw value before.
+  - DropdownMenu, ContextMenu, Select and Combobox `Root`, the menus' `Sub` and `Menubar.Menu` take `wrapper={false}` to render no `div` around their children, as Dialog and Popover do. The parent's flex, grid and child selectors then apply to the trigger. On `NavigationMenu.Root` it puts `className` on the `<nav>`; the items then need a `List`.
+  - Select and Combobox: `keepChildren` on `Trigger` always shows its children as they are, such as an icon next to a `Value` that is inside your own component. By default the selected label takes their place. `Value` also takes content as `children`.
+  - Tabs: `List` has `data-orientation`.
+  - Slider: `data-disabled` is only present on a disabled slider. It was `data-disabled="false"` otherwise, so `[data-disabled]` styles always applied. `Track`, `Range` and `Thumb` have `data-orientation`, and the thumb is positioned without the theme's CSS.
+  - Popover: `onOpenAutoFocus` can stop `initialFocus` with `event.preventDefault()`. Fixed: `initialFocus`, and a `modal` popover without it, focused the popover itself instead of its first field. An inline `onOpenAutoFocus` or `onCloseAutoFocus` ran again on every render, and `onCloseAutoFocus` also ran before the popover had opened, taking focus to the trigger.
+  - The events passed to `onOpenAutoFocus`, `onCloseAutoFocus`, `onPointerDownOutside`, `onFocusOutside` and `onInteractOutside` are DOM events now. `target` is the content or the element outside. `originalEvent` stays.
+  - Checkbox, RadioGroup, Tabs, Accordion and the menus' `RadioGroup` accept change handlers typed for a `boolean` or for your own union of strings. Checkbox no longer lists `null` as a value it passes; it never did.
+  - Fixed: with `asChild` (and `Slot`), an empty `className`, `style` or event handler on the child removed the one passed down, so `<Button asChild><AlertDialog.Cancel className="" /></Button>` lost its styles.
+  - Fixed: the thumb of a vertical Slider was upside down, with 0 at the top, while the range and the pointer counted from the bottom.
+  - Fixed: Accordion and Collapsible panels that start open measured 0 when a child is sized with the panel's height variable.
+  - Fixed: Popover, Select and Combobox left focus on the trigger when their content had a `transition-duration` for every property, as Tailwind's `duration-100` sets.
+
+- e51b2dc: Value callbacks now say why the value changed, and can stop it. `onValueChange` on Accordion, Autocomplete, CheckboxGroup, Combobox, NumberField, OTPField, RadioGroup, Select, Slider, TabNav, Tabs, ToggleGroup, `Toolbar.ToggleGroup` and the menus' `RadioGroup`, `onCheckedChange` on Checkbox, Switch and the menus' `CheckboxItem`, `onPressedChange` on Toggle, `onInputValueChange` on Select and Combobox, and `onOpenChange` on Collapsible get details as a second argument: the `reason` (`item-press`, `keyboard`, `input-change`, `clear-press`, `form-reset`...), the DOM `event`, and `cancel()` to keep the current value.
+
+  As with `onOpenChange`, only handlers that take a second parameter receive them; one-parameter handlers are called exactly as before. In TypeScript, a wrapper that calls one of these props itself now has to pass the details on.
+
+  `onValueCommit` on NumberField and Slider gets the `reason` and `event` in the same way.
+
+### Patch Changes
+
+- 72b40df: Fixes from using every component in Chromium, Firefox and WebKit:
+
+  - Radio: uncontrolled radios that share a name keep the right one checked, and only the picked radio calls `onChange`.
+  - Toast: `Toast.Close` and `Toast.Action` get their click with a mouse; `Toast.Viewport` takes a ref and native props.
+  - Your own handlers no longer replace the component's: `onClick` on Select, Combobox and Autocomplete items, `Tree.Item` and `Minimap.Item`; pointer, mouse and focus handlers on `HoverCard`; pointer and touch handlers on `Drawer.Content` and `Drawer.SwipeZone`; `onClick` and `onKeyDown` on `ContextMenu.Trigger`; `onKeyDown` on Toggle with `asChild`.
+  - `event.preventDefault()` in your handler now also stops `Dialog.Close`, `Drawer.Close`, `AlertDialog.Cancel` and `Action`, `Toast.Close`, `Collapsible.Trigger`, checkbox group items, and `Command` items and input.
+  - Dialog and Drawer: a press on the overlay closes once, on the click, and no longer reaches the page under it. The content can sit inside the overlay. A non-modal dialog no longer takes focus back from the control you pressed.
+  - ContextMenu: links, checkboxes and text fields inside the trigger work.
+  - Toolbars, toggle groups, tabs, radio groups and other arrow-key groups stay reachable with Tab after their current item is removed or disabled, follow the order on screen, and leave Alt, Ctrl, Cmd and Shift with arrows to the browser.
+  - RadioGroup and RadioCards: `required` blocks the submit while nothing is picked.
+  - HoverCard stays open when the pointer moves onto it quickly.
+  - Escape on a hover card, tooltip, navigation panel or collapsible inside a Dialog closes only that.
+  - Combobox, Autocomplete and Command: Enter while composing Japanese, Chinese or Korean text picks nothing. Combobox items with their own `style` are filtered out as they should be. Command follows the order on screen when items are added later.
+  - Menus no longer report closed submenus and sibling menus as closing. NavigationMenu reports a tap once.
+  - Holding Enter on a Toggle toggles once. OTPField moves on when you type the digit a slot already holds. TextField's reset button follows a form reset.
+  - Triggers point at a tab panel, collapsible or navigation panel that has its own `id`.
+
+- fbf0304: - Theme: warns in development when the default theme stylesheet is loaded but `classNamespace` is missing, which leaves every component unstyled.
+  - Table: `aria-label`, `aria-labelledby` and `aria-describedby` on `Table.Root` now name the table instead of the wrapper around it, unless the wrapper has its own `role`. Column headers get `scope="col"`.
+- 3019b8c: Code and other monospace text falls back to the system monospace font (SF Mono, Menlo, Consolas, Liberation Mono) when JetBrains Mono is not loaded, instead of Courier in some browsers.
+- 230ed7a: Escape closes a popup that is open inside a `Dialog`, `AlertDialog`, `Drawer` or `Popover` even when focus is on the outer one. Before, nothing closed, most often in Safari on a Mac, where clicking a button doesn't focus it.
+- e51b2dc: `NumberField` with `format`: fixed stale and misread values while editing.
+
+  - After typing, the stepper buttons, the wheel and `NumberField.ScrubArea` now show the new value right away. Before, the input kept the typed text until it lost focus.
+  - The locale's decimal separator is understood when the format shows no decimals. Typing `12,5` in a German percent field now gives 12.5%, not 125%.
+  - Numbers written in the locale's own digits (Arabic, Bengali, Marathi, Persian and others) can be edited. Before, the edit was ignored.
+  - A minus sign after the currency, as in Dutch `€ -12,00`, is kept.
+  - Percent values no longer pick up floating point noise: `1.1%` is `0.011`.
+
+- 66609cb: Clarity theme: `ToggleGroup` items are as wide as their labels, and the group scrolls sideways when it does not fit, so long labels no longer overlap on phones.
+
 ## 1.3.0
 
 ### Minor Changes
