@@ -11,6 +11,8 @@ import MenuPrimitiveItemIndicator from './fragments/MenuPrimitiveItemIndicator';
 import MenuPrimitiveGroup from './fragments/MenuPrimitiveGroup';
 import MenuPrimitiveGroupLabel from './fragments/MenuPrimitiveGroupLabel';
 import MenuPrimitiveArrow from './fragments/MenuPrimitiveArrow';
+import MenuPrimitiveSearch from './fragments/MenuPrimitiveSearch';
+import MenuPrimitiveEmpty from './fragments/MenuPrimitiveEmpty';
 import MenuPrimitiveLinkItem, { MenuPrimitiveLinkItemProps } from './fragments/MenuPrimitiveLinkItem';
 import { createPopupHandle } from '~/core/utils/popupHandle';
 
@@ -24,6 +26,8 @@ MenuPrimitive.Item = MenuPrimitiveItem;
 MenuPrimitive.LinkItem = MenuPrimitiveLinkItem;
 MenuPrimitive.Trigger = MenuPrimitiveTrigger;
 MenuPrimitive.Content = MenuPrimitiveContent;
+MenuPrimitive.Search = MenuPrimitiveSearch;
+MenuPrimitive.Empty = MenuPrimitiveEmpty;
 MenuPrimitive.Sub = MenuPrimitiveSub;
 MenuPrimitive.Portal = MenuPrimitivePortal;
 MenuPrimitive.CheckboxItem = MenuPrimitiveCheckboxItem;

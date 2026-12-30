@@ -3,6 +3,7 @@ import React, { forwardRef, useContext } from 'react';
 import Floater from '~/core/primitives/Floater';
 import { DialogPrimitiveContext } from '../context/DialogPrimitiveContext';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
+import { useOverlayPress } from '../useOverlayPress';
 import { stateData } from '~/core/utils/stateAttributes';
 
 export type DialogPrimitiveOverlayProps = React.ComponentPropsWithoutRef<typeof Floater.Overlay> & {
@@ -15,15 +16,17 @@ const DialogPrimitiveOverlay = forwardRef<HTMLDivElement, DialogPrimitiveOverlay
     forceMount = false,
     children,
     onClick,
+    onPointerDown,
     ...props
 }, ref) => {
-    const { isOpen, handleOverlayClick, modal = true, nested } = useContext(DialogPrimitiveContext);
+    const { isOpen, modal = true, nested } = useContext(DialogPrimitiveContext);
     // Only a fully modal dialog locks scroll and lets the overlay take pointer input.
     const blocksPage = modal === true;
 
-    const overlayRef = React.useRef<HTMLDivElement | null>(null);
-    const mergedRef = Floater.useMergeRefs([overlayRef, ref]);
-    const transition = useTransitionStatus(isOpen, () => overlayRef.current);
+    const { overlayRef, ...pressHandlers } = useOverlayPress({ onClick, onPointerDown });
+    const nodeRef = React.useRef<HTMLDivElement | null>(null);
+    const mergedRef = Floater.useMergeRefs([nodeRef, overlayRef, ref]);
+    const transition = useTransitionStatus(isOpen, () => nodeRef.current);
     const shouldRender = transition.mounted || forceMount;
     const dataState = isOpen ? 'open' : 'closed';
 
@@ -33,15 +36,7 @@ const DialogPrimitiveOverlay = forwardRef<HTMLDivElement, DialogPrimitiveOverlay
                 <Floater.Overlay
                     ref={mergedRef}
                     lockScroll={isOpen && blocksPage}
-                    onClick={(event) => {
-                        onClick?.(event);
-
-                        if (event.defaultPrevented) {
-                            return;
-                        }
-
-                        handleOverlayClick();
-                    }}
+                    {...pressHandlers}
                     {...stateData(dataState)}
                     // A dialog opened inside another: themes keep this overlay transparent so the
                     // page doesn't darken again, while it still catches outside clicks.

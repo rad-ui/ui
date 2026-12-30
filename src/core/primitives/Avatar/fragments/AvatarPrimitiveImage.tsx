@@ -12,9 +12,14 @@ export type AvatarRootImageProps = React.ComponentPropsWithoutRef<typeof Primiti
     alt?: string;
     /** Called when the image starts loading, finishes, or fails (a missing `src` counts as `error`). */
     onLoadingStatusChange?: (status: AvatarImageLoadingStatus) => void;
+    /**
+     * Keep the `<img>` rendered when it fails to load, with `data-state="error"`,
+     * instead of removing it. Hide it with CSS.
+     */
+    forceMount?: boolean;
 };
 
-const AvatarPrimitiveImage = React.forwardRef<React.ElementRef<typeof Primitive.img>, AvatarRootImageProps>(({ src = '', alt = '', onLoad, onError, onLoadingStatusChange, ...props }, ref) => {
+const AvatarPrimitiveImage = React.forwardRef<React.ElementRef<typeof Primitive.img>, AvatarRootImageProps>(({ src = '', alt = '', onLoad, onError, onLoadingStatusChange, forceMount = false, ...props }, ref) => {
     const { handleErrorImage, handleLoadImage, handleLoadingImage, hasError, isImageLoaded } = useContext(AvatarPrimitiveContext);
     const imageRef = useRef<HTMLImageElement | null>(null);
     const composedRef = React.useMemo(() => composeRefs<HTMLImageElement>(ref as React.Ref<HTMLImageElement>, imageRef), [ref]);
@@ -69,7 +74,7 @@ const AvatarPrimitiveImage = React.forwardRef<React.ElementRef<typeof Primitive.
         onLoadingStatusChangeRef.current?.(status);
     }, [status]);
 
-    if (hasError) {
+    if (hasError && !(forceMount && src)) {
         return null;
     }
 
@@ -80,7 +85,7 @@ const AvatarPrimitiveImage = React.forwardRef<React.ElementRef<typeof Primitive.
             alt={alt}
             // `loading` until the browser has decoded the image; styles can keep the
             // fallback visible instead of showing a half-loaded or broken <img>.
-            {...stateData(isImageLoaded ? 'loaded' : 'loading')}
+            {...stateData(status)}
             {...props}
             // @ts-ignore - Primitive.img is typed with generic HTML attributes
             onLoad={handleLoad}

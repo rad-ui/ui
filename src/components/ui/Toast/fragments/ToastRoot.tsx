@@ -5,6 +5,8 @@ import { ToastProviderContext, ToastItemContext } from '../contexts/ToastContext
 import type { ToastData, SwipeDirection } from '../contexts/ToastContext';
 
 const SWIPE_THRESHOLD = 40;
+/** Movement in px that turns a press into a swipe. */
+const DRAG_START_DISTANCE = 4;
 const SWIPE_VELOCITY_THRESHOLD = 0.11;
 const PEEK_PX = 14;
 /** Sonner `TIME_BEFORE_UNMOUNT` — DOM removal after exit starts (styles.css drives motion). */
@@ -209,9 +211,9 @@ const ToastRoot: React.FC<ToastRootProps> = ({ toast, className, children }) => 
     const swipeKey = swipeOut.join(' ');
 
     const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
         isDraggingRef.current = true;
         pointerStartRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };
-        itemRef.current?.setPointerCapture(e.pointerId);
         pauseTimer();
     }, [pauseTimer]);
 
@@ -221,8 +223,20 @@ const ToastRoot: React.FC<ToastRootProps> = ({ toast, className, children }) => 
         // Movement in a direction that doesn't dismiss is damped, so the toast resists it.
         const damp = (delta: number, positive: SwipeDirection, negative: SwipeDirection) =>
             (delta > 0 ? allowed.includes(positive) : allowed.includes(negative)) ? delta : delta * 0.2;
+        // Released outside the toast before the drag captured the pointer.
+        if (e.pointerType === 'mouse' && e.buttons === 0) {
+            isDraggingRef.current = false;
+            startTimer();
+            return;
+        }
         const dx = e.clientX - pointerStartRef.current.x;
         const dy = e.clientY - pointerStartRef.current.y;
+        // Capture only once it is a drag: a captured press sends its click to the toast, so the
+        // close and action buttons would never get theirs.
+        if (!itemRef.current.hasAttribute('data-swiping')) {
+            if (Math.hypot(dx, dy) < DRAG_START_DISTANCE) return;
+            itemRef.current.setPointerCapture?.(e.pointerId);
+        }
         const horizontal = allowed.includes('left') || allowed.includes('right');
         const vertical = allowed.includes('up') || allowed.includes('down');
         const sx = horizontal ? damp(dx, 'right', 'left') : 0;
@@ -231,11 +245,15 @@ const ToastRoot: React.FC<ToastRootProps> = ({ toast, className, children }) => 
         itemRef.current.style.setProperty('--swipe-x', `${sx}px`);
         itemRef.current.style.setProperty('--swipe-y', `${sy}px`);
         itemRef.current.setAttribute('data-swiping', '');
-    }, [swipeKey]);
+    }, [swipeKey, startTimer]);
 
     const onPointerUp = useCallback((_e: React.PointerEvent<HTMLDivElement>) => {
         if (!isDraggingRef.current || !itemRef.current) return;
         isDraggingRef.current = false;
+        if (!itemRef.current.hasAttribute('data-swiping')) {
+            startTimer();
+            return;
+        }
         const item = itemRef.current;
         item.removeAttribute('data-swiping');
         const { x, y } = swipeRef.current;
@@ -331,6 +349,7 @@ const ToastRoot: React.FC<ToastRootProps> = ({ toast, className, children }) => 
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
                 onKeyDown={(event) => {
                     // Escape dismisses the toast that has focus; focus moves to the viewport so it isn't lost.
                     if (event.key !== 'Escape' || event.defaultPrevented) return;

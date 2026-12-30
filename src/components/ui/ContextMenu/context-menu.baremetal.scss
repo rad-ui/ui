@@ -7,3 +7,6 @@
 #{baremetal.$theme-root} :where(.rad-ui-context-menu-separator) { @include baremetal.divider; }
 #{baremetal.$theme-root} :where(.rad-ui-context-menu-label) { border-color: var(--rad-ui-baremetal-black) !important; background: var(--rad-ui-baremetal-white) !important; }
 #{baremetal.$theme-root} :where(.rad-ui-context-menu-backdrop) { position: fixed; inset: 0; }
+#{baremetal.$theme-root} :where(.rad-ui-context-menu-search) { @include baremetal.input-like; }
+#{baremetal.$theme-root} :where(.rad-ui-context-menu-empty) { @include baremetal.body-text; padding: 0.5rem; }
+#{baremetal.$theme-root} [data-filtering] > .rad-ui-context-menu-separator { display: none; }

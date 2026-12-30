@@ -23,11 +23,11 @@ const defaultMessage = ({ count }: ComboboxStatusState) => `${count} ${count ===
  * such as "3 results". Visually hide it if it shouldn't show.
  */
 const ComboboxPrimitiveStatus = React.forwardRef<HTMLDivElement, ComboboxPrimitiveStatusProps>(({ children, ...props }, ref) => {
-    const { search, hiddenIndices, labelsRef, labelsVersion, isOpen } = useContext(ComboboxPrimitiveContext);
-    const count = React.useMemo(() => labelsRef.current.filter((label, index) => label != null && !hiddenIndices.includes(index)).length,
+    const { search, hiddenIndices, labelsRef, labelsVersion, isOpen, virtualItems } = useContext(ComboboxPrimitiveContext);
+    const count = React.useMemo(() => virtualItems?.count ?? labelsRef.current.filter((label, index) => label != null && !hiddenIndices.includes(index)).length,
         // labelsVersion changes when options register, so the ref is read again.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [hiddenIndices, labelsVersion]);
+        [hiddenIndices, labelsVersion, virtualItems]);
     // Only speak while the list is open and the user has typed, so it isn't noise on open.
     const state = { count, query: search };
     const message = isOpen && search

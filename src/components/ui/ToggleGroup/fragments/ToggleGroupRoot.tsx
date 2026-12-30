@@ -7,6 +7,7 @@ import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import Primitive from '~/core/primitives/Primitive';
 
 import { ToggleContext } from '../contexts/toggleContext';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useDirection } from '~/core/hooks/useDirection';
 
 type ToggleGroupRootElement = React.ElementRef<'div'>;
@@ -27,8 +28,8 @@ export type ToggleGroupRootProps = React.ComponentPropsWithoutRef<'div'> & {
     value?: any;
     /** Initial value or values for the toggle group (uncontrolled mode) */
     defaultValue?: any;
-    /** Callback fired when value changes */
-    onValueChange?: (value: any) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: any, details: ValueChangeDetails) => void;
     /** Accent color for the toggle group */
     color?: string;
     /** Look of the group; sets `data-variant`. `'soft'` draws a padded track with the pressed item as a raised pill (a view switcher). */

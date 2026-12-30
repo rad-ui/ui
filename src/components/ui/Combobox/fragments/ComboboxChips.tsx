@@ -1,12 +1,15 @@
 'use client';
 import React, { useContext } from 'react';
 import clsx from 'clsx';
-import { X } from 'lucide-react';
 import { ComboboxPrimitiveContext } from '~/core/primitives/Combobox/contexts/ComboboxPrimitiveContext';
 import { ComboboxRootContext } from '../contexts/ComboboxRootContext';
+import { ComboboxChipContext, ComboboxChipsContext } from '../contexts/ComboboxChipsContext';
+import ComboboxChip from './ComboboxChip';
+import ComboboxChipRemove from './ComboboxChipRemove';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 
-export type ComboboxChip = {
-    value: string;
+export type ComboboxChipData = {
+    value: any;
     label: string;
     /** Deselects this value. */
     remove: () => void;
@@ -14,65 +17,86 @@ export type ComboboxChip = {
 
 type ComboboxChipsElement = React.ElementRef<'div'>;
 export type ComboboxChipsProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children'> & {
-    /** Custom chip rendering. Defaults to the label and a remove button. */
-    children?: (chip: ComboboxChip) => React.ReactNode;
+    /**
+     * Custom chips: a function called for each selected value, or your own list of `Combobox.Chip`s.
+     * A function that returns a `Combobox.Chip` renders it as is; anything else is wrapped in one.
+     * Defaults to the label and a remove button.
+     */
+    children?: ((chip: ComboboxChipData) => React.ReactNode) | React.ReactNode;
     /** Accessible label for each remove button. Defaults to "Remove <label>". */
     getRemoveLabel?: (label: string) => string;
 };
 
+const defaultGetRemoveLabel = (label: string) => `Remove ${label}`;
+
+const isChipPart = (node: React.ReactNode) => React.isValidElement(node) && node.type === ComboboxChip;
+
 /**
  * The selected values of a `multiple` Combobox as removable chips. Place it
  * next to the trigger; it renders nothing while no value is selected.
+ * ArrowLeft and ArrowRight move between the remove buttons, and Backspace or
+ * Delete removes the focused chip. Focus then goes to the next chip, or to the
+ * trigger once none are left.
  */
 const ComboboxChips = React.forwardRef<ComboboxChipsElement, ComboboxChipsProps>(({
     className,
     children,
-    getRemoveLabel = (label) => `Remove ${label}`,
+    getRemoveLabel = defaultGetRemoveLabel,
     ...props
 }, forwardedRef) => {
     const { rootClass } = useContext(ComboboxRootContext);
-    const { selectedValues, selectedLabels, removeValue, disabled } = useContext(ComboboxPrimitiveContext);
+    const { selectedValues, selectedLabels, removeValue, refs, itemValues } = useContext(ComboboxPrimitiveContext);
+    const removeButtonsRef = React.useRef<Array<HTMLButtonElement | null>>([]);
+    const removedIndexRef = React.useRef<number | null>(null);
+
+    // Removing a chip takes its focused button with it, which would leave focus on the page body.
+    const count = selectedValues?.length ?? 0;
+    useLayoutEffect(() => {
+        const removedIndex = removedIndexRef.current;
+        removedIndexRef.current = null;
+        if (removedIndex === null) return;
+        const trigger = refs.domReference.current as HTMLElement | null;
+        const active = trigger?.ownerDocument.activeElement;
+        if (active && active !== active.ownerDocument.body) return;
+        (removeButtonsRef.current[Math.min(removedIndex, count - 1)] ?? trigger)?.focus();
+    }, [count, refs]);
+
+    const removeAt = React.useCallback((index: number, event?: Event) => {
+        const value = selectedValues[index];
+        if (value === undefined) return;
+        removedIndexRef.current = removeValue(value, event) ? index : null;
+    }, [selectedValues, removeValue]);
+    const chipsContext = React.useMemo(() => ({ getRemoveLabel, removeButtonsRef, removeAt }), [getRemoveLabel, removeAt]);
 
     if (!selectedValues?.length) return null;
 
+    const renderChip = (value: string, index: number) => {
+        const label = selectedLabels[index] ?? value;
+        if (typeof children !== 'function') {
+            return <ComboboxChip><span>{label}</span><ComboboxChipRemove /></ComboboxChip>;
+        }
+        const chip = children({ value: itemValues.valueOf(value), label, remove: () => removeAt(index) });
+        return isChipPart(chip) ? chip : <ComboboxChip>{chip ?? false}</ComboboxChip>;
+    };
+    // Your own chips, rather than one per value from here.
+    const ownChips = children !== undefined && typeof children !== 'function';
+
     return (
-        <div
-            ref={forwardedRef}
-            role="list"
-            className={clsx(rootClass ? `${rootClass}-chips` : undefined, className) || undefined}
-            data-slot="combobox-chips"
-            {...props}
-        >
-            {selectedValues.map((value, index) => {
-                const label = selectedLabels[index] ?? value;
-                const remove = () => removeValue(value);
-                return (
-                    <span
-                        key={value}
-                        role="listitem"
-                        className={clsx(rootClass ? `${rootClass}-chip` : undefined) || undefined}
-                        data-slot="combobox-chip"
-                        data-value={value}
-                    >
-                        {children ? children({ value, label, remove }) : (
-                            <>
-                                <span>{label}</span>
-                                <button
-                                    type="button"
-                                    className={clsx(rootClass ? `${rootClass}-chip-remove` : undefined) || undefined}
-                                    aria-label={getRemoveLabel(label)}
-                                    disabled={disabled || undefined}
-                                    onClick={remove}
-                                    data-slot="combobox-chip-remove"
-                                >
-                                    <X width={12} height={12} aria-hidden="true" />
-                                </button>
-                            </>
-                        )}
-                    </span>
-                );
-            })}
-        </div>
+        <ComboboxChipsContext.Provider value={chipsContext}>
+            <div
+                ref={forwardedRef}
+                role="list"
+                className={clsx(rootClass ? `${rootClass}-chips` : undefined, className) || undefined}
+                data-slot="combobox-chips"
+                {...props}
+            >
+                {ownChips ? children as React.ReactNode : selectedValues.map((value, index) => (
+                    <ComboboxChipContext.Provider key={value} value={{ valueKey: value, index, label: selectedLabels[index] ?? value }}>
+                        {renderChip(value, index)}
+                    </ComboboxChipContext.Provider>
+                ))}
+            </div>
+        </ComboboxChipsContext.Provider>
     );
 });
 

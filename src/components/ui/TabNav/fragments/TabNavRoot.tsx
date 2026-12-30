@@ -5,6 +5,7 @@ import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import TabNavContext from '../context/TabNav.context';
 import useControllableState from '~/core/hooks/useControllableState';
 import { useDirection } from '~/core/hooks/useDirection';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'TabNav';
 
@@ -17,7 +18,8 @@ export type TabNavRootProps = React.ComponentPropsWithoutRef<'nav'> & {
     color?: string;
     value?: string,
     defaultValue?: string,
-    onValueChange?: (value: string) => void
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void
 }
 
 const TabNavRoot = forwardRef<HTMLElement, TabNavRootProps>(({
@@ -34,9 +36,9 @@ const TabNavRoot = forwardRef<HTMLElement, TabNavRootProps>(({
         onValueChange
     );
 
-    const handleTabChange = (nextValue: string) => {
+    const handleTabChange = (nextValue: string, details?: ValueChangeDetails) => {
         if (nextValue === tabValue) return;
-        setTabValue(nextValue);
+        setTabValue(nextValue, details);
     };
 
     // Set the default tab only for uncontrolled usage to avoid clobbering a

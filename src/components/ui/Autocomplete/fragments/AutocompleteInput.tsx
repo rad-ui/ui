@@ -7,6 +7,9 @@ import { ComboboxPrimitiveContext } from '~/core/primitives/Combobox/contexts/Co
 import { useActiveIndex } from '~/core/utils/activeIndexStore';
 import { AutocompleteRootContext } from '../contexts/AutocompleteRootContext';
 import { stateData } from '~/core/utils/stateAttributes';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
+import { useActiveOptionId } from '~/core/primitives/Combobox/hooks/useActiveOptionId';
 
 type AutocompleteInputElement = React.ElementRef<typeof Primitive.input>;
 export type AutocompleteInputProps = Omit<React.ComponentPropsWithoutRef<typeof Primitive.input>, 'value' | 'defaultValue'>;
@@ -30,9 +33,15 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         setSearch,
         hiddenIndices,
         disabledIndices,
+        labelsRef,
+        virtualItems,
+        mountedItemsStore,
+        getFirstAvailableIndex,
+        handleGridKeyDown,
         disabled: rootDisabled
     } = useContext(ComboboxPrimitiveContext);
     const activeIndex = useActiveIndex(activeIndexStore);
+    const activeOptionId = useActiveOptionId({ activeIndexStore, mountedItemsStore, elementsRef });
     const disabled = Boolean(disabledProp || rootDisabled);
 
     // Virtual focus: the input keeps focus and points at the active option.
@@ -53,21 +62,25 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
             setActiveIndex(null);
             return;
         }
-        const unavailable = new Set([...hiddenIndices, ...disabledIndices]);
-        const firstAvailable = elementsRef.current.findIndex((element, index) => element != null && !unavailable.has(index));
-        setActiveIndex(firstAvailable === -1 ? null : firstAvailable);
-    }, [isOpen, search, hiddenIndices, disabledIndices, elementsRef, setActiveIndex, autoHighlight]);
+        setActiveIndex(getFirstAvailableIndex());
+        // Virtualized options come and go as the list scrolls, so `disabledIndices` changes without the list changing.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, search, hiddenIndices, virtualItems ? virtualItems.keys : disabledIndices, elementsRef, setActiveIndex, autoHighlight]);
+    // Also before the browser hands over the next key: an Enter that waited while a long list filtered
+    // would find the old highlight.
+    useLayoutEffect(() => {
+        if (isOpen && autoHighlight && search) setActiveIndex(getFirstAvailableIndex());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
 
     // `both` / `inline`: the highlighted suggestion previews in the input without changing the text.
     const previewsInline = mode === 'both' || mode === 'inline';
     const highlightedLabel = previewsInline && isOpen && activeIndex !== null
-        ? elementsRef.current[activeIndex]?.getAttribute('data-label') || elementsRef.current[activeIndex]?.textContent || null
+        ? (virtualItems && labelsRef.current[activeIndex]) || elementsRef.current[activeIndex]?.getAttribute('data-label') || elementsRef.current[activeIndex]?.textContent || null
         : null;
     const inputRef = React.useRef<HTMLInputElement | null>(null);
 
-    const pick = (index: number) => handleSelect(index);
-
-    const referenceProps = getReferenceProps({
+    const { onKeyDown: referenceKeyDown, ...referenceProps } = getReferenceProps({
         ...props,
         value: highlightedLabel ?? search,
         disabled,
@@ -77,7 +90,7 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         },
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
             onChange?.(event);
-            setSearch(event.target.value);
+            setSearch(event.target.value, createValueChangeDetails(event.target.value ? 'input-change' : 'input-clear', event.nativeEvent));
             if (!isOpen) setIsOpen(true);
         },
         onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
@@ -90,14 +103,15 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
         onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
             onKeyDown?.(event);
             if (event.defaultPrevented) return;
-            if (event.key === 'Enter' && isOpen && activeIndex !== null) {
+            // Enter while composing (Japanese, Chinese...) confirms the text, not a suggestion.
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing && isOpen && activeIndex !== null) {
                 event.preventDefault();
-                pick(activeIndex);
+                handleSelect(activeIndex, event.nativeEvent);
             }
         }
-    }) as Record<string, unknown>;
+    }) as Record<string, any>;
 
-    const activeId = virtualItemRef.current?.id || (isOpen && activeIndex !== null ? elementsRef.current[activeIndex]?.id : undefined);
+    const activeId = virtualItems ? activeOptionId : virtualItemRef.current?.id || (isOpen && activeIndex !== null ? elementsRef.current[activeIndex]?.id : undefined);
 
     return (
         <Primitive.input
@@ -106,6 +120,10 @@ const AutocompleteInput = React.forwardRef<AutocompleteInputElement, Autocomplet
             className={clsx(rootClass ? `${rootClass}-input` : undefined, className) || undefined}
             ref={Floater.useMergeRefs([refs.setReference, forwardedRef, inputRef])}
             {...referenceProps}
+            onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+                if (handleGridKeyDown(event)) return;
+                referenceKeyDown?.(event);
+            }}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={isOpen}

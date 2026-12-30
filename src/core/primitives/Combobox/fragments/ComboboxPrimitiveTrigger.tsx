@@ -30,7 +30,7 @@ const ComboboxPrimitiveTrigger = React.forwardRef<
     React.ElementRef<typeof Primitive.button>,
     ComboboxPrimitiveTriggerProps & React.ComponentPropsWithoutRef<typeof Primitive.button>
 >(({ children, className, disabled, asChild, onClick, renderValue, 'aria-disabled': ariaDisabled, 'data-placeholder': dataPlaceholder, ...props }, forwardedRef) => {
-    const { isOpen, selectedLabel, selectedValue, refs, getReferenceProps, disabled: rootDisabled, multiple, selectedValues, selectedLabels, readOnly } = useContext(ComboboxPrimitiveContext);
+    const { isOpen, selectedLabel, selectedValue, refs, getReferenceProps, disabled: rootDisabled, multiple, selectedValues, selectedLabels, readOnly, itemValues, usesVirtualFocus } = useContext(ComboboxPrimitiveContext);
     const isDisabled = Boolean(disabled || rootDisabled);
 
     const handleClick = composeEventHandlers(onClick);
@@ -38,8 +38,8 @@ const ComboboxPrimitiveTrigger = React.forwardRef<
     const renderedValue = !hasSelectedValue
         ? undefined
         : multiple
-            ? (renderValue as ((value: string[], label: string[]) => React.ReactNode) | undefined)?.(selectedValues, selectedLabels) ?? selectedLabels.join(', ')
-            : (renderValue as ((value: string, label: string) => React.ReactNode) | undefined)?.(selectedValue, selectedLabel || selectedValue);
+            ? (renderValue as ((value: unknown[], label: string[]) => React.ReactNode) | undefined)?.(selectedValues.map(itemValues.valueOf), selectedLabels) ?? selectedLabels.join(', ')
+            : (renderValue as ((value: unknown, label: string) => React.ReactNode) | undefined)?.(itemValues.valueOf(selectedValue), selectedLabel || selectedValue);
 
     return (
         <Primitive.button
@@ -62,6 +62,8 @@ const ComboboxPrimitiveTrigger = React.forwardRef<
                 onClick: handleClick,
                 disabled: isDisabled
             })}
+            // Focus is in the search input or the list then, which point at the option themselves.
+            {...(usesVirtualFocus && { 'aria-activedescendant': undefined })}
         >
             {/* A Value part renders the label itself, so the trigger keeps its own children. */}
             {containsValuePart(children) ? children : renderedValue ?? (selectedLabel || selectedValue || children)}

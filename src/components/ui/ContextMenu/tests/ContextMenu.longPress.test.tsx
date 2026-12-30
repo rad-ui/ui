@@ -51,6 +51,17 @@ describe('ContextMenu long press', () => {
         expect(screen.getByRole('menu')).toBeInTheDocument();
     });
 
+    test('the mousedown from lifting the finger leaves focus in the menu', () => {
+        render(<Example />);
+        const trigger = screen.getByText('Hold here');
+        // A real press moves focus unless its mousedown is prevented.
+        expect(fireEvent.mouseDown(trigger)).toBe(true);
+        fireEvent.pointerDown(trigger, touch);
+        act(() => { jest.advanceTimersByTime(550); });
+        fireEvent.pointerUp(trigger, touch);
+        expect(fireEvent.mouseDown(trigger)).toBe(false);
+    });
+
     test('lifting early cancels the long press', () => {
         render(<Example />);
         const trigger = screen.getByText('Hold here');

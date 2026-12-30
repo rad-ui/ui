@@ -43,7 +43,29 @@ export interface MenuPrimitiveRootPrimitiveContextProps {
   modal?: boolean;
   /** Registers `Menu.Arrow`'s element so positioning can place it. */
   setArrowNode?: (node: SVGSVGElement | null) => void;
+  /** The menu has a search input, which keeps focus and points at the highlighted item. */
+  hasSearch: boolean;
+  setHasSearch: React.Dispatch<React.SetStateAction<boolean>>;
+  searchRef: React.MutableRefObject<HTMLInputElement | null>;
+  /** Hands the search input's text and matcher to the menu's items; null without a search input. */
+  setFilter: (filter: MenuFilter | null) => void;
+  /** The typed text, or '' without a search input. */
+  query: string;
+  /** Items that match the text. */
+  matchCount: number;
+  /** Id of the `role="menu"` element when it's inside a popup with a search input. */
+  listId: string;
+  /** Why the menu opened last. */
+  openReasonRef: React.MutableRefObject<string | undefined>;
+  /** For a submenu: the items of the menu its trigger is in. */
+  parentItems: MenuItemContextProps | null;
 }
+
+export type MenuFilter = {
+  query: string;
+  matches: (text: string) => boolean;
+  autoHighlight: boolean | 'always';
+};
 
 const MenuPrimitiveRootPrimitiveContext = React.createContext<MenuPrimitiveRootPrimitiveContextProps|null>(null);
 
@@ -54,6 +76,11 @@ const MenuPrimitiveRootPrimitiveContext = React.createContext<MenuPrimitiveRootP
 export type MenuItemContextProps = {
   getItemProps: (userProps?: any) => any;
   activeIndexStore: ActiveIndexStore;
+  hasSearch: boolean;
+  /** The current search, or null when every item shows. */
+  filter: MenuFilter | null;
+  /** Call after an item showed, hid or moved, so the highlight and the match count follow. */
+  onItemsChange: () => void;
 };
 export const MenuItemContext = React.createContext<MenuItemContextProps | null>(null);
 

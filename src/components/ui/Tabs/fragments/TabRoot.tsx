@@ -9,6 +9,7 @@ import Primitive from '~/core/primitives/Primitive';
 
 import useControllableState from '~/core/hooks/useControllableState';
 import { useDirection } from '~/core/hooks/useDirection';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Tabs';
 
@@ -17,7 +18,8 @@ export type TabRootProps = React.ComponentPropsWithoutRef<'div'> & {
     value?: string;
     color?: string;
     defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string, details: ValueChangeDetails) => void;
     orientation?: 'horizontal' | 'vertical';
     dir?: 'ltr' | 'rtl';
     loop?: boolean;
@@ -64,10 +66,16 @@ const TabRoot = React.forwardRef<React.ElementRef<'div'>, TabRootProps>(({
         });
     }, []);
 
-    const handleTabChange = (nextValue: string) => {
+    // The same for a panel with an `id` of its own, which its tab's aria-controls points at.
+    const [customContentIds, setCustomContentIds] = useState<Record<string, string | undefined>>({});
+    const registerContentId = useCallback((contentValue: string, id: string | undefined) => {
+        setCustomContentIds((previous) => (previous[contentValue] === id ? previous : { ...previous, [contentValue]: id }));
+    }, []);
+
+    const handleTabChange = (nextValue: string, details?: ValueChangeDetails) => {
         // Re-selecting the active tab is not a change; don't notify consumers.
         if (nextValue === tabValue) return;
-        setTabValue(nextValue);
+        setTabValue(nextValue, details);
     };
 
     // Re-apply `defaultValue` when the component switches from controlled to
@@ -95,6 +103,8 @@ const TabRoot = React.forwardRef<React.ElementRef<'div'>, TabRootProps>(({
         activationMode,
         customTriggerIds,
         registerTriggerId,
+        customContentIds,
+        registerContentId,
         listRef,
         triggerElementsRef
     };

@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { createDataAttributes, composeAttributes, createDataAccentColorAttribute } from '~/core/hooks/createDataAttribute';
 import { useFieldControlProps, useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
+import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 
 const COMPONENT_NAME = 'Checkbox';
 
@@ -23,9 +24,9 @@ const CheckboxRoot = forwardRef<CheckboxRootElement, CheckboxRootProps>((fieldAw
     const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean | 'indeterminate' | null>(props.defaultChecked ?? false);
     const checkedState = props.indeterminate ? 'indeterminate' : (props.checked !== undefined ? props.checked : uncontrolledChecked);
     const field = useFieldInteraction(checkedState, checkedState === true);
-    const handleCheckedChange = React.useCallback((next: boolean | 'indeterminate' | null) => {
-        setUncontrolledChecked(next);
-        onCheckedChange?.(next);
+    const handleCheckedChange = React.useCallback((next: boolean | 'indeterminate' | null, details: ValueChangeDetails) => {
+        callWithDetails(onCheckedChange, next, details);
+        if (!details.isCanceled) setUncontrolledChecked(next);
     }, [onCheckedChange]);
     const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
 

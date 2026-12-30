@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 export interface CheckboxGroupPrimitiveContextProps {
     checkedValues: string[],
-    setCheckedValues: (value: string[]) => void,
+    setCheckedValues: (value: string[], details?: ValueChangeDetails) => boolean,
     name?: string,
     required?: boolean,
     disabled?: boolean,
@@ -14,7 +15,7 @@ export interface CheckboxGroupPrimitiveContextProps {
 
 const CheckboxGroupPrimitiveContext = React.createContext<CheckboxGroupPrimitiveContextProps>({
     checkedValues: [],
-    setCheckedValues: () => {},
+    setCheckedValues: () => false,
     name: '',
     required: false,
     disabled: false

@@ -9,3 +9,5 @@
 #{baremetal.$theme-root} :where(.rad-ui-select-value[data-placeholder]) { opacity: 0.6; }
 #{baremetal.$theme-root} :where(.rad-ui-select-scroll-arrow) { background: var(--rad-ui-baremetal-white); }
 #{baremetal.$theme-root} :where(.rad-ui-select-backdrop) { position: fixed; inset: 0; }
+#{baremetal.$theme-root} :where(.rad-ui-select-search) { @include baremetal.input-like; }
+#{baremetal.$theme-root} :where(.rad-ui-select-empty) { @include baremetal.body-text; padding: 0.5rem; }

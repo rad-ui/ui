@@ -7,6 +7,7 @@ import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 
 import { createDataAttributes, composeAttributes, createDataAccentColorAttribute } from '~/core/hooks/createDataAttribute';
 import useControllableState from '~/core/hooks/useControllableState';
+import { useFormReset } from '~/core/hooks/useFormReset';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import { stateData } from '~/core/utils/stateAttributes';
 
@@ -29,9 +30,7 @@ const Radio = React.forwardRef<RadioElement, RadioProps>(function Radio(
     const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
     const inputRef = React.useRef<HTMLInputElement>(null);
     const isControlled = checked !== undefined;
-    const [isChecked, setIsChecked] = useControllableState(checked, Boolean(defaultChecked), () => {
-        onChange?.();
-    });
+    const [isChecked, setIsChecked] = useControllableState(checked, Boolean(defaultChecked));
 
     // Native radios uncheck their same-name siblings without firing change on them,
     // so uncontrolled radios listen for a sibling's change to keep their state in sync.
@@ -57,6 +56,11 @@ const Radio = React.forwardRef<RadioElement, RadioProps>(function Radio(
         return () => doc.removeEventListener('change', handleSiblingChange, true);
     }, [isControlled, name, setIsChecked]);
 
+    // A form reset puts the browser's radio back without a change event.
+    useFormReset(() => inputRef.current?.form, () => {
+        if (!isControlled) setIsChecked(Boolean(inputRef.current?.checked));
+    }, [isControlled, setIsChecked, props.form]);
+
     const dataAttributes = createDataAttributes('button', { variant, size });
     const accentAttributes = createDataAccentColorAttribute(color);
     const composedAttributes = composeAttributes(dataAttributes, accentAttributes, {
@@ -67,7 +71,10 @@ const Radio = React.forwardRef<RadioElement, RadioProps>(function Radio(
 
     // A radio can only be checked by user interaction; unchecking happens via its siblings.
     const handleChange = () => {
-        if (!isChecked) setIsChecked(true);
+        if (isChecked) return;
+        // Only the picked radio reports a change, as in the browser: its siblings turn off silently.
+        setIsChecked(true);
+        onChange?.();
     };
     return (
         <RadioPrimitive
@@ -75,7 +82,9 @@ const Radio = React.forwardRef<RadioElement, RadioProps>(function Radio(
             name={name}
             id={id}
             value={value}
-            checked={isChecked}
+            // Uncontrolled, the browser keeps the group: it unchecks the siblings itself, and forcing
+            // `checked` from state here would check the previous radio again.
+            {...(isControlled ? { checked: isChecked } : { defaultChecked })}
             required={required}
             onChange={handleChange}
             disabled={disabled}
