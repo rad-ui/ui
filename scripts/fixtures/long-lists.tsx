@@ -42,6 +42,6 @@ const lists: Record<string, () => React.ReactElement> = {
     )
 };
 
-const renderList = Object.prototype.hasOwnProperty.call(lists, list) ? lists[list] : undefined;
+const renderList = new Map(Object.entries(lists)).get(list);
 if (typeof renderList !== 'function') throw new Error(`No list called ${list}`);
 createRoot(document.getElementById('root') as HTMLElement).render(renderList());
