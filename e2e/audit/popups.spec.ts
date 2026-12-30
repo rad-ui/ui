@@ -294,11 +294,14 @@ test.describe('listboxes', () => {
             await expect(trigger).toBeFocused();
             await page.keyboard.press('Enter');
             await expect(page.getByRole('listbox')).toBeVisible();
+            // Focus moves into the list a frame or two after it shows; keys sent sooner go to the trigger.
+            await expect(trigger).not.toBeFocused();
             await page.keyboard.press('ArrowDown');
             await page.keyboard.press('Enter');
             await expect(page.getByRole('listbox')).toBeHidden();
             await page.keyboard.press('Enter');
             await expect(page.getByRole('listbox')).toBeVisible();
+            await expect(trigger).not.toBeFocused();
             await page.keyboard.press('Escape');
             await expect(page.getByRole('listbox')).toBeHidden();
             await expect(trigger).toBeFocused();
