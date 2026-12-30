@@ -14,7 +14,10 @@ const dir = query.get('dir') === 'rtl' ? 'rtl' : 'ltr';
 const within = query.get('within');
 const mode = { handlers: query.get('handlers') === '1', asChild: query.get('asChild') === '1' };
 
-const make = fixtures[name] ?? scenes[name];
+// Own keys only: the name comes from the URL, so `?c=constructor` must not find an inherited function.
+const pages = [fixtures, scenes].find((group) => Object.prototype.hasOwnProperty.call(group, name));
+const make = pages?.[name];
+if (typeof make !== 'function') throw new Error(`No fixture called ${name}`);
 
 const App = () => {
     const component = <div data-testid="fixture">{make(rootProps)}</div>;
@@ -55,7 +58,6 @@ const App = () => {
 };
 
 document.documentElement.dir = dir;
-if (!make) throw new Error(`No fixture called ${name}`);
 createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
         <DirectionProvider dir={dir}>

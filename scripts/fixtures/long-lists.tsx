@@ -42,4 +42,6 @@ const lists: Record<string, () => React.ReactElement> = {
     )
 };
 
-createRoot(document.getElementById('root') as HTMLElement).render(lists[list]());
+const renderList = new Map(Object.entries(lists)).get(list);
+if (typeof renderList !== 'function') throw new Error(`No list called ${list}`);
+createRoot(document.getElementById('root') as HTMLElement).render(renderList());
