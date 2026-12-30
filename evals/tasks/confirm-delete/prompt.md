@@ -1,0 +1,1 @@
+List the files "report.pdf" and "notes.txt". Each has a button named "Delete" plus the file name, such as "Delete report.pdf". It opens an alert dialog titled "Delete file?" whose description names the file, with buttons "Cancel" and "Delete". Only "Delete" removes the file from the list. Pressing outside the dialog must not close it.

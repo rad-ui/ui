@@ -1,0 +1,1 @@
+A number field labelled "Quantity" from 1 to 10, starting at 1, with buttons named "Decrease" and "Increase". Show "Total: $" and 20 times the quantity. Typing 50 settles at 10 once the field is left.

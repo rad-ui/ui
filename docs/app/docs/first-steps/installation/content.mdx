@@ -75,4 +75,10 @@ More cases: [Troubleshooting](/docs/guides/troubleshooting).
 - [All components](/docs/components): what each one is for, grouped.
 - [Styling and customization](/docs/guides/styling-and-customization): tokens, `data-*` attributes and the headless path.
 - [Design system integration](/docs/guides/design-system-integration): building your own system on Rad UI.
-- Working with an AI agent? Point it at [llms.txt](https://www.rad-ui.com/llms.txt).
+- Working with a coding agent? See below.
+
+## Coding agents and the shadcn CLI
+
+- [llms.txt](https://www.rad-ui.com/llms.txt) indexes one markdown file per component, such as [llms/dialog.md](https://www.rad-ui.com/llms/dialog.md): parts, props, data attributes, keyboard and an example, generated from the published package. [llms-full.txt](https://www.rad-ui.com/llms-full.txt) has all of it in one large file.
+- Add this to your `AGENTS.md` or `CLAUDE.md`: "Before using a `@radui/ui` component, read https://www.rad-ui.com/llms/&lt;component&gt;.md. Part and prop names differ from Radix and shadcn/ui."
+- In a project set up with shadcn/ui and Tailwind v4, `npx shadcn@latest add https://www.rad-ui.com/r/ui/dialog.json` copies a Rad UI Dialog styled with your theme's tokens into `components/ui`, where shadcn/ui keeps its own files of the same names. The [registry index](https://www.rad-ui.com/r/ui/registry.json) lists every component.

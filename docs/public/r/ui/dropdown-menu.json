@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "DropdownMenu",
+  "description": "Menu with checkbox items, radio items, groups and submenus.",
+  "dependencies": [
+    "@radui/ui@^1.3.0",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/dropdown-menu.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Check, ChevronRight, Circle } from \"lucide-react\"\nimport MenuPrimitive from \"@radui/ui/DropdownMenu\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** `placement`, `modal` and the open state go here. */\nexport const DropdownMenu = MenuPrimitive.Root\nexport const DropdownMenuTrigger = MenuPrimitive.Trigger\nexport const DropdownMenuGroup = MenuPrimitive.Group\nexport const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup\nexport const DropdownMenuSub = MenuPrimitive.Sub\n\nconst itemClasses =\n  \"relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0\"\n\n/** Includes the portal. Also the content of a `DropdownMenuSub`. */\nexport function DropdownMenuContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.Content>) {\n  return (\n    <MenuPrimitive.Portal>\n      <MenuPrimitive.Content\n        className={cn(\n          \"z-50 min-w-40 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none\",\n          className\n        )}\n        {...props}\n      />\n    </MenuPrimitive.Portal>\n  )\n}\n\nexport function DropdownMenuItem({\n  className,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.Item> & {\n  variant?: \"default\" | \"destructive\"\n}) {\n  return (\n    <MenuPrimitive.Item\n      className={cn(\n        itemClasses,\n        variant === \"destructive\" &&\n          \"text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport function DropdownMenuCheckboxItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.CheckboxItem>) {\n  return (\n    <MenuPrimitive.CheckboxItem className={cn(itemClasses, \"pl-8\", className)} {...props}>\n      <MenuPrimitive.ItemIndicator className=\"absolute left-2\">\n        <Check aria-hidden=\"true\" />\n      </MenuPrimitive.ItemIndicator>\n      {children}\n    </MenuPrimitive.CheckboxItem>\n  )\n}\n\nexport function DropdownMenuRadioItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.RadioItem>) {\n  return (\n    <MenuPrimitive.RadioItem className={cn(itemClasses, \"pl-8\", className)} {...props}>\n      <MenuPrimitive.ItemIndicator className=\"absolute left-2\">\n        <Circle aria-hidden=\"true\" className=\"size-2! fill-current\" />\n      </MenuPrimitive.ItemIndicator>\n      {children}\n    </MenuPrimitive.RadioItem>\n  )\n}\n\nexport function DropdownMenuSubTrigger({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.SubTrigger>) {\n  return (\n    <MenuPrimitive.SubTrigger\n      className={cn(\n        itemClasses,\n        \"focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n      <ChevronRight aria-hidden=\"true\" className=\"ml-auto\" />\n    </MenuPrimitive.SubTrigger>\n  )\n}\n\n/** Names the `DropdownMenuGroup` it is in. */\nexport function DropdownMenuLabel({\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.GroupLabel>) {\n  return (\n    <MenuPrimitive.GroupLabel\n      className={cn(\"px-2 py-1.5 text-xs font-medium text-muted-foreground\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function DropdownMenuSeparator({\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.Separator>) {\n  return (\n    <MenuPrimitive.Separator\n      className={cn(\"-mx-1 my-1 h-px bg-border\", className)}\n      {...props}\n    />\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/dropdown-menu.md",
+  "meta": {
+    "accessibility": [
+      "An icon-only trigger needs an aria-label."
+    ]
+  }
+}

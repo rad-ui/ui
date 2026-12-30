@@ -11,6 +11,11 @@ export default () => {
                         <Menubar.Separator />
                         <Menubar.Sub>
                             <Menubar.SubTrigger>Share</Menubar.SubTrigger>
+                            <Menubar.Portal>
+                                <Menubar.Content>
+                                    <Menubar.Item>Nested item</Menubar.Item>
+                                </Menubar.Content>
+                            </Menubar.Portal>
                         </Menubar.Sub>
                     </Menubar.Content>
                 </Menubar.Portal>

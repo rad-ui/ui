@@ -8,11 +8,6 @@ const data = {
     ],
     data: [
         {
-            prop: { name: 'closeThreshold', info_tooltips: 'Pointer distance in pixels required before a drag closes the drawer.' },
-            type: 'number',
-            default: '80',
-        },
-        {
             prop: { name: 'className', info_tooltips: 'Additional class names for the handle.' },
             type: 'string',
             default: '--',
