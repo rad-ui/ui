@@ -1,3 +1,4 @@
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 import React, { useContext, useEffect, useId, forwardRef } from 'react';
 import clsx from 'clsx';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
@@ -46,7 +47,7 @@ const TabNavLink = forwardRef<React.ElementRef<'a'>, TabNavLinkProps>(({
         }
         onClick?.(event);
         if (event.defaultPrevented || value === undefined) return;
-        handleTabChange(value);
+        handleTabChange(value, createValueChangeDetails('item-press', event.nativeEvent));
     };
 
     return (

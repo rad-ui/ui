@@ -3,6 +3,7 @@ import Floater from '~/core/primitives/Floater';
 import { MenuItemContext } from '../contexts/MenuPrimitiveRootContext';
 import { EMPTY_ACTIVE_INDEX_STORE, useIsActiveIndex } from '~/core/utils/activeIndexStore';
 import Primitive from '~/core/primitives/Primitive';
+import { useFilterableItem } from '../utils/useFilterableItem';
 
 export type MenuPrimitiveItemProps = {
     children: React.ReactNode
@@ -23,8 +24,12 @@ const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
             label: checkLabel
         });
         const tree = Floater.useFloatingTree();
+        const nodeRef = React.useRef<HTMLButtonElement | null>(null);
+        const isHidden = useFilterableItem({ items: context, label, children, nodeRef, index });
+        const itemId = React.useId();
         const mergedRef = React.useCallback(
             (node: HTMLButtonElement | null) => {
+                nodeRef.current = node;
                 if (typeof ref === 'function') {
                     ref(node);
                 } else if (ref) {
@@ -43,13 +48,15 @@ const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
 
         const isActive = useIsActiveIndex(context?.activeIndexStore ?? EMPTY_ACTIVE_INDEX_STORE, index);
         if (!context) return null;
-        const { getItemProps } = context;
+        const { getItemProps, hasSearch } = context;
         const { onClick: consumerOnClick, onKeyDown: consumerOnKeyDown, ...restProps } = props as React.ComponentPropsWithoutRef<'button'>;
 
         return (
             <Primitive.button
                 ref={mergedRef}
-                tabIndex={isActive ? 0 : -1}
+                // The search input holds focus and points at items by id.
+                tabIndex={isActive && !hasSearch ? 0 : -1}
+                id={hasSearch ? itemId : undefined}
                 className={className}
                 role="menuitem"
                 aria-disabled={disabled ? true : undefined}
@@ -72,6 +79,7 @@ const MenuPrimitiveItem = forwardRef<HTMLButtonElement, MenuPrimitiveItemProps>(
                         consumerOnKeyDown?.(event);
                     }
                 })}
+                {...(isHidden && { hidden: true, style: { ...restProps.style, display: 'none' } })}
                 asChild={asChild}
             >
                 {children}

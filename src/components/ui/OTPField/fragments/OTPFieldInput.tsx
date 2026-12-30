@@ -6,6 +6,7 @@ import Primitive from '~/core/primitives/Primitive';
 import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { mergeRefs } from '~/core/utils/mergeRefs';
 import { useOTPFieldContext } from '../contexts/OTPFieldContext';
+import { createValueChangeDetails } from '~/core/utils/changeDetails';
 
 export type OTPFieldInputElement = ElementRef<typeof Primitive.input>;
 export type OTPFieldInputProps = Omit<ComponentPropsWithoutRef<typeof Primitive.input>, 'value' | 'defaultValue' | 'type'>;
@@ -73,36 +74,42 @@ const OTPFieldInput = forwardRef<OTPFieldInputElement, OTPFieldInputProps>(({
                 onChange?.(event);
                 const raw = event.currentTarget.value;
                 if (!raw) {
-                    removeAt(index);
+                    removeAt(index, createValueChangeDetails('input-clear', event.nativeEvent));
                     return;
                 }
                 // A typed character arrives next to the existing one.
                 const typed = char && raw.startsWith(char) ? raw.slice(char.length) : char && raw.endsWith(char) ? raw.slice(0, -char.length) : raw;
                 // Writes overwrite slots, so a full code pasted or autofilled here spreads forward.
-                insertAt(index, typed);
+                insertAt(index, typed, createValueChangeDetails('input-change', event.nativeEvent));
             }}
             onPaste={(event: React.ClipboardEvent<HTMLInputElement>) => {
                 onPaste?.(event);
                 if (event.defaultPrevented) return;
                 event.preventDefault();
-                insertAt(index, event.clipboardData.getData('text'));
+                insertAt(index, event.clipboardData.getData('text'), createValueChangeDetails('input-paste', event.nativeEvent));
             }}
             onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
                 onKeyDown?.(event);
                 if (event.defaultPrevented) return;
+                // Typing the character a slot already holds changes nothing, so no change event moves on.
+                if (char && event.key === char && !event.ctrlKey && !event.metaKey && !event.altKey && !readOnly) {
+                    event.preventDefault();
+                    focusSlot(index + 1);
+                    return;
+                }
                 switch (event.key) {
                 case 'Backspace':
                     event.preventDefault();
                     if (char) {
-                        removeAt(index);
+                        removeAt(index, createValueChangeDetails('keyboard', event.nativeEvent));
                     } else if (index > 0) {
-                        removeAt(index - 1);
+                        removeAt(index - 1, createValueChangeDetails('keyboard', event.nativeEvent));
                         focusSlot(index - 1);
                     }
                     break;
                 case 'Delete':
                     event.preventDefault();
-                    removeAt(index);
+                    removeAt(index, createValueChangeDetails('keyboard', event.nativeEvent));
                     break;
                 case 'ArrowLeft':
                 case 'ArrowRight': {

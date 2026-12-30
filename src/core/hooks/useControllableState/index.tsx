@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { callWithDetails, ChangeDetails, createChangeDetails, ValueChangeReason } from '~/core/utils/changeDetails';
 
 /**
  * A hook for managing controlled and uncontrolled state
@@ -10,13 +11,15 @@ import { useState, useEffect, useCallback, useRef } from 'react';
  * @param controlledValue - The value provided by the parent (controlled mode)
  * @param defaultValue - The initial value to use in uncontrolled mode
  * @param onChange - Optional callback when the value changes
- * @returns [value, setValue] - Current value and setter function
+ *   (a two-parameter callback also gets details with `reason`, `event` and `cancel()`)
+ * @returns [value, setValue] - Current value and setter function. The setter takes the change's
+ *   details as an optional second argument and returns false when the callback cancelled it.
  */
-export function useControllableState<T>(
+export function useControllableState<T, Reason extends string = ValueChangeReason>(
     controlledValue: T | undefined,
     defaultValue: T,
-    onChange?: (value: T) => void
-): [T, (newValue: T | ((prevValue: T) => T)) => void] {
+    onChange?: (value: T, details: ChangeDetails<Reason>) => void
+): [T, (newValue: T | ((prevValue: T) => T), details?: ChangeDetails<Reason>) => boolean] {
     const [uncontrolledValue, setUncontrolledValue] = useState<T>(defaultValue);
     const isControlled = controlledValue !== undefined;
     const value = isControlled ? controlledValue : uncontrolledValue;
@@ -54,22 +57,22 @@ export function useControllableState<T>(
     }, [controlledValue, isControlled, onChange]);
 
     const setValue = useCallback(
-        (newValueOrUpdater: T | ((prevValue: T) => T)) => {
+        (newValueOrUpdater: T | ((prevValue: T) => T), details: ChangeDetails<Reason | 'none'> = createChangeDetails('none')) => {
             // Get the new value
             const newValue =
         typeof newValueOrUpdater === 'function'
             ? (newValueOrUpdater as (prevValue: T) => T)(value)
             : newValueOrUpdater;
 
+            // The callback runs first, so it can cancel the change.
+            callWithDetails(onChange, newValue, details as ChangeDetails<Reason>);
+            if (details.isCanceled) return false;
+
             // In uncontrolled mode, update internal state
             if (!isControlled) {
                 setUncontrolledValue(newValue);
             }
-
-            // Call the onChange callback if provided
-            if (onChange) {
-                onChange(newValue);
-            }
+            return true;
         },
         [isControlled, onChange, value]
     );

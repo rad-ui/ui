@@ -1,6 +1,7 @@
 import React, { forwardRef, ElementRef, ComponentPropsWithoutRef } from 'react';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import { useControllableState } from '~/core/hooks/useControllableState';
+import { createValueChangeDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useFormReset } from '~/core/hooks/useFormReset';
 import CheckboxGroupPrimitiveContext from '../context/CheckboxGroupPrimitiveContext';
 import { mergeRefs } from '~/core/utils/mergeRefs';
@@ -16,7 +17,8 @@ export type CheckboxGroupPrimitiveRootProps = {
     loop?: boolean;
     defaultValue?: string[];
     value?: string[];
-    onValueChange?: (value: string[]) => void;
+    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: string[], details: ValueChangeDetails) => void;
     /** Every item's value. Needed for a parent checkbox that checks or clears them all. */
     allValues?: string[];
 } & ComponentPropsWithoutRef<'div'>;
@@ -32,7 +34,7 @@ const CheckboxGroupPrimitiveRoot = forwardRef<CheckboxGroupPrimitiveRootElement,
     const defaultValueRef = React.useRef(defaultValue);
 
     // Return to the initial selection when the owning form resets, like native checkboxes.
-    useFormReset(() => rootRef.current?.closest('form'), () => setCheckedValues(defaultValueRef.current), [setCheckedValues]);
+    useFormReset(() => rootRef.current?.closest('form'), () => setCheckedValues(defaultValueRef.current, createValueChangeDetails('form-reset')), [setCheckedValues]);
 
     return (
         <div ref={mergeRefs(ref, rootRef)} className={className} data-disabled={disabled ? '' : undefined} {...props}>

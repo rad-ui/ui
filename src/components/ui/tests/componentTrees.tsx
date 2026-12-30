@@ -3,11 +3,15 @@ import Accordion from '../Accordion/Accordion';
 import AlertDialog from '../AlertDialog/AlertDialog';
 import Autocomplete from '../Autocomplete/Autocomplete';
 import Avatar from '../Avatar/Avatar';
+import Calendar from '../Calendar/Calendar';
 import Checkbox from '../Checkbox/Checkbox';
 import CheckboxGroup from '../CheckboxGroup/CheckboxGroup';
 import Collapsible from '../Collapsible/Collapsible';
 import Combobox from '../Combobox/Combobox';
 import ContextMenu from '../ContextMenu/ContextMenu';
+import DataGrid from '../DataGrid/DataGrid';
+import DateField from '../DateField/DateField';
+import DatePicker from '../DatePicker/DatePicker';
 import Dialog from '../Dialog/Dialog';
 import DirectionProvider from '../DirectionProvider/DirectionProvider';
 import Drawer from '../Drawer/Drawer';
@@ -44,11 +48,17 @@ export const componentTrees: Array<[string, () => React.ReactElement]> = [
     ['AlertDialog open', () => <AlertDialog.Root open><AlertDialog.Trigger>Delete</AlertDialog.Trigger><AlertDialog.Portal><AlertDialog.Overlay /><AlertDialog.Content><AlertDialog.Title>Sure?</AlertDialog.Title><AlertDialog.Description>It goes.</AlertDialog.Description><AlertDialog.Cancel>No</AlertDialog.Cancel><AlertDialog.Action>Yes</AlertDialog.Action></AlertDialog.Content></AlertDialog.Portal></AlertDialog.Root>],
     ['Autocomplete', () => <Autocomplete.Root><Autocomplete.Input aria-label="City" /><Autocomplete.Content><Autocomplete.Item value="Paris">Paris</Autocomplete.Item></Autocomplete.Content></Autocomplete.Root>],
     ['Avatar', () => <Avatar.Root><Avatar.Image src="/a.png" alt="A" /><Avatar.Fallback>AL</Avatar.Fallback></Avatar.Root>],
+    ['Calendar without a date', () => <Calendar.Root numberOfMonths={2}><Calendar.Previous>‹</Calendar.Previous><Calendar.MonthSelect /><Calendar.YearSelect /><Calendar.Next>›</Calendar.Next><Calendar.Month index={0}><Calendar.Heading /><Calendar.Grid /></Calendar.Month><Calendar.Month index={1}><Calendar.Heading /><Calendar.Grid /></Calendar.Month></Calendar.Root>],
+    ['Calendar range', () => <Calendar.Root mode="range" locale="de" defaultValue={{ start: '2026-07-09', end: '2026-07-14' }}><Calendar.Heading /><Calendar.Grid /></Calendar.Root>],
     ['Checkbox', () => <Checkbox.Root defaultChecked name="terms" aria-label="Accept terms"><Checkbox.Indicator /></Checkbox.Root>],
     ['CheckboxGroup', () => <CheckboxGroup.Root defaultValue={['a']} name="opts"><CheckboxGroup.Label><CheckboxGroup.Trigger value="a"><CheckboxGroup.Indicator /></CheckboxGroup.Trigger>A</CheckboxGroup.Label></CheckboxGroup.Root>],
     ['Collapsible open', () => <Collapsible.Root defaultOpen><Collapsible.Trigger>T</Collapsible.Trigger><Collapsible.Content>Body</Collapsible.Content></Collapsible.Root>],
     ['Combobox', () => <Combobox.Root defaultValue="a"><Combobox.Trigger aria-label="Letter"><Combobox.Value placeholder="Pick" /></Combobox.Trigger><Combobox.Content><Combobox.Item value="a">A</Combobox.Item></Combobox.Content></Combobox.Root>],
     ['ContextMenu', () => <ContextMenu.Root><ContextMenu.Trigger>Area</ContextMenu.Trigger><ContextMenu.Portal><ContextMenu.Content><ContextMenu.Item label="Copy">Copy</ContextMenu.Item></ContextMenu.Content></ContextMenu.Portal></ContextMenu.Root>],
+    ['DataGrid', () => <DataGrid.Root aria-label="People" rows={[{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Bo' }]} columns={[{ id: 'pick', label: 'Selection', header: <DataGrid.SelectAllCheckbox />, cell: ({ row }) => <DataGrid.RowCheckbox aria-label={`Select ${row.name}`} /> }, { id: 'name', header: 'Name', accessor: 'name', rowHeader: true, sortable: true, resizable: true }]} selectionMode="multiple" defaultSelectedRows={['a']} virtualized rowHeight={32}><DataGrid.Header /><DataGrid.Body /></DataGrid.Root>],
+    ['DataGrid without rows', () => <DataGrid.Root aria-label="People" rows={[]} columns={[{ id: 'name', header: 'Name' }]}><DataGrid.Header /><DataGrid.Body /><DataGrid.Empty>No people</DataGrid.Empty></DataGrid.Root>],
+    ['DateField', () => <DateField.Root name="birthday" aria-label="Birthday" defaultValue="2026-07-09"><DateField.Segments /><DateField.Clear /></DateField.Root>],
+    ['DatePicker open', () => <DatePicker.Root aria-label="Visit" defaultOpen defaultValue="2026-07-09"><DatePicker.Input /><DatePicker.Trigger><svg aria-hidden="true" /></DatePicker.Trigger><DatePicker.Clear /><DatePicker.Portal><DatePicker.Content><DatePicker.Calendar><Calendar.Heading /><Calendar.Grid /></DatePicker.Calendar></DatePicker.Content></DatePicker.Portal></DatePicker.Root>],
     ['Dialog open', () => <Dialog.Root defaultOpen><Dialog.Trigger>Open</Dialog.Trigger><Dialog.Portal><Dialog.Overlay /><Dialog.Content><Dialog.Title>T</Dialog.Title><Dialog.Description>D</Dialog.Description><Dialog.Close>Close</Dialog.Close></Dialog.Content></Dialog.Portal></Dialog.Root>],
     ['DirectionProvider', () => <DirectionProvider dir="rtl"><Tabs.Root defaultValue="a"><Tabs.List><Tabs.Trigger value="a">A</Tabs.Trigger></Tabs.List><Tabs.Content value="a">A</Tabs.Content></Tabs.Root></DirectionProvider>],
     ['Drawer open', () => <Drawer.Root defaultOpen><Drawer.Trigger>Open</Drawer.Trigger><Drawer.Portal><Drawer.Overlay /><Drawer.Content><Drawer.Handle /><Drawer.Title>T</Drawer.Title><Drawer.Description>D</Drawer.Description><Drawer.Close>Close</Drawer.Close></Drawer.Content></Drawer.Portal></Drawer.Root>],

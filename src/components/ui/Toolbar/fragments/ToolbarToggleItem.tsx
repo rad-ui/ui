@@ -2,6 +2,7 @@
 import React from 'react';
 import { clsx } from 'clsx';
 import TogglePrimitive from '~/core/primitives/Toggle';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import ToolbarToggleGroupContext from '../context/ToolbarToggleGroupContext';
 import ToolbarGroupContext from '../context/ToolbarGroupContext';
@@ -26,19 +27,19 @@ const ToolbarToggleItem = React.forwardRef<React.ElementRef<typeof TogglePrimiti
             ? { role: 'radio', 'aria-checked': isPressed, 'aria-pressed': undefined }
             : {};
 
-        const handlePressedChange = (pressed: boolean) => {
+        const handlePressedChange = (pressed: boolean, details: ValueChangeDetails) => {
             if (isDisabled) return;
             if (context.type === 'single') {
-                context.setValue(pressed ? [value] : []);
+                context.setValue(pressed ? [value] : [], details);
                 return;
             }
 
             if (pressed) {
-                context.setValue([...context.value, value]);
+                context.setValue([...context.value, value], details);
                 return;
             }
 
-            context.setValue(context.value.filter((item) => item !== value));
+            context.setValue(context.value.filter((item) => item !== value), details);
         };
 
         return (

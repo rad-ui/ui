@@ -246,3 +246,37 @@
         opacity: 0;
     }
 }
+
+// Above a list in the page there's no popup padding to line up with.
+.rad-ui-combobox-root > .rad-ui-combobox-search {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+// A list in the page rather than over it: no elevation, and it fills its container.
+.rad-ui-combobox-content[data-inline] {
+    z-index: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-top: var(--rad-ui-density-gap-sm);
+    box-sizing: border-box;
+    box-shadow: none;
+    animation: none;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rad-ui-focus-ring-shadow);
+    }
+}
+
+.rad-ui-combobox-row {
+    display: flex;
+
+    .rad-ui-combobox-item {
+        flex: 1;
+        justify-content: center;
+        padding: var(--rad-ui-control-padding-y-md);
+    }
+}

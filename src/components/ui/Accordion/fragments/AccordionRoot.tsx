@@ -6,6 +6,7 @@ import { AccordionContext } from '../contexts/AccordionContext';
 import useControllableState from '~/core/hooks/useControllableState';
 import RovingFocusGroup from '~/core/utils/RovingFocusGroup';
 import Primitive from '~/core/primitives/Primitive';
+import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { useDirection } from '~/core/hooks/useDirection';
 
 const COMPONENT_NAME = 'Accordion';
@@ -33,14 +34,15 @@ type AccordionRootSingleProps = {
     collapsible?: boolean;
     value?: AccordionItemValue;
     defaultValue?: AccordionItemValue;
-    onValueChange?: (value: AccordionItemValue | undefined) => void;
+    /** Called with the open item, or `undefined` when it closes; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
+    onValueChange?: (value: AccordionItemValue | undefined, details: ValueChangeDetails) => void;
 };
 
 type AccordionRootMultipleProps = {
     type: 'multiple';
     value?: AccordionItemValue[];
     defaultValue?: AccordionItemValue[];
-    onValueChange?: (value: AccordionItemValue[]) => void;
+    onValueChange?: (value: AccordionItemValue[], details: ValueChangeDetails) => void;
     collapsible?: boolean;
 };
 
@@ -86,13 +88,9 @@ const AccordionRoot = React.forwardRef<React.ElementRef<'div'>, AccordionRootPro
         ? []
         : (Array.isArray(rawDefaultValue) ? rawDefaultValue : [rawDefaultValue]);
 
-    const handleValueChange = (nextValue: AccordionItemValue[]) => {
-        if (isMultiple) {
-            (onValueChange as AccordionRootMultipleProps['onValueChange'])?.(nextValue);
-            return;
-        }
-
-        (onValueChange as AccordionRootSingleProps['onValueChange'])?.(nextValue[0]);
+    const handleValueChange = (nextValue: AccordionItemValue[], details: ValueChangeDetails) => {
+        if (isMultiple) callWithDetails(onValueChange as AccordionRootMultipleProps['onValueChange'], nextValue, details);
+        else callWithDetails(onValueChange as AccordionRootSingleProps['onValueChange'], nextValue[0], details);
     };
 
     const [activeItems, setActiveItems] = useControllableState<AccordionItemValue[]>(

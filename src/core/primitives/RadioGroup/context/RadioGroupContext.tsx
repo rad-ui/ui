@@ -1,8 +1,9 @@
 import React from 'react';
+import { ValueChangeDetails } from '~/core/utils/changeDetails';
 
 export interface RadioGroupContextValue {
     selectedValue: string;
-    setSelectedValue: (value: string) => void;
+    setSelectedValue: (value: string, details?: ValueChangeDetails) => void;
     onChange?: (value: string) => void;
     groupDisabled: boolean;
     /** Show the selection without letting the user change it. */

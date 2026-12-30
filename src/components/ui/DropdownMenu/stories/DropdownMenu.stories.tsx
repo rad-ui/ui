@@ -170,3 +170,44 @@ export const Modal: Story = {
         </SandboxEditor>
     )
 };
+
+export const WithSearch: Story = {
+    render: () => (
+        <SandboxEditor>
+            <DropdownMenu.Root>
+                <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                    <DropdownMenu.Content>
+                        <DropdownMenu.Search aria-label="Search actions" />
+                        <DropdownMenu.Item label="New file">New file</DropdownMenu.Item>
+                        <DropdownMenu.Item label="Open recent">Open recent</DropdownMenu.Item>
+                        <DropdownMenu.Separator />
+                        <DropdownMenu.Item label="Rename" disabled>Rename</DropdownMenu.Item>
+                        <DropdownMenu.Sub>
+                            <DropdownMenu.SubTrigger>Share <ChevronRight /></DropdownMenu.SubTrigger>
+                            <DropdownMenu.Portal>
+                                <DropdownMenu.Content>
+                                    <DropdownMenu.Search aria-label="Search people" />
+                                    <DropdownMenu.Item label="Ada">Ada</DropdownMenu.Item>
+                                    <DropdownMenu.Item label="Grace">Grace</DropdownMenu.Item>
+                                    <DropdownMenu.Item label="Linus">Linus</DropdownMenu.Item>
+                                    <DropdownMenu.Empty>Nobody</DropdownMenu.Empty>
+                                </DropdownMenu.Content>
+                            </DropdownMenu.Portal>
+                        </DropdownMenu.Sub>
+                        <DropdownMenu.Sub>
+                            <DropdownMenu.SubTrigger>Export <ChevronRight /></DropdownMenu.SubTrigger>
+                            <DropdownMenu.Portal>
+                                <DropdownMenu.Content>
+                                    <DropdownMenu.Item label="PDF">PDF</DropdownMenu.Item>
+                                    <DropdownMenu.Item label="PNG">PNG</DropdownMenu.Item>
+                                </DropdownMenu.Content>
+                            </DropdownMenu.Portal>
+                        </DropdownMenu.Sub>
+                        <DropdownMenu.Empty>No action matches</DropdownMenu.Empty>
+                    </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+        </SandboxEditor>
+    )
+};

@@ -1,5 +1,6 @@
 import React, { forwardRef, useContext } from 'react';
 import { MenuComponentRoot, MenuPrimitiveRootElement, MenuPrimitiveRootProps } from './MenuPrimitiveRoot';
+import { markAsMenuSub } from '../utils/searchPart';
 import MenuPrimitiveRootContext from '../contexts/MenuPrimitiveRootContext';
 
 export type MenuPrimitiveSubProps = {
@@ -20,5 +21,6 @@ const MenuPrimitiveSub = forwardRef<MenuPrimitiveRootElement, MenuPrimitiveSubPr
 });
 
 MenuPrimitiveSub.displayName = 'MenuPrimitiveSub';
+markAsMenuSub(MenuPrimitiveSub);
 
 export default MenuPrimitiveSub;

@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useId, useRef } from 'react';
+import React, { useState, useId, useRef } from 'react';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import Primitive from '~/core/primitives/Primitive';
 
 import { RovingFocusGroupContext } from '../context/RovingFocusGroupContext';
+import { isItemDisabled } from '../isItemDisabled';
 
 /**
  * Props for the RovingFocusGroup component
@@ -48,13 +50,26 @@ const RovingFocusGroup = ({
     // Ref registry for direct access to item elements
     const itemRefsMap = useRef(new Map<string, React.RefObject<HTMLElement>>());
 
-    const findFirstEnabledItemId = React.useCallback((itemIds: string[]) => {
-        return itemIds.find((itemId) => {
-            const itemRef = itemRefsMap.current.get(itemId);
-            return itemRef?.current?.getAttribute('data-child-disabled') !== 'true';
-        }) ?? null;
-    }, []);
-    
+    /** The items in document order, read from the DOM so inserted and reordered items are in place. */
+    const getOrderedItems = React.useCallback(() => (
+        Array.from(itemRefsMap.current.entries())
+            .filter(([, ref]) => ref.current)
+            .sort(([, { current: a }], [, { current: b }]) => (
+                a!.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+            ))
+            .map(([itemId]) => itemId)
+    ), []);
+
+    // Keep the tab stop on an enabled item, so the group can always be reached with Tab. Without this,
+    // removing or disabling the item that had it would leave every item at tabindex="-1".
+    const syncTabStop = React.useCallback(() => {
+        const isEnabled = (itemId: string | null) => {
+            const node = itemId == null ? null : itemRefsMap.current.get(itemId)?.current;
+            return Boolean(node && !isItemDisabled(node));
+        };
+        setFocusedItemId((current) => (isEnabled(current) ? current : getOrderedItems().find(isEnabled) ?? null));
+    }, [getOrderedItems]);
+
     /**
      * Registers an item's ref in the registry
      * @param id - Unique identifier for the item
@@ -88,35 +103,7 @@ const RovingFocusGroup = ({
                     return prevItems;
                 }
                 
-                // Get all registered refs and sort by DOM position
-                const entries = Array.from(itemRefsMap.current.entries());
-                
-                // Filter out refs that don't have a current element
-                const validEntries = entries.filter(([, ref]) => ref.current);
-                
-                // Sort by DOM position using compareDocumentPosition
-                validEntries.sort(([, refA], [, refB]) => {
-                    const nodeA = refA.current;
-                    const nodeB = refB.current;
-                    
-                    if (!nodeA || !nodeB) return 0;
-                    
-                    const position = nodeA.compareDocumentPosition(nodeB);
-                    
-                    // If nodeB comes after nodeA in document order
-                    if (position & Node.DOCUMENT_POSITION_FOLLOWING) {
-                        return -1;
-                    }
-                    // If nodeB comes before nodeA in document order
-                    if (position & Node.DOCUMENT_POSITION_PRECEDING) {
-                        return 1;
-                    }
-                    
-                    return 0;
-                });
-                
-                // Extract IDs in DOM order
-                const orderedIds = validEntries.map(([itemId]) => itemId);
+                const orderedIds = getOrderedItems();
                 
                 // Only update if the order has changed
                 if (orderedIds.length === prevItems.length && 
@@ -132,28 +119,12 @@ const RovingFocusGroup = ({
             if (prev.includes(id)) return prev;
             return [...prev, id];
         });
-    }, []);
+    }, [getOrderedItems]);
 
-    // Keep the roving entry point on an enabled item so the group remains tabbable.
-    useEffect(() => {
-        if (focusItems.length === 0) {
-            if (focusedItemId !== null) {
-                setFocusedItemId(null);
-            }
-            return;
-        }
-
-        const focusedItemRef = focusedItemId ? itemRefsMap.current.get(focusedItemId) : null;
-        const focusedItemIsEnabled = focusedItemId != null
-            && focusedItemRef?.current?.getAttribute('data-child-disabled') !== 'true';
-
-        if (!focusedItemIsEnabled) {
-            const firstEnabledItemId = findFirstEnabledItemId(focusItems);
-            if (firstEnabledItemId !== focusedItemId) {
-                setFocusedItemId(firstEnabledItemId);
-            }
-        }
-    }, [findFirstEnabledItemId, focusItems, focusedItemId, setFocusedItemId]);
+    // Before paint, so there is no moment without a tab stop.
+    useLayoutEffect(() => {
+        syncTabStop();
+    }, [focusItems, focusedItemId, syncTabStop]);
 
     const sendValues = {
         focusedItemId,
@@ -164,7 +135,9 @@ const RovingFocusGroup = ({
         groupRef,
         itemRefs: itemRefsMap.current,
         registerItemRef,
-        unregisterItemRef
+        unregisterItemRef,
+        getOrderedItems,
+        syncTabStop
     };
 
     // Only slot onto the child when there is exactly one element to slot onto; otherwise render

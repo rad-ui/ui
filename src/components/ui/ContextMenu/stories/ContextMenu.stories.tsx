@@ -173,3 +173,44 @@ export const ScrollCollisionVisualTest: Story = {
         );
     }
 };
+
+export const WithSearch: Story = {
+    render: () => (
+        <SandboxEditor>
+            <ContextMenu.Root>
+                <ContextMenu.Trigger>Right-click here</ContextMenu.Trigger>
+                <ContextMenu.Portal>
+                    <ContextMenu.Content>
+                        <ContextMenu.Search aria-label="Search actions" />
+                        <ContextMenu.Item label="New file">New file</ContextMenu.Item>
+                        <ContextMenu.Item label="Open recent">Open recent</ContextMenu.Item>
+                        <ContextMenu.Separator />
+                        <ContextMenu.Item label="Rename" disabled>Rename</ContextMenu.Item>
+                        <ContextMenu.Sub>
+                            <ContextMenu.SubTrigger>Share <ChevronRight /></ContextMenu.SubTrigger>
+                            <ContextMenu.Portal>
+                                <ContextMenu.Content>
+                                    <ContextMenu.Search aria-label="Search people" />
+                                    <ContextMenu.Item label="Ada">Ada</ContextMenu.Item>
+                                    <ContextMenu.Item label="Grace">Grace</ContextMenu.Item>
+                                    <ContextMenu.Item label="Linus">Linus</ContextMenu.Item>
+                                    <ContextMenu.Empty>Nobody</ContextMenu.Empty>
+                                </ContextMenu.Content>
+                            </ContextMenu.Portal>
+                        </ContextMenu.Sub>
+                        <ContextMenu.Sub>
+                            <ContextMenu.SubTrigger>Export <ChevronRight /></ContextMenu.SubTrigger>
+                            <ContextMenu.Portal>
+                                <ContextMenu.Content>
+                                    <ContextMenu.Item label="PDF">PDF</ContextMenu.Item>
+                                    <ContextMenu.Item label="PNG">PNG</ContextMenu.Item>
+                                </ContextMenu.Content>
+                            </ContextMenu.Portal>
+                        </ContextMenu.Sub>
+                        <ContextMenu.Empty>No action matches</ContextMenu.Empty>
+                    </ContextMenu.Content>
+                </ContextMenu.Portal>
+            </ContextMenu.Root>
+        </SandboxEditor>
+    )
+};
