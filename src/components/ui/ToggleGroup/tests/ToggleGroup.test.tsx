@@ -63,4 +63,23 @@ describe('ToggleGroup ref forwarding', () => {
         expect(stylesheet).toContain('.rad-ui-toggle-group-item:last-child');
         expect(stylesheet).toContain('&:focus-visible');
     });
+
+    test('items size to labels and root scrolls horizontally on narrow containers', () => {
+        const stylesheet = fs.readFileSync(path.resolve(__dirname, '../toggle-group.clarity.scss'), 'utf8');
+        const rootBlock = stylesheet.slice(
+            stylesheet.indexOf('.rad-ui-toggle-group {'),
+            stylesheet.indexOf('.rad-ui-toggle-group-item {')
+        );
+        const itemBlock = stylesheet.slice(
+            stylesheet.indexOf('.rad-ui-toggle-group-item {'),
+            stylesheet.indexOf('&[data-icon-only]')
+        );
+
+        expect(rootBlock).toContain('box-sizing: border-box');
+        expect(rootBlock).toContain('max-width: 100%');
+        expect(rootBlock).toContain('overflow-x: auto');
+        expect(itemBlock).toContain('flex: 1 1 auto');
+        expect(itemBlock).toContain('min-width: max-content');
+        expect(itemBlock).toContain('white-space: nowrap');
+    });
 });
