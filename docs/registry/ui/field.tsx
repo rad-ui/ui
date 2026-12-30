@@ -36,7 +36,8 @@ export function FieldInput({
 /** The multi-line input of a `Field`. */
 export function FieldTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
-    <FieldPrimitive.Control asChild>
+    // Spread, because the shadcn CLI rewrites a plain `asChild` to `render` in some projects.
+    <FieldPrimitive.Control {...{ asChild: true }}>
       <textarea className={cn("min-h-20", controlClasses, className)} {...props} />
     </FieldPrimitive.Control>
   )
