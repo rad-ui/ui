@@ -23,6 +23,23 @@ const assignRef = <T,>(ref: React.ForwardedRef<T>, value: T) => {
     }
 };
 
+let warnedAboutNamespace = false;
+
+/**
+ * The default theme styles class names, and components only get those from `classNamespace`. Leaving it
+ * out while the stylesheet is loaded renders everything unstyled without an error, so say so once.
+ */
+const warnAboutMissingNamespace = (container: HTMLElement | null) => {
+    if (warnedAboutNamespace || !container) return;
+    // A token only the default theme defines: the Tailwind preset has colours alone.
+    if (!window.getComputedStyle(container).getPropertyValue('--rad-ui-motion-duration-fast')) return;
+    warnedAboutNamespace = true;
+    console.warn(
+        'Theme: the default theme stylesheet is loaded, but this Theme has no classNamespace, so components inside it stay unstyled. '
+        + 'Use <Theme classNamespace="rad-ui">, on nested Themes too.'
+    );
+};
+
 const Theme = forwardRef<ThemeElement, ThemeProps>(function Theme({
     appearance = 'dark',
     id = 'rad-ui-theme-container',
@@ -71,6 +88,12 @@ const Theme = forwardRef<ThemeElement, ThemeProps>(function Theme({
         media.addListener(handler);
         return () => media.removeListener(handler);
     }, [appearance]);
+
+    useEffect(() => {
+        if (process.env.NODE_ENV !== 'production' && classNamespace === undefined) {
+            warnAboutMissingNamespace(containerRef.current);
+        }
+    }, [classNamespace]);
 
     useEffect(() => {
         setThemeAccentColor(accentColor);

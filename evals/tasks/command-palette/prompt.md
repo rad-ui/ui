@@ -1,0 +1,1 @@
+A command palette that is always visible, with a search input and the commands "New file", "Open project" and "Settings". Typing filters them and "Nothing found" shows when none match. Running a command, by click or with the arrow keys and Enter, shows "Ran " and its name.

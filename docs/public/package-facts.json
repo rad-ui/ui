@@ -21,7 +21,8 @@
   "imports": {
     "recommended": "import Button from \"@radui/ui/Button\"",
     "theme": "import Theme from \"@radui/ui/Theme\"",
-    "css": "import \"@radui/ui/themes/default.css\""
+    "css": "import \"@radui/ui/themes/default.css\"",
+    "themeSetup": "<Theme classNamespace=\"rad-ui\" appearance=\"light\">…</Theme> (the stylesheet matches nothing without classNamespace)"
   },
   "capabilities": [
     "accessible React primitives",
@@ -31,6 +32,12 @@
     "stable data attributes for styling",
     "optional design-system theme"
   ],
+  "forAgents": {
+    "index": "https://www.rad-ui.com/llms.txt",
+    "full": "https://www.rad-ui.com/llms-full.txt",
+    "component": "https://www.rad-ui.com/llms/<component>.md",
+    "registry": "https://www.rad-ui.com/r/ui/registry.json"
+  },
   "primaryDocs": [
     "https://www.rad-ui.com/docs/first-steps/installation",
     "https://www.rad-ui.com/docs/first-steps/usage",

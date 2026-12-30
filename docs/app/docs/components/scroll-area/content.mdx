@@ -18,9 +18,8 @@ import { code, anatomy, api_documentation, ariaReferences, fullPageRestoration, 
     ]} />
 
     <Documentation.Section title="Full-page scroll containers">
-        Use `scrollRestoration="manual"` when ScrollArea is the page-level scroller and the viewport should reset after navigation.
-        Keep the default `auto` behavior for nested scroll regions, code blocks, chat panes, virtualized lists, and other areas that should preserve their current scroll offset across rerenders.
-        Pass a stable `restoreKey`, such as the current pathname, to choose when the reset happens.
+        When ScrollArea is the page-level scroller, the browser and router no longer reset it on navigation, because the page itself never scrolls.
+        Put a ref on the viewport and scroll it to the top when the pathname changes. Nested scroll regions should keep their position, so leave them alone.
 
         <Documentation.CodeBlock language="tsx">
             {fullPageRestoration.javascript.code}

@@ -96,8 +96,14 @@ const TableRoot = React.forwardRef<React.ElementRef<'div'>, TableRootProps>(({
     onColumnWidthsChange,
     minColumnWidth = 48,
     resizeHandleVisibility = 'hover',
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    'aria-describedby': ariaDescribedby,
     ...props
 }, ref) => {
+    // The wrapper has no role, so a name on it is lost: it belongs to the table. With a `role`
+    // (a labelled scroll region) the wrapper is what's being named.
+    const naming = { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, 'aria-describedby': ariaDescribedby };
     const rootClass = useComponentClass(customRootClass, COMPONENT_NAME);
     const tableRef = useRef<HTMLTableElement | null>(null);
     const [uncontrolledColumnWidths, setUncontrolledColumnWidths] = useState<ColumnWidths>(
@@ -357,9 +363,11 @@ const TableRoot = React.forwardRef<React.ElementRef<'div'>, TableRootProps>(({
                 data-resizable={resizable ? '' : undefined}
                 data-resizing={resizable && isResizing ? '' : undefined}
                 data-resize-handle-visibility={resizable ? resizeHandleVisibility : undefined}
+                {...(props.role ? naming : undefined)}
                 {...props}
             >
                 <table
+                    {...(props.role ? undefined : naming)}
                     ref={tableRef}
                     className={clsx(rootClass)}
                     data-resizable={resizable ? '' : undefined}

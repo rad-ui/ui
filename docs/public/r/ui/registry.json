@@ -1,0 +1,445 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "rad-ui-components",
+  "homepage": "https://www.rad-ui.com",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Button with six variants and four sizes, plus buttonVariants() for links.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/button.md",
+      "meta": {
+        "accessibility": [
+          "Icon-only buttons need an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Modal dialog with overlay, close button, header and footer.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/dialog.md",
+      "meta": {
+        "accessibility": [
+          "Always render a DialogTitle: it names the dialog."
+        ]
+      }
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation dialog with cancel and action buttons.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "registryDependencies": [
+        "https://www.rad-ui.com/r/ui/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/alert-dialog.md",
+      "meta": {
+        "accessibility": [
+          "Render an AlertDialogTitle and an AlertDialogCancel."
+        ]
+      }
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Panel that slides in from any edge and can be dragged away.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/drawer.md",
+      "meta": {
+        "accessibility": [
+          "Always render a DrawerTitle: it names the drawer."
+        ]
+      }
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Floating panel anchored to its trigger.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/popover.md",
+      "meta": {
+        "accessibility": [
+          "Name the content with a PopoverTitle or an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Short hint on hover and keyboard focus.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/tooltip.md",
+      "meta": {
+        "accessibility": [
+          "The trigger must be focusable.",
+          "Don't put anything only the tooltip says in it: touch users may never see it."
+        ]
+      }
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "DropdownMenu",
+      "description": "Menu with checkbox items, radio items, groups and submenus.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/dropdown-menu.md",
+      "meta": {
+        "accessibility": [
+          "An icon-only trigger needs an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Pick one or several values from a list; submits with a form.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/select.md",
+      "meta": {
+        "accessibility": [
+          "Name the trigger with a FieldLabel or an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Select with a search field.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/combobox.md",
+      "meta": {
+        "accessibility": [
+          "Name the trigger with a FieldLabel or an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs that switch between views in place.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/tabs.md",
+      "meta": {
+        "accessibility": [
+          "Name the TabsList with an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Stacked sections that expand one or many at a time.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/accordion.md"
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Checkbox with a mixed state.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/checkbox.md",
+      "meta": {
+        "accessibility": [
+          "Name it with a label or an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup",
+      "description": "Radio buttons with their labels.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/radio-group.md",
+      "meta": {
+        "accessibility": [
+          "Name the group with an aria-label or aria-labelledby."
+        ]
+      }
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On/off switch.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/switch.md",
+      "meta": {
+        "accessibility": [
+          "Name it with a label or an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Slider with one thumb.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/slider.md",
+      "meta": {
+        "accessibility": [
+          "The aria-label is required: it names the thumb."
+        ]
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Progress bar.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/progress.md",
+      "meta": {
+        "accessibility": [
+          "Name it with an aria-label."
+        ]
+      }
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Form field: label, input or textarea, help text and error, wired together.",
+      "dependencies": [
+        "@radui/ui@^1.3.0"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/field.md",
+      "meta": {
+        "accessibility": [
+          "Keep the FieldLabel; a placeholder is not a label."
+        ]
+      }
+    },
+    {
+      "name": "toaster",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "Stacked toasts with swipe to dismiss, and the toast() function.",
+      "dependencies": [
+        "@radui/ui@^1.3.0",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toaster.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "ui"
+      ],
+      "docs": "Reference: https://www.rad-ui.com/llms/toast.md",
+      "meta": {
+        "accessibility": [
+          "Toasts disappear: don't put the only way to do something in one."
+        ]
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import Badge from '~/components/ui/Badge/Badge';
 import BlockQuote from '~/components/ui/BlockQuote/BlockQuote';
 import Breadcrumb from '~/components/ui/Breadcrumb/Breadcrumb';
 import Button from '~/components/ui/Button/Button';
+import Calendar from '~/components/ui/Calendar/Calendar';
 import Callout from '~/components/ui/Callout/Callout';
 import Card from '~/components/ui/Card/Card';
 import Checkbox from '~/components/ui/Checkbox/Checkbox';
@@ -19,7 +20,10 @@ import Collapsible from '~/components/ui/Collapsible/Collapsible';
 import Combobox from '~/components/ui/Combobox/Combobox';
 import Command from '~/components/ui/Command/Command';
 import ContextMenu from '~/components/ui/ContextMenu/ContextMenu';
+import DataGrid from '~/components/ui/DataGrid/DataGrid';
 import DataList from '~/components/ui/DataList/DataList';
+import DateField from '~/components/ui/DateField/DateField';
+import DatePicker from '~/components/ui/DatePicker/DatePicker';
 import Dialog from '~/components/ui/Dialog/Dialog';
 import DirectionProvider from '~/components/ui/DirectionProvider/DirectionProvider';
 import Disclosure from '~/components/ui/Disclosure/Disclosure';
@@ -150,6 +154,12 @@ const ComboboxFixture = (props: RootProps) => {
     );
 };
 
+const PEOPLE = [{ id: 'a', name: 'Ada' }, { id: 'b', name: 'Bo' }];
+const PEOPLE_COLUMNS = [
+    { id: 'pick', label: 'Selection', header: <DataGrid.SelectAllCheckbox />, cell: ({ row }: { row: { name: string } }) => <DataGrid.RowCheckbox aria-label={`Select ${row.name}`} /> },
+    { id: 'name', header: 'Name', accessor: 'name' as const, rowHeader: true, sortable: true, resizable: true }
+];
+
 /** One small, complete example of every component in src/components/ui. */
 export const fixtures: Record<string, (props: RootProps) => React.ReactElement> = {
     Accordion: (props) => (
@@ -200,6 +210,16 @@ export const fixtures: Record<string, (props: RootProps) => React.ReactElement> 
         </Breadcrumb.Root>
     ),
     Button: (props) => <Part of={Button} part="button" as="a" asProps={{ href: '#go' }} onClick={() => logged('press')(1)} {...props}>Press</Part>,
+    Calendar: (props) => (
+        <Part of={Calendar.Root} part="calendar" aria-label="Visit" locale="en-US" defaultValue="2026-07-09" onValueChange={logged('value')} {...props}>
+            <Part of={Calendar.Previous} part="previous" as="button">‹</Part>
+            <Calendar.MonthSelect />
+            <Calendar.YearSelect />
+            <Part of={Calendar.Next} part="next" as="button">›</Part>
+            <Calendar.Heading />
+            <Part of={Calendar.Grid} part="grid" />
+        </Part>
+    ),
     Callout: () => <Callout.Root><Callout.Icon>i</Callout.Icon><Callout.Text>Heads up</Callout.Text></Callout.Root>,
     Card: () => <Card.Root><Card.Header><Card.Title>T</Card.Title><Card.Description>D</Card.Description></Card.Header><Card.Content>Body</Card.Content><Card.Footer>F</Card.Footer></Card.Root>,
     Checkbox: (props) => <Part of={Checkbox.Root} part="checkbox" aria-label="Terms" onCheckedChange={logged('checked')} {...props}><Checkbox.Indicator>x</Checkbox.Indicator></Part>,
@@ -242,6 +262,30 @@ export const fixtures: Record<string, (props: RootProps) => React.ReactElement> 
             <Part of={ContextMenu.Trigger} part="trigger">Right click here</Part>
             <ContextMenu.Portal><Part of={ContextMenu.Content} part="content"><MenuItems of={ContextMenu} /></Part></ContextMenu.Portal>
         </ContextMenu.Root>
+    ),
+    DataGrid: (props) => (
+        <Part of={DataGrid.Root} part="grid" aria-label="People" rows={PEOPLE} columns={PEOPLE_COLUMNS} selectionMode="multiple" defaultSelectedRows={['a']} {...props}>
+            <Part of={DataGrid.Header} part="header" />
+            <Part of={DataGrid.Body} part="body" />
+        </Part>
+    ),
+    DateField: (props) => (
+        <Part of={DateField.Root} part="date-field" aria-label="Birthday" locale="en-US" name="birthday" defaultValue="2026-07-09" onValueChange={logged('value')} {...props}>
+            <Part of={DateField.Segments} part="segments" />
+            <Part of={DateField.Clear} part="clear" as="button">Clear</Part>
+        </Part>
+    ),
+    DatePicker: (props) => (
+        <DatePicker.Root aria-label="Visit" locale="en-US" defaultValue="2026-07-09" onOpenChange={logged('open')} onValueChange={logged('value')} {...props}>
+            <Part of={DatePicker.Input} part="input" />
+            <Part of={DatePicker.Trigger} part="trigger" as="button">Pick</Part>
+            <Part of={DatePicker.Clear} part="clear" as="button">Clear</Part>
+            <DatePicker.Portal>
+                <Part of={DatePicker.Content} part="content">
+                    <DatePicker.Calendar><Calendar.Heading /><Calendar.Grid /></DatePicker.Calendar>
+                </Part>
+            </DatePicker.Portal>
+        </DatePicker.Root>
     ),
     DataList: () => <DataList.Root><DataList.Item><DataList.Label>Name</DataList.Label><DataList.Value>Ada</DataList.Value></DataList.Item></DataList.Root>,
     Dialog: (props) => (

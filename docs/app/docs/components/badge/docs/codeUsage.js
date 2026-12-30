@@ -1,16 +1,11 @@
 import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/badge/docs/examples/BadgeExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Badge/badge.clarity.scss');
 
 const code = {
     javascript: {
-        code: `import Badge from "@radui/ui/Badge"
-
-const BadgeExample = () => (
-    <div>
-        <Badge>Badge</Badge>
-    </div>
-)`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

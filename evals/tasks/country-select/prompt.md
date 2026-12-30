@@ -1,0 +1,1 @@
+A form with a select labelled "Country" offering "India", "Japan" and "Kenya", showing "Choose a country" until one is picked, and a "Continue" button. Submitting shows "Country: " and the picked country, read from the form's data under the name "country". Do not use a native select element.

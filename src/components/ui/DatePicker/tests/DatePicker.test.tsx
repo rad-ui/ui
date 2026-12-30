@@ -114,7 +114,7 @@ describe('DatePicker popup', () => {
 
     test('controlled open, cancel() and actionsRef', async() => {
         const user = userEvent.setup();
-        const actionsRef = React.createRef<{ close: () => void }>();
+        const actionsRef = React.createRef<{ close:() => void }>();
         const { rerender } = render(<TestPicker onOpenChange={(_open, details) => details.cancel()} />);
         await user.click(trigger());
         expect(dialog()).toBeNull();

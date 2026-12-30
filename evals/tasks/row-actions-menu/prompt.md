@@ -1,0 +1,1 @@
+A button named "Row actions" opens a menu with "Rename", "Duplicate" and a disabled "Archive". Choosing an item closes the menu and shows "Last action: " and the item's name. The menu works with the arrow keys, Enter and Escape.

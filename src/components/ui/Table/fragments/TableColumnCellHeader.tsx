@@ -35,6 +35,7 @@ const TableColumnCellHeader = React.forwardRef<
             data-resizable={hasResizeHandle ? '' : undefined}
             data-align={align}
             style={style}
+            scope="col"
             {...props}
         >
             {children}

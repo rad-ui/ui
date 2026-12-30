@@ -1,6 +1,6 @@
 "use client";
 import Callout from "@radui/ui/Callout";
-import { BookmarkIcon } from './CalloutExample';
+import { Bookmark } from 'lucide-react';
 
 const CalloutColor = () => {
     const colors = ['red', 'green', 'blue', 'yellow', 'purple', 'orange', 'pink'];
@@ -9,7 +9,7 @@ const CalloutColor = () => {
                     return (
                         <Callout.Root color={color} key={index}>
                             <Callout.Icon>
-                                <BookmarkIcon />
+                                <Bookmark size={18} strokeWidth={2} />
                             </Callout.Icon>
                             <Callout.Text>
                                 Seems like there's been an error. Please try again.
