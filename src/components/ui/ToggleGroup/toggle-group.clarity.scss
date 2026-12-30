@@ -1,7 +1,10 @@
 // Segmented control: single pill, internal dividers, neutral selected fill
 .rad-ui-toggle-group {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: stretch;
+    max-width: 100%;
+    overflow-x: auto;
     gap: 0;
     padding: 0;
     border-radius: 0.625rem;
@@ -23,8 +26,9 @@
         justify-content: center;
         gap: 0.375rem;
         line-height: var(--rad-ui-line-height-2);
-        flex: 1 1 0;
-        min-width: 0;
+        white-space: nowrap;
+        flex: 1 1 auto;
+        min-width: max-content;
 
         &[data-icon-only] {
             min-width: 2.375rem;
