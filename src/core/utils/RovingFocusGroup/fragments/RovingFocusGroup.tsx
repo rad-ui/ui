@@ -45,6 +45,8 @@ const RovingFocusGroup = ({
     const groupRef = useRef<HTMLDivElement>(null);
     const [focusItems, setFocusItems] = useState<string[]>([]);
     const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
+    const focusedItemIdRef = useRef(focusedItemId);
+    focusedItemIdRef.current = focusedItemId;
     const groupId = useId();
     
     // Ref registry for direct access to item elements
@@ -67,7 +69,10 @@ const RovingFocusGroup = ({
             const node = itemId == null ? null : itemRefsMap.current.get(itemId)?.current;
             return Boolean(node && !isItemDisabled(node));
         };
-        setFocusedItemId((current) => (isEnabled(current) ? current : getOrderedItems().find(isEnabled) ?? null));
+        const next = (current: string | null) => (isEnabled(current) ? current : getOrderedItems().find(isEnabled) ?? null);
+        // Set state only for a real change. This runs in a layout effect of `focusItems`, which React may
+        // rebuild on every render while an item's removal is pending: setting it each time would never end.
+        if (next(focusedItemIdRef.current) !== focusedItemIdRef.current) setFocusedItemId(next);
     }, [getOrderedItems]);
 
     /**
@@ -87,7 +92,7 @@ const RovingFocusGroup = ({
         itemRefsMap.current.delete(id);
         
         // Remove from focusItems to avoid stale IDs
-        setFocusItems((prev) => prev.filter((itemId) => itemId !== id));
+        setFocusItems((prev) => (prev.includes(id) ? prev.filter((itemId) => itemId !== id) : prev));
     }, []);
 
     /**
