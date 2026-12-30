@@ -14,13 +14,16 @@ const dir = query.get('dir') === 'rtl' ? 'rtl' : 'ltr';
 const within = query.get('within');
 const mode = { handlers: query.get('handlers') === '1', asChild: query.get('asChild') === '1' };
 
-// Own keys only: the name comes from the URL, so `?c=constructor` must not find an inherited function.
-const pages = [fixtures, scenes].find((group) => Object.prototype.hasOwnProperty.call(group, name));
-const make = pages?.[name];
-if (typeof make !== 'function') throw new Error(`No fixture called ${name}`);
+// A map, because the name comes from the URL: `?c=constructor` must not find an inherited function.
+const pages = new Map([...Object.entries(scenes), ...Object.entries(fixtures)]);
+if (!pages.has(name)) throw new Error(`No fixture called ${name}`);
+const renderPage = () => {
+    const make = pages.get(name);
+    return typeof make === 'function' ? make(rootProps) : null;
+};
 
 const App = () => {
-    const component = <div data-testid="fixture">{make(rootProps)}</div>;
+    const component = <div data-testid="fixture">{renderPage()}</div>;
     const page = (
         <>
             <button data-testid="before">Before</button>
