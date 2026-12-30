@@ -117,6 +117,19 @@ test.describe('in a dialog', () => {
         await expect(page.getByTestId('host')).toBeHidden();
         await expect(page.getByTestId('host-trigger')).toBeFocused();
     });
+    test('Escape closes a popover while focus is on the dialog itself', async ({ page }) => {
+        await openFixture(page, 'PopupsInDialog');
+        await page.getByTestId('host-trigger').click();
+        await page.getByTestId('popover').click();
+        await expect(page.getByTestId('popover-content')).toBeVisible();
+        // Where a click on the trigger leaves it in Safari on a Mac.
+        await page.getByTestId('host').focus();
+        await page.keyboard.press('Escape');
+        await expect(page.getByTestId('popover-content')).toBeHidden();
+        await expect(page.getByTestId('host')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByTestId('host')).toBeHidden();
+    });
     test('Escape on an open tooltip leaves the dialog open', async ({ page }) => {
         await openFixture(page, 'PopupsInDialog');
         await page.getByTestId('host-trigger').click();
