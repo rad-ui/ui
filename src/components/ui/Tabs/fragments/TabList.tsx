@@ -28,6 +28,7 @@ const TabList = React.forwardRef<React.ElementRef<'div'>, TabListProps>(
                     role="tablist"
                     aria-orientation={orientation}
                     className={clsx(rootClass && `${rootClass}-list`, className)}
+                    data-orientation={orientation}
                     data-slot="tabs-list"
                     asChild={asChild}
                     {...props}

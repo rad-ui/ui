@@ -24,7 +24,7 @@ const CheckboxRoot = forwardRef<CheckboxRootElement, CheckboxRootProps>((fieldAw
     const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean | 'indeterminate' | null>(props.defaultChecked ?? false);
     const checkedState = props.indeterminate ? 'indeterminate' : (props.checked !== undefined ? props.checked : uncontrolledChecked);
     const field = useFieldInteraction(checkedState, checkedState === true);
-    const handleCheckedChange = React.useCallback((next: boolean | 'indeterminate' | null, details: ValueChangeDetails) => {
+    const handleCheckedChange = React.useCallback((next: boolean | 'indeterminate', details: ValueChangeDetails) => {
         callWithDetails(onCheckedChange, next, details);
         if (!details.isCanceled) setUncontrolledChecked(next);
     }, [onCheckedChange]);

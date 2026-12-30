@@ -23,13 +23,18 @@ export type ComboboxPrimitiveTriggerProps = {
      * arrays of values and labels instead.
      */
     renderValue?: (value: string & string[], label: string & string[]) => React.ReactNode;
+    /**
+     * Always show the children as they are. By default the selected label takes their place, unless
+     * there is a Value part among them that isn't inside another component.
+     */
+    keepChildren?: boolean;
     [key: string]: any;
 };
 
 const ComboboxPrimitiveTrigger = React.forwardRef<
     React.ElementRef<typeof Primitive.button>,
     ComboboxPrimitiveTriggerProps & React.ComponentPropsWithoutRef<typeof Primitive.button>
->(({ children, className, disabled, asChild, onClick, renderValue, 'aria-disabled': ariaDisabled, 'data-placeholder': dataPlaceholder, ...props }, forwardedRef) => {
+>(({ children, className, disabled, asChild, onClick, renderValue, keepChildren = false, 'aria-disabled': ariaDisabled, 'data-placeholder': dataPlaceholder, ...props }, forwardedRef) => {
     const { isOpen, selectedLabel, selectedValue, refs, getReferenceProps, disabled: rootDisabled, multiple, selectedValues, selectedLabels, readOnly, itemValues, usesVirtualFocus } = useContext(ComboboxPrimitiveContext);
     const isDisabled = Boolean(disabled || rootDisabled);
 
@@ -66,7 +71,7 @@ const ComboboxPrimitiveTrigger = React.forwardRef<
             {...(usesVirtualFocus && { 'aria-activedescendant': undefined })}
         >
             {/* A Value part renders the label itself, so the trigger keeps its own children. */}
-            {containsValuePart(children) ? children : renderedValue ?? (selectedLabel || selectedValue || children)}
+            {keepChildren || containsValuePart(children) ? children : renderedValue ?? (selectedLabel || selectedValue || children)}
         </Primitive.button>
     );
 });

@@ -311,9 +311,9 @@ test.describe('typing', () => {
         await expect(page.locator('[data-slot="date-picker-root"]')).toHaveAttribute('data-invalid', '');
         await page.keyboard.type('01');
         await page.keyboard.type('2026');
-        // Before `min`.
+        // Before `min`. The browser writes this date in the computer's own order, whatever the page's locale.
         const input = page.locator('[data-slot="date-form-validation"]');
-        expect(await input.evaluate((node: HTMLInputElement) => [node.validity.rangeUnderflow, node.validationMessage])).toEqual([true, expect.stringMatching(/07\/05\/2026/)]);
+        expect(await input.evaluate((node: HTMLInputElement) => [node.validity.rangeUnderflow, node.validationMessage])).toEqual([true, expect.stringMatching(/07\/05\/2026|05\/07\/2026/)]);
         await segment(page, 'day').click();
         await page.keyboard.type('05');
         await page.getByRole('button', { name: 'Save' }).click();

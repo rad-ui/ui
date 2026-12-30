@@ -3,6 +3,7 @@ import React from 'react';
 import ComboboxPrimitive from '~/core/primitives/Combobox/ComboboxPrimitive';
 import { useComponentClass } from '~/components/ui/Theme/useComponentClass';
 import { SelectRootContext } from '../contexts/SelectRootContext';
+import { findItemLabel, labelFromItems } from '~/core/primitives/Combobox/utils/itemLabels';
 import FieldContext, { useFieldInteraction } from '~/components/ui/Field/contexts/FieldContext';
 import { callWithDetails, ValueChangeDetails } from '~/core/utils/changeDetails';
 import { serializeItemValue } from '~/core/primitives/Combobox/utils/itemValues';
@@ -29,6 +30,29 @@ const SelectRootImpl = React.forwardRef<SelectRootElement, SelectRootProps>(
             callWithDetails(onValueChange, next, details);
             if (!details.isCanceled) setUncontrolledValue(next);
         }, [onValueChange]);
+        // Items rendered by your own components: the selected one's label comes from the probe in Select.Portal.
+        const selectedValues = (Array.isArray(currentValue) ? currentValue : [currentValue]).filter((entry): entry is string => typeof entry === 'string' && entry !== '');
+        // An array of `items` is the list's data as well as its labels, so it's passed on as it is.
+        const ownLabels = Array.isArray(props.items) ? undefined : props.items as Record<string, string> | undefined;
+        const needsLabelProbe = !Array.isArray(props.items) && selectedValues.some((entry) => (
+            labelFromItems(ownLabels, entry, toFieldValue) === null && findItemLabel(children, (value) => value === entry) === null
+        ));
+        const probedLabelsRef = React.useRef<Record<string, string>>({});
+        const selectedValuesRef = React.useRef(selectedValues);
+        selectedValuesRef.current = selectedValues;
+        const [probeVersion, bumpProbeVersion] = React.useReducer((current: number) => current + 1, 0);
+        const reportItemLabel = React.useCallback((itemValue: string, label: string) => {
+            if (probedLabelsRef.current[itemValue] === label) return;
+            probedLabelsRef.current[itemValue] = label;
+            // Every item reports, but only a selected one changes what the trigger shows.
+            if (selectedValuesRef.current.includes(itemValue)) bumpProbeVersion();
+        }, []);
+        const items = React.useMemo(() => {
+            if (!needsLabelProbe) return props.items;
+            return { ...probedLabelsRef.current, ...ownLabels };
+            // probeVersion stands for the ref's contents.
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [needsLabelProbe, probeVersion, props.items, ownLabels]);
         const baseId = React.useId();
         const [hasLabel, setHasLabel] = React.useState(false);
         const labelContext = React.useMemo(() => ({
@@ -39,8 +63,10 @@ const SelectRootImpl = React.forwardRef<SelectRootElement, SelectRootProps>(
             setHasLabel,
             onFieldFocus: fieldInteraction.onFocus,
             onFieldBlur: fieldInteraction.onBlur,
-            fieldStateAttributes: fieldInteraction.stateAttributes
-        }), [rootClass, baseId, hasLabel, fieldInteraction.onFocus, fieldInteraction.onBlur, fieldInteraction.stateAttributes]);
+            fieldStateAttributes: fieldInteraction.stateAttributes,
+            needsLabelProbe,
+            reportItemLabel
+        }), [needsLabelProbe, reportItemLabel, rootClass, baseId, hasLabel, fieldInteraction.onFocus, fieldInteraction.onBlur, fieldInteraction.stateAttributes]);
         // Inside Field.Root, take the field's name, required and disabled state.
         const field = React.useContext(FieldContext);
         const fieldProps = field ? {
@@ -57,6 +83,7 @@ const SelectRootImpl = React.forwardRef<SelectRootElement, SelectRootProps>(
                     sideOffset={sideOffset}
                     ref={forwardedRef}
                     {...props}
+                    items={items}
                     {...fieldProps}
                     onValueChange={handleValueChange}
                 >

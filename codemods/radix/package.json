@@ -1,0 +1,36 @@
+{
+  "name": "@radui/codemod-radix",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Moves a React codebase from Radix UI (and shadcn/ui files built on it) to @radui/ui.",
+  "type": "module",
+  "bin": {
+    "radix-to-rad-ui": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check:types": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ts-morph": "^29.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "radix-ui": "^1.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.21.0",
+    "typescript": "5.8.3"
+  },
+  "license": "ISC"
+}

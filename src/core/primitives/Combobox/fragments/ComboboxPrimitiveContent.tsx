@@ -6,7 +6,8 @@ import Floater from '~/core/primitives/Floater';
 import { COMBOBOX_SEARCH_PART } from '../contexts/ComboboxSearchPart';
 import { ComboboxPrimitivePortalContext } from '../contexts/ComboboxPrimitivePortalContext';
 import { getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
-import { toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
+import useFocusWhenVisible from '~/core/hooks/useFocusWhenVisible';
+import { firstFocusable, toReturnFocus, focusFinal } from '~/core/utils/focusTarget';
 import { stateData } from '~/core/utils/stateAttributes';
 import composeEventHandlers from '~/core/hooks/composeEventHandlers';
 import { useActiveOptionId } from '../hooks/useActiveOptionId';
@@ -70,6 +71,7 @@ const ComboboxPrimitiveContent = React.forwardRef<
         dir,
         multiple,
         referenceIsInput,
+        selectedItemRef,
         finalFocus,
         transitionMounted,
         transitionStatus,
@@ -156,6 +158,12 @@ const ComboboxPrimitiveContent = React.forwardRef<
         ? childArray.filter((child, index) => isSearchPart(child) && firstListIndex !== -1 && index > firstListIndex)
         : [];
     const listChildren = hasSearchPart ? childArray.filter((child) => !isSearchPart(child)) : [];
+
+    useFocusWhenVisible(
+        isOpen && !inline && !isHiddenUntilPositioned && !referenceIsInput,
+        () => refs.floating.current,
+        () => hasSearchPart ? firstFocusable(refs.floating.current) : (usesVirtualFocus ? null : selectedItemRef.current) ?? refs.floating.current
+    );
 
     // A virtualizer renders no options until it has measured the popup, so an empty popup can't be told
     // by its options; styles that hide one need these.

@@ -11,7 +11,8 @@ import {
     PopoverPrimitiveContext,
     PopoverTriggerHover
 } from '../context/PopoverPrimitiveContext';
-import { anchorTracking, collisionMiddleware } from '~/core/utils/placement';
+import { anchorTracking, collisionMiddleware, sizeVariables } from '~/core/utils/placement';
+import { createOutsideInteractionEvent } from '~/core/utils/outsideInteraction';
 import { useFloatingAnchor } from '~/core/hooks/useFloatingAnchor';
 import type { PopupHandle } from '~/core/utils/popupHandle';
 import { callOpenChange, createOpenChangeDetails, fromFloatingReason, OpenChangeDetails, OpenChangeReason } from '~/core/utils/openChangeDetails';
@@ -75,19 +76,6 @@ const getPlacement = (side: 'top' | 'right' | 'bottom' | 'left', align: 'start' 
     return `${side}-${align}` as const;
 };
 
-const createOutsideInteractionEvent = <T extends Event>(event: T): OutsideInteractionEvent<T> => {
-    let defaultPrevented = false;
-
-    return {
-        originalEvent: event,
-        get defaultPrevented() {
-            return defaultPrevented;
-        },
-        preventDefault() {
-            defaultPrevented = true;
-        }
-    };
-};
 
 const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRootProps>(({
     children,
@@ -245,6 +233,7 @@ const PopoverPrimitiveRootInner = forwardRef<HTMLDivElement, PopoverPrimitiveRoo
                     padding: positioning.arrowPadding
                 })
                 : null,
+            sizeVariables({ padding: positioning.collisionPadding, boundary: collisionBoundary }),
             positioning.hideWhenDetached
                 ? Floater.hide({ strategy: 'referenceHidden' })
                 : null

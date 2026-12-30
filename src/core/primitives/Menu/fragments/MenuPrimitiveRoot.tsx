@@ -5,7 +5,9 @@ import { createActiveIndexStore } from '~/core/utils/activeIndexStore';
 import Floater from '~/core/primitives/Floater';
 import { useControllableState } from '~/core/hooks/useControllableState';
 import { useRegisterDocumentOverlayOpen } from '~/core/hooks/useRegisterDocumentOverlayOpen';
-import { Align, anchorTracking, collisionMiddleware, CollisionAvoidance, FloatingAnchor, PositionMethod, Side, toPlacement } from '~/core/utils/placement';
+import { Align, anchorTracking, collisionMiddleware, CollisionAvoidance, FloatingAnchor, PositionMethod, setSizeVariables, Side, sizeVariables, toPlacement } from '~/core/utils/placement';
+import { allowsClose, allowsOutsidePress, DismissHandlers } from '~/core/utils/outsideInteraction';
+import type { MenuContentPositioning } from '../contexts/MenuPrimitiveRootContext';
 import { useFloatingAnchor, useStableAnchor } from '~/core/hooks/useFloatingAnchor';
 import { useDirection } from '~/core/hooks/useDirection';
 import { useTransitionStatus } from '~/core/hooks/useTransitionStatus';
@@ -21,6 +23,12 @@ export type MenuPrimitiveRootElement = ElementRef<'div'>;
 export type MenuPrimitiveRootProps = {
     /** Content, or a function of the payload passed by the trigger that opened it (with `handle`). */
     children: React.ReactNode | ((state: { payload: unknown }) => React.ReactNode)
+    /**
+     * Render the `<div>` around the children (default). With `false` the Root renders no element of its
+     * own, like Dialog.Root, so the parent's flex, grid and child selectors apply to the trigger itself.
+     * `className`, `ref` and native props then have no element to go to.
+     */
+    wrapper?: boolean
     /** Connects detached triggers made with `createHandle()`; the menu anchors to whichever opened it. */
     handle?: PopupHandle<any>
     /**
@@ -107,7 +115,7 @@ type MenuComponentRootProps = MenuPrimitiveRootProps & {
     isSubmenu?: boolean
 };
 
-export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side, align, sideOffset, alignOffset, collisionBoundary = null, collisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover: openOnHoverProp, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky = false, disableAnchorTracking, arrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
+export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuComponentRootProps>(({ children, wrapper = true, className, open, onOpenChange, defaultOpen = false, crossAxisOffset, mainAxisOffset, side: rootSide, align: rootAlign, sideOffset: rootSideOffset, alignOffset: rootAlignOffset, collisionBoundary: rootCollisionBoundary = null, collisionPadding: rootCollisionPadding = 4, loop = true, placement = 'bottom-start', avoidCollision: rootAvoidCollision = true, rtl = false, dir, isSubmenu = false, openOnHover: openOnHoverProp, hoverOpenDelay: hoverOpenDelayProp, hoverCloseDelay: hoverCloseDelayProp, handle, triggerId, defaultTriggerId, modal = false, onOpenChangeComplete, anchor, positionMethod, collisionAvoidance, sticky: rootSticky = false, disableAnchorTracking, arrowPadding: rootArrowPadding = 4, highlightItemOnHover = true, onItemHighlighted, closeParentOnEsc = false, actionsRef, ...props }, ref) => {
     const hoverOpenDelay = hoverOpenDelayProp ?? 100;
     const hoverCloseDelay = hoverCloseDelayProp ?? 0;
     const resolvedDir = useDirection(dir);
@@ -192,6 +200,19 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     // Popover), so "nested" means "is a submenu", not "has a floating parent".
     const isNested = isSubmenu;
 
+    // Positioning set on Content wins over the Root's, so a styled Content can carry its own defaults.
+    const [contentPositioning, setContentPositioning] = useState<MenuContentPositioning | null>(null);
+    const contentHandlersRef = useRef<DismissHandlers>({});
+    const side = contentPositioning?.side ?? rootSide;
+    const align = contentPositioning?.align ?? rootAlign;
+    const sideOffset = contentPositioning?.sideOffset ?? rootSideOffset;
+    const alignOffset = contentPositioning?.alignOffset ?? rootAlignOffset;
+    const collisionBoundary = contentPositioning?.collisionBoundary ?? rootCollisionBoundary;
+    const collisionPadding = contentPositioning?.collisionPadding ?? rootCollisionPadding;
+    const avoidCollision = contentPositioning?.avoidCollisions ?? rootAvoidCollision;
+    const sticky = contentPositioning?.sticky ?? rootSticky;
+    const arrowPadding = contentPositioning?.arrowPadding ?? rootArrowPadding;
+
     const effectiveCrossAxisOffset = alignOffset ?? crossAxisOffset ?? 0;
     const effectiveMainAxisOffset = sideOffset ?? mainAxisOffset ?? (isNested ? 14 : 4);
     const requestedPlacement = side || align ? toPlacement(side ?? 'bottom', align ?? 'start') : placement;
@@ -224,6 +245,7 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         open: isOpen,
         nodeId,
         onOpenChange: (nextOpen, event, reason) => {
+            if (!nextOpen && !allowsClose(contentHandlersRef.current, fromFloatingReason(reason), event)) return;
             setIsOpen(nextOpen, fromFloatingReason(reason), event);
             if (!nextOpen) handle?.close();
             // Escape closing just this submenu puts focus back on its trigger item.
@@ -256,11 +278,12 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
                 ] : []),
             ...(!isNested ? [Floater.size({
                 ...sizeOptions,
-                apply({ availableHeight, elements }) {
+                apply({ availableHeight, availableWidth, elements, rects }) {
                     setMaxHeight(availableHeight);
+                    setSizeVariables(elements.floating, { availableWidth, availableHeight, reference: rects.reference });
                     elements.floating.style.maxHeight = `${availableHeight}px`;
                 },
-            })] : []),
+            })] : [sizeVariables({ padding: collisionPadding, boundary: filteredBoundary })]),
             ...(arrowNode ? [Floater.arrow({ element: arrowNode, padding: arrowPadding })] : []),
         ],
         whileElementsMounted: anchorTracking(disableAnchorTracking)
@@ -295,7 +318,8 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
     // top-level menu never bubbles, so Escape inside a menu never also closes a
     // host Dialog/Popover.
     const dismiss = Floater.useDismiss(floatingContext, {
-        bubbles: isNested ? { escapeKey: closeParentOnEsc, outsidePress: true } : false
+        bubbles: isNested ? { escapeKey: closeParentOnEsc, outsidePress: true } : false,
+        outsidePress: (event) => allowsOutsidePress(contentHandlersRef.current, event)
     });
     const typeahead = Floater.useTypeahead(floatingContext, {
         listRef: labelsRef,
@@ -361,6 +385,8 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         getRootTrigger,
         modal: modal && !isNested,
         setArrowNode,
+        setContentPositioning,
+        contentHandlersRef,
         hasSearch,
         setHasSearch,
         searchRef,
@@ -409,18 +435,21 @@ export const MenuComponentRoot = forwardRef<MenuPrimitiveRootElement, MenuCompon
         };
     }, [tree, nodeId, parentId]);
 
-    return (
-
-        <div ref={ref} className={className} data-tree="true" dir={direction} {...props}>
-
-            <MenuPrimitiveRootContext.Provider value={values} >
+    const content = (
+        <MenuPrimitiveRootContext.Provider value={values} >
             <MenuItemContext.Provider value={itemValues}>
                 <Floater.FloatingNode id={nodeId}>
                     {typeof children === 'function' ? children({ payload: handleState?.payload }) : children}
                 </Floater.FloatingNode>
             </MenuItemContext.Provider>
-            </MenuPrimitiveRootContext.Provider>
+        </MenuPrimitiveRootContext.Provider>
+    );
 
+    if (!wrapper) return content;
+
+    return (
+        <div ref={ref} className={className} data-tree="true" dir={direction} {...props}>
+            {content}
         </div>
     );
 });

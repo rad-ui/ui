@@ -7,7 +7,7 @@ import type { DialogHandle } from '../handle';
 import { stateData } from '~/core/utils/stateAttributes';
 import { useHandleTriggerRegistration } from '~/core/utils/popupHandle';
 
-export type DialogPrimitiveTriggerProps = {
+export type DialogPrimitiveTriggerProps = React.ComponentPropsWithoutRef<typeof ButtonPrimitive> & {
     children?: React.ReactNode;
     asChild?: boolean;
     className?: string;

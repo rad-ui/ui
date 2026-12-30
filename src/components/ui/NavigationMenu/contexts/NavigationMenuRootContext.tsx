@@ -4,6 +4,8 @@ export interface NavigationMenuRootContextProps {
     isOpen: string;
     setIsOpen: React.Dispatch<React.SetStateAction<string>>;
     rootClass: string;
+    /** The Root has no inner element, so NavigationMenu.List groups the triggers. */
+    listIsGroup?: boolean;
     contentLoop: boolean;
     dir?: 'ltr' | 'rtl';
     /** The shared `Viewport` element, when one is rendered. Open content portals into it. */

@@ -3,7 +3,7 @@ import useLayoutEffect from '~/core/hooks/useLayoutEffect';
 import { needsHostElement } from '~/core/utils/hostElement';
 import type { PopupHandle } from '~/core/utils/popupHandle';
 import { tooltipHandleIds } from '../context/tooltipHandleIds';
-import { anchorTracking, collisionMiddleware, ContentPositioning, samePositioning, toPlacement } from '~/core/utils/placement';
+import { anchorTracking, collisionMiddleware, ContentPositioning, samePositioning, sizeVariables, toPlacement } from '~/core/utils/placement';
 import { useFloatingAnchor } from '~/core/hooks/useFloatingAnchor';
 
 import TooltipContext from '../context/TooltipContext';
@@ -134,6 +134,7 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
 
         // `side`, `align` and offsets set on Tooltip.Content.
         const [positioning, setPositioningState] = React.useState<ContentPositioning>({});
+        const [hasArrowPart, setHasArrowPart] = React.useState(false);
         const setPositioning = React.useCallback((next: ContentPositioning) => {
             setPositioningState((current) => (samePositioning(current, next) ? current : next));
         }, []);
@@ -161,13 +162,18 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
                     element: arrowRef,
                     padding: positioning.arrowPadding ?? 4
                 }),
-                offset({ mainAxis: positioning.sideOffset ?? 5, crossAxis: positioning.alignOffset ?? 0 }),
+                offset(() => ({
+                    // A Tooltip.Arrow part sticks out of the content, so it gets its own room.
+                    mainAxis: (positioning.sideOffset ?? 5) + (hasArrowPart ? arrowRef.current?.clientHeight ?? 0 : 0),
+                    crossAxis: positioning.alignOffset ?? 0
+                }), [hasArrowPart, positioning.sideOffset, positioning.alignOffset]),
                 ...collisionMiddleware({
                     collisionAvoidance: positioning.collisionAvoidance,
                     padding: collisionPadding,
                     boundary: filteredBoundary,
                     sticky: positioning.sticky
-                })
+                }),
+                sizeVariables({ padding: collisionPadding, boundary: filteredBoundary })
             ],
             whileElementsMounted: anchorTracking(positioning.disableAnchorTracking)
         });
@@ -243,7 +249,7 @@ const TooltipRoot = React.forwardRef<TooltipRootElement, TooltipRootProps>(
 
         const content = typeof children === 'function' ? (children as (state: { payload: unknown }) => React.ReactNode)({ payload: handleState?.payload }) : children;
         return (
-            <TooltipContext.Provider value={{ isOpen, setIsOpen, data, interactions, context, arrowRef, rootClass, isInstantPhase, onOpenChangeComplete, setPositioning, disabled, triggerDisabledRef, activeTrigger: handleTrigger }}>
+            <TooltipContext.Provider value={{ isOpen, setIsOpen, data, interactions, context, arrowRef, rootClass, isInstantPhase, onOpenChangeComplete, setPositioning, hasArrowPart, setHasArrowPart, disabled, triggerDisabledRef, activeTrigger: handleTrigger }}>
                 {needsHostElement(ref, props)
                     ? <div ref={ref} data-slot="tooltip-root" {...props}>{content}</div>
                     : content}

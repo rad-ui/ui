@@ -13,8 +13,11 @@ export type CheckboxPrimitiveRootProps = {
     children?: React.ReactNode;
     checked?: boolean | 'indeterminate' | null;
     defaultChecked?: boolean | 'indeterminate' | null;
-    /** Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
-    onCheckedChange?: (value: boolean | 'indeterminate' | null, details: ValueChangeDetails) => void;
+    /**
+     * Called with the new state; a two-parameter handler also gets details (`reason`, `event`, `cancel()`).
+     * Written as a method so a handler that only takes a `boolean` type-checks.
+     */
+    onCheckedChange?(value: boolean | 'indeterminate', details: ValueChangeDetails): void;
     name?: string;
     value?: string;
     id?: string;
@@ -35,7 +38,8 @@ const CheckboxPrimitiveRoot = forwardRef<CheckboxPrimitiveRootElement, CheckboxP
         const [checkedState, setIsChecked] = useControllableState<boolean | 'indeterminate' | null>(
             checked,
             defaultChecked,
-            onCheckedChange
+            // Toggling goes to true or false; null only ever comes in, as "not set".
+            onCheckedChange as ((value: boolean | 'indeterminate' | null) => void) | undefined
         );
         const isChecked = indeterminate ? 'indeterminate' : checkedState;
 

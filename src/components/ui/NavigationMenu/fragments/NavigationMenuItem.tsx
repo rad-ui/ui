@@ -9,11 +9,12 @@ import { mergeRefs } from '~/core/utils/mergeRefs';
 export type NavigationMenuItemElement = React.ElementRef<'div'>;
 
 export interface NavigationMenuItemProps extends React.ComponentPropsWithoutRef<'div'> {
-    value: string;
+    /** Identifies the item in the Root's `value`. Generated when you don't set it. */
+    value?: string;
 }
 
 const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, NavigationMenuItemProps>(
-    ({ value, children, className, onMouseEnter, onMouseLeave, onBlur, onKeyDown, ...props }, ref) => {
+    ({ value: valueProp, children, className, onMouseEnter, onMouseLeave, onBlur, onKeyDown, ...props }, ref) => {
         const { isOpen, setIsOpen, rootClass, delay = 0, closeDelay = 150 } = React.useContext(NavigationMenuRootContext);
         const itemRef = React.useRef<HTMLDivElement>(null);
         const triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -21,6 +22,8 @@ const NavigationMenuItem = React.forwardRef<NavigationMenuItemElement, Navigatio
         // A panel with an `id` of its own, so the trigger points at it.
         const [customContentId, setContentId] = React.useState<string | undefined>(undefined);
         const contentId = customContentId ?? generatedContentId;
+        const autoValue = React.useId();
+        const value = valueProp ?? autoValue;
         const contentNodeRef = React.useRef<HTMLElement | null>(null);
         // The panel may be portaled into NavigationMenu.Viewport, outside this item's DOM.
         const containsNode = (node: Node) => !!itemRef.current?.contains(node) || !!contentNodeRef.current?.contains(node);

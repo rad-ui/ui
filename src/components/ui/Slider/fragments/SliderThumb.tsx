@@ -150,7 +150,8 @@ const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(
             aria-labelledby={ariaLabelledby ?? (labelId ? (ownLabel ? `${labelId} ${thumbId}` : labelId) : undefined)}
             aria-disabled={disabled || undefined}
             {...stateData(state)}
-            data-disabled={disabled}
+            data-disabled={disabled || undefined}
+            data-orientation={orientation}
             data-index={index}
             onKeyDown={handleKeyDown}
             onPointerDown={handlePointerDown}
@@ -158,10 +159,13 @@ const SliderThumb = React.memo(forwardRef<SliderThumbElement, SliderThumbProps>(
             onFocus={(e: React.FocusEvent<HTMLDivElement>) => { onFocus?.(e); setFocused(true); }}
             onBlur={(e: React.FocusEvent<HTMLDivElement>) => { onBlur?.(e); setFocused(false); }}
             style={{
+                // `left`/`top` below only move a positioned element.
+                position: 'absolute',
                 ...style,
                 ...(() => {
-                    // Mirror first in right-to-left, then keep the thumb inside the track for edge alignment.
-                    const visual = orientation !== 'vertical' && rootIsRtl ? 100 - percent : percent;
+                    // Mirror first in right-to-left and when vertical, where values grow from the bottom like the
+                    // range and the pointer. Then keep the thumb inside the track for edge alignment.
+                    const visual = orientation === 'vertical' || rootIsRtl ? 100 - percent : percent;
                     const offset = thumbAlignment === 'edge'
                         ? `var(--rad-slider-thumb-size, 20px) * ${visual / 100}`
                         : '10px';

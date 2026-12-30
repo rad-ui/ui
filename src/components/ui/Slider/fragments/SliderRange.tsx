@@ -55,6 +55,7 @@ const SliderRange = forwardRef<SliderRangeElement, SliderRangeProps>(({ children
         <div
             ref={ref}
             className={mergedClassName}
+            data-orientation={orientation}
             style={{
                 ...style,
                 ...(thumbAlignment === 'edge'

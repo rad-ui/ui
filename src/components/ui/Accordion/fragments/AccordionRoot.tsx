@@ -34,15 +34,18 @@ type AccordionRootSingleProps = {
     collapsible?: boolean;
     value?: AccordionItemValue;
     defaultValue?: AccordionItemValue;
-    /** Called with the open item, or `undefined` when it closes; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
-    onValueChange?: (value: AccordionItemValue | undefined, details: ValueChangeDetails) => void;
+    /**
+     * Called with the open item, or `undefined` when it closes; a two-parameter handler also gets details (`reason`, `event`, `cancel()`).
+     * Written as a method so a handler for your own union of strings type-checks.
+     */
+    onValueChange?(value: AccordionItemValue | undefined, details: ValueChangeDetails): void;
 };
 
 type AccordionRootMultipleProps = {
     type: 'multiple';
     value?: AccordionItemValue[];
     defaultValue?: AccordionItemValue[];
-    onValueChange?: (value: AccordionItemValue[], details: ValueChangeDetails) => void;
+    onValueChange?(value: AccordionItemValue[], details: ValueChangeDetails): void;
     collapsible?: boolean;
 };
 

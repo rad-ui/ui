@@ -122,6 +122,14 @@ export const mergeProps = <T extends AnyProps, U extends AnyProps>(slotProps: T,
         const slotPropValue = slotProps[propName];
         const childPropValue = childProps[propName];
 
+        // An empty child value (`className={cn(className)}` with nothing in it, `onClick={undefined}`) must not
+        // wipe out what the slot passes.
+        const isMergeable = propName === 'className' || propName === 'style' || EVENT_HANDLER_REGEX.test(propName);
+        if (isMergeable && slotPropValue && !childPropValue) {
+            mergedProps[propName] = slotPropValue;
+            continue;
+        }
+
         // If both sides define the same event handler (onClick etc), compose them instead of overwriting.
         if (
             EVENT_HANDLER_REGEX.test(propName) &&

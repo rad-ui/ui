@@ -66,4 +66,18 @@ describe('Slot', () => {
         expect(onClickChild).toHaveBeenCalled();
         expect(onClickSlot).toHaveBeenCalled();
     });
+
+    test('an empty className, style or handler on the child does not remove the slot\'s', () => {
+        const onClick = jest.fn();
+        render(
+            <Slot className="button" style={{ color: 'red' }} onClick={onClick}>
+                <button className="" style={undefined} onClick={undefined}>Save</button>
+            </Slot>
+        );
+        const button = screen.getByText('Save');
+        expect(button).toHaveClass('button');
+        expect(button).toHaveStyle({ color: 'rgb(255, 0, 0)' });
+        button.click();
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
 });

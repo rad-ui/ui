@@ -33,6 +33,12 @@ type Boundary = Element | null;
 
 export type ComboboxPrimitiveRootProps = {
     children?: React.ReactNode,
+    /**
+     * Render the `<div>` around the children (default). With `false` the Root renders no element of its
+     * own, like Dialog.Root, so the parent's flex, grid and child selectors apply to the trigger itself.
+     * `className`, `ref` and native props then have no element to go to.
+     */
+    wrapper?: boolean,
     className?: string,
     /**
      * Allow several selected values. `value` and `defaultValue` become arrays
@@ -185,6 +191,7 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     ComboboxPrimitiveRootProps & React.ComponentPropsWithoutRef<typeof Primitive.div>
 >(({
     children,
+    wrapper = true,
     className,
     value,
     name,
@@ -425,7 +432,8 @@ const ComboboxPrimitiveRoot = React.forwardRef<
     // the first pass and would leave the hidden form control unrendered until some unrelated update.
     const [isFormChild, setIsFormChild] = React.useState(false);
     React.useEffect(() => {
-        setIsFormChild(Boolean(rootRef.current?.closest('form')));
+        const element = rootRef.current ?? (refs.reference.current as HTMLElement | null);
+        setIsFormChild(Boolean(element?.closest('form')));
     }, []);
     const nativeSelectRef = React.useRef<HTMLSelectElement>(null);
     const mergedSelectRef = Floater.useMergeRefs([nativeSelectRef, inputRef]);
@@ -1013,56 +1021,66 @@ const ComboboxPrimitiveRoot = React.forwardRef<
         selectedValues
     ]);
 
+    const hostRef = Floater.useMergeRefs([rootRef, forwardedRef]);
+    const content = (
+        <>
+            {children}
+            {/* Native select mirrors the value for form submission, validation, and reset. */}
+            {
+                (isFormChild || Boolean(name) || Boolean(form)) && (
+                    <select
+                        ref={mergedSelectRef}
+                        name={name}
+                        form={form}
+                        autoComplete={autoComplete}
+                        multiple={multiple || undefined}
+                        value={multiple ? selectedValues : selectedValue}
+                        required={required}
+                        disabled={disabled}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        onChange={() => {}}
+                        // When native validation focuses this control, hand focus to the trigger.
+                        onFocus={() => (refs.reference.current as HTMLElement | null)?.focus()}
+                        style={{
+                            position: 'absolute',
+                            width: 1,
+                            height: 1,
+                            margin: 0,
+                            padding: 0,
+                            border: 0,
+                            opacity: 0,
+                            pointerEvents: 'none',
+                            overflow: 'hidden'
+                        }}
+                    >
+                        {multiple
+                            ? selectedValues.map((entry) => <option key={entry} value={entry}>{entry}</option>)
+                            : <option value={selectedValue}>{selectedValue}</option>}
+                    </select>
+                )
+            }
+        </>
+    );
+
     return (
         <ComboboxPrimitiveContext.Provider value={values}>
         <ComboboxItemContext.Provider value={itemContext}>
         <ComboboxFilteredItemsContext.Provider value={listItems}>
-            <Primitive.div
-                {...props}
-                className={className}
-                ref={Floater.useMergeRefs([rootRef, forwardedRef])}
-                {...stateData(isOpen ? 'open' : 'closed')}
-                data-disabled={disabled ? '' : undefined}
-                data-readonly={readOnly ? '' : undefined}
-            >
-
-                {children}
-                {/* Native select mirrors the value for form submission, validation, and reset. */}
-                {
-                    (isFormChild || Boolean(name) || Boolean(form)) && (
-                        <select
-                            ref={mergedSelectRef}
-                            name={name}
-                            form={form}
-                            autoComplete={autoComplete}
-                            multiple={multiple || undefined}
-                            value={multiple ? selectedValues : selectedValue}
-                            required={required}
-                            disabled={disabled}
-                            aria-hidden="true"
-                            tabIndex={-1}
-                            onChange={() => {}}
-                            // When native validation focuses this control, hand focus to the trigger.
-                            onFocus={() => (refs.reference.current as HTMLElement | null)?.focus()}
-                            style={{
-                                position: 'absolute',
-                                width: 1,
-                                height: 1,
-                                margin: 0,
-                                padding: 0,
-                                border: 0,
-                                opacity: 0,
-                                pointerEvents: 'none',
-                                overflow: 'hidden'
-                            }}
-                        >
-                            {multiple
-                                ? selectedValues.map((entry) => <option key={entry} value={entry}>{entry}</option>)
-                                : <option value={selectedValue}>{selectedValue}</option>}
-                        </select>
-                    )
-                }
-            </Primitive.div>
+            {wrapper
+                ? (
+                    <Primitive.div
+                        {...props}
+                        className={className}
+                        ref={hostRef}
+                        {...stateData(isOpen ? 'open' : 'closed')}
+                        data-disabled={disabled ? '' : undefined}
+                        data-readonly={readOnly ? '' : undefined}
+                    >
+                        {content}
+                    </Primitive.div>
+                )
+                : content}
         </ComboboxFilteredItemsContext.Provider>
         </ComboboxItemContext.Provider>
         </ComboboxPrimitiveContext.Provider>

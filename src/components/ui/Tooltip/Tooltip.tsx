@@ -7,6 +7,8 @@ import TooltipRoot from './fragments/TooltipRoot';
 import TooltipTrigger from './fragments/TooltipTrigger';
 import TooltipContent from './fragments/TooltipContent';
 import TooltipViewport from './fragments/TooltipViewport';
+import TooltipPortal from './fragments/TooltipPortal';
+import TooltipArrow from './fragments/TooltipArrow';
 import { createPopupHandle } from '~/core/utils/popupHandle';
 
 interface TooltipComponent extends React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<'div'> & React.RefAttributes<React.ElementRef<'div'>>> {
@@ -15,6 +17,8 @@ interface TooltipComponent extends React.ForwardRefExoticComponent<React.Compone
     Trigger: typeof TooltipTrigger;
     Content: typeof TooltipContent;
     Viewport: typeof TooltipViewport;
+    Portal: typeof TooltipPortal;
+    Arrow: typeof TooltipArrow;
     /** Creates a handle that connects triggers rendered outside Tooltip.Root. */
     createHandle: typeof createPopupHandle;
 }
@@ -33,6 +37,8 @@ Tooltip.Root = TooltipRoot;
 Tooltip.Trigger = TooltipTrigger;
 Tooltip.Content = TooltipContent;
 Tooltip.Viewport = TooltipViewport;
+Tooltip.Portal = TooltipPortal;
+Tooltip.Arrow = TooltipArrow;
 Tooltip.createHandle = createPopupHandle;
 
 export type { TooltipProviderProps } from './fragments/TooltipProvider';
@@ -47,8 +53,12 @@ export {
     TooltipTrigger as Trigger,
     TooltipContent as Content,
     TooltipViewport as Viewport,
+    TooltipPortal as Portal,
+    TooltipArrow as Arrow,
     createPopupHandle as createHandle
 };
 
 export default Tooltip;
 export type { TooltipViewportProps } from './fragments/TooltipViewport';
+export type { TooltipPortalProps } from './fragments/TooltipPortal';
+export type { TooltipArrowProps } from './fragments/TooltipArrow';

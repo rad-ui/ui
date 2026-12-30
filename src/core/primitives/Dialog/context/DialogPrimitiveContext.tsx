@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { createContext } from 'react';
 import type { OpenChangeReason } from '~/core/utils/openChangeDetails';
+import type { DismissHandlers } from '~/core/utils/outsideInteraction';
 
 type DialogPrimitiveContextType = {
   isOpen: boolean;
@@ -30,6 +31,8 @@ type DialogPrimitiveContextType = {
   modal?: boolean | 'trap-focus';
   /** False while another modal opened later sits on top of this one. */
   isTopModal?: boolean;
+  /** Content's dismiss handlers, read when the dialog is about to close. */
+  contentHandlersRef?: React.MutableRefObject<DismissHandlers>;
 };
 
 export const DialogPrimitiveContext = createContext<DialogPrimitiveContextType>({

@@ -48,8 +48,9 @@ const CollapsiblePrimitiveContent = React.forwardRef<
     const animationTimeoutRef = useRef<NodeJS.Timeout>();
     const rafRef = useRef<number>();
     const ref = useRef<HTMLDivElement | null>(null);
-    const heightRef = useRef<number | undefined>(0);
-    const widthRef = useRef<number | undefined>(0);
+    // Unset until measured: a child sized with the CSS variables would collapse to 0 and be measured like that.
+    const heightRef = useRef<number | undefined>(undefined);
+    const widthRef = useRef<number | undefined>(undefined);
     const originalStylesRef = useRef<{
         transitionDuration: string;
         transitionProperty: string;

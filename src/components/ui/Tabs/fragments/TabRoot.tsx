@@ -18,8 +18,11 @@ export type TabRootProps = React.ComponentPropsWithoutRef<'div'> & {
     value?: string;
     color?: string;
     defaultValue?: string;
-    /** Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`). */
-    onValueChange?: (value: string, details: ValueChangeDetails) => void;
+    /**
+     * Called with the new value; a two-parameter handler also gets details (`reason`, `event`, `cancel()`).
+     * Written as a method so a handler for your own union of strings type-checks.
+     */
+    onValueChange?(value: string, details: ValueChangeDetails): void;
     orientation?: 'horizontal' | 'vertical';
     dir?: 'ltr' | 'rtl';
     loop?: boolean;

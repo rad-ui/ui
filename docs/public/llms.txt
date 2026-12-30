@@ -108,6 +108,7 @@ Read the reference of a component before using it: part names and props differ f
 - [Design System Integration](https://www.rad-ui.com/docs/guides/design-system-integration)
 - [Headless React Components](https://www.rad-ui.com/docs/guides/headless-react-components)
 - [Migration Guides](https://www.rad-ui.com/docs/guides/migration-guides)
+- [Migrating from Radix UI](https://www.rad-ui.com/docs/guides/migrating-from-radix)
 - [Migrating from shadcn/ui](https://www.rad-ui.com/docs/guides/migrating-from-shadcn)
 - [CSS Variable Fallbacks](https://www.rad-ui.com/docs/guides/css-variable-fallbacks)
 - [Troubleshooting](https://www.rad-ui.com/docs/guides/troubleshooting)

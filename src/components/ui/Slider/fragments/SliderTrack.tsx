@@ -25,6 +25,7 @@ const SliderTrack = forwardRef<SliderTrackElement, SliderTrackProps>(({ children
         <div
             ref={ref}
             className={mergedClassName}
+            data-orientation={orientation}
             style={{ ...style, ...orientationStyle }}
             {...props}
         >

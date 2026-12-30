@@ -7,7 +7,7 @@ import { useDirection } from '~/core/hooks/useDirection';
 
 export type MenubarRootElement = ElementRef<typeof Floater.Composite>;
 export type MenubarRootProps = {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   customRootClass?: string;
   className?: string;
 } & ComponentPropsWithoutRef<typeof Floater.Composite>;

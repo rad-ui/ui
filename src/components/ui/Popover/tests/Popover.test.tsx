@@ -258,11 +258,8 @@ describe('Popover', () => {
         const applyButton = screen.getByRole('button', { name: 'Apply' });
 
         await waitFor(() => {
-            expect(dialog).toHaveFocus();
+            expect(widthInput).toHaveFocus();
         });
-
-        await user.tab();
-        expect(widthInput).toHaveFocus();
 
         await user.tab();
         expect(heightInput).toHaveFocus();

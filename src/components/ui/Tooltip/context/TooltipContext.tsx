@@ -14,6 +14,9 @@ type TooltipContextType = {
     onOpenChangeComplete?: (open: boolean) => void;
     /** Content reports its `side`, `align` and offsets here. */
     setPositioning?: (positioning: ContentPositioning) => void;
+    /** True while a Tooltip.Arrow part is rendered, which replaces the built-in arrow. */
+    hasArrowPart?: boolean;
+    setHasArrowPart?: (hasArrowPart: boolean) => void;
     disabled?: boolean;
     triggerDisabledRef?: React.MutableRefObject<boolean>;
     /** The detached trigger the tooltip is open for, from its handle. */

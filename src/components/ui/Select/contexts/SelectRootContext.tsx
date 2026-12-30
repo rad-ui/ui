@@ -13,7 +13,14 @@ interface SelectRootContextType {
    onFieldBlur?: () => void;
    /** Inside Field.Root: the field's data-* state, for the trigger. */
    fieldStateAttributes?: Record<string, string> | null;
+   /** The selected label can't be read from the element tree: `Select.Portal` renders a probe to find it. */
+   needsLabelProbe?: boolean;
+   /** An item reports its label from inside the probe. */
+   reportItemLabel?: (value: string, label: string) => void;
 }
+
+/** True inside the probe: Content renders only its children, and items report their label instead of rendering. */
+export const SelectLabelProbeContext = React.createContext(false);
 
 export const SelectRootContext = React.createContext<SelectRootContextType>({
     rootClass: ''

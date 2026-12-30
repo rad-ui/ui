@@ -5,6 +5,9 @@ import Floater from '~/core/primitives/Floater';
 import Primitive from '~/core/primitives/Primitive';
 import { useTransitionStatus, getTransitionAttributes } from '~/core/hooks/useTransitionStatus';
 import { stateData } from '~/core/utils/stateAttributes';
+import { firstFocusable } from '~/core/utils/focusTarget';
+import useLayoutEffect from '~/core/hooks/useLayoutEffect';
+import { AutoFocusEvent, createAutoFocusEvent, DismissHandlers } from '~/core/utils/outsideInteraction';
 
 export type DialogPrimitiveContentProps = React.ComponentPropsWithoutRef<typeof Primitive.div> & {
     children: React.ReactNode;
@@ -13,22 +16,17 @@ export type DialogPrimitiveContentProps = React.ComponentPropsWithoutRef<typeof 
     initialFocus?: boolean | React.RefObject<HTMLElement | null> | (() => boolean | void | HTMLElement | null);
     finalFocus?: boolean | React.RefObject<HTMLElement | null> | (() => boolean | void | HTMLElement | null);
     trapFocus?: boolean;
-}
-
-const FIRST_FOCUSABLE = [
-    'button:not([disabled])',
-    '[href]',
-    'input:not([disabled]):not([type="hidden"])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])'
-].join(',');
+    /** Called when the dialog opens, before focus moves into it. `preventDefault()` leaves focus where it is. */
+    onOpenAutoFocus?: (event: AutoFocusEvent) => void;
+    /** Called when the dialog closes, before focus returns. `preventDefault()` leaves focus where it is. */
+    onCloseAutoFocus?: (event: AutoFocusEvent) => void;
+} & DismissHandlers;
 
 const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContentProps>(({
     children,
     asChild = false,
     forceMount = false,
-    initialFocus = true,
+    initialFocus: initialFocusProp = true,
     finalFocus = true,
     trapFocus: trapFocusProp,
     role = 'dialog',
@@ -36,9 +34,32 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
     'aria-labelledby': ariaLabelledBy,
     'aria-describedby': ariaDescribedBy,
     style: styleProp,
+    onOpenAutoFocus,
+    onCloseAutoFocus,
+    onEscapeKeyDown,
+    onPointerDownOutside,
+    onFocusOutside,
+    onInteractOutside,
     ...props
 }, ref) => {
-    const { isOpen, getFloatingProps, refs, floaterContext, nested, openChildCount = 0, onOpenChangeComplete, modal = true, isTopModal = true } = useContext(DialogPrimitiveContext);
+    const { isOpen, getFloatingProps, refs, floaterContext, nested, openChildCount = 0, onOpenChangeComplete, modal = true, isTopModal = true, contentHandlersRef } = useContext(DialogPrimitiveContext);
+    useLayoutEffect(() => {
+        if (!contentHandlersRef) return;
+        contentHandlersRef.current = { onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside };
+        return () => { contentHandlersRef.current = {}; };
+    }, [contentHandlersRef, onEscapeKeyDown, onPointerDownOutside, onFocusOutside, onInteractOutside]);
+    // The auto-focus events run where the focus target is resolved, so `preventDefault()` can stop the move.
+    const initialFocus: typeof initialFocusProp = onOpenAutoFocus
+        ? () => {
+            const event = createAutoFocusEvent(refs.floating?.current as HTMLElement | null);
+            onOpenAutoFocus(event);
+            if (event.defaultPrevented) return false;
+            if (typeof initialFocusProp === 'function') return initialFocusProp();
+            return typeof initialFocusProp === 'object' && initialFocusProp !== null ? initialFocusProp.current ?? false : initialFocusProp;
+        }
+        : initialFocusProp;
+    const onCloseAutoFocusRef = React.useRef(onCloseAutoFocus);
+    onCloseAutoFocusRef.current = onCloseAutoFocus;
     // The root's modal mode sets the defaults; explicit props still win.
     const trapFocus = trapFocusProp ?? modal !== false;
     const ariaModal = ariaModalProp ?? modal !== false;
@@ -67,6 +88,12 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
         wasOpenRef.current = false;
 
         const resolveFinalFocus = () => {
+            if (onCloseAutoFocusRef.current) {
+                const event = createAutoFocusEvent(refs.floating?.current as HTMLElement | null);
+                onCloseAutoFocusRef.current(event);
+                if (event.defaultPrevented) return null;
+            }
+
             if (finalFocus === false) {
                 return null;
             }
@@ -121,7 +148,7 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
             if (typeof initialFocus === 'function') {
                 const result = initialFocus();
                 if (result instanceof HTMLElement) target = result;
-                else if (result === true) target = content?.querySelector<HTMLElement>(FIRST_FOCUSABLE) ?? null;
+                else if (result === true) target = firstFocusable(content);
             } else if (typeof initialFocus === 'object' && initialFocus !== null) {
                 target = initialFocus.current;
             }
@@ -169,7 +196,7 @@ const DialogPrimitiveContent = forwardRef<HTMLDivElement, DialogPrimitiveContent
                     // Under another modal, focus moving into it must not close this one.
                     closeOnFocusOut={isTopModal ? undefined : false}
                     initialFocus={managerInitialFocus}
-                    returnFocus={finalFocus !== false}
+                    returnFocus={finalFocus !== false && !onCloseAutoFocus}
                 >
                     {content}
                 </Floater.FocusManager>
