@@ -204,6 +204,15 @@ test.describe('disclosure', () => {
         await page.keyboard.press('s');
         await expect(page.getByTestId('item-Src')).toBeFocused();
     });
+    test('Tree: opening and closing a branch with quick keys', async ({ page }) => {
+        await openFixture(page, 'Tree');
+        await page.getByTestId('item-Docs').focus();
+        for (let round = 0; round < 15; round++) {
+            for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) await page.keyboard.press(key);
+        }
+        await page.keyboard.press('s');
+        await expect(page.getByTestId('item-Src')).toBeFocused();
+    });
     inEveryMode('a press scrolls to the section', 'Minimap', {}, async (page) => {
         await page.getByTestId('item-three').click();
         await expect(page.getByTestId('sections').getByText('three')).toBeInViewport();

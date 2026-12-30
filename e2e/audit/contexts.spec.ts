@@ -147,6 +147,8 @@ test.describe('in a dialog', () => {
             await expect(page.getByTestId(shown)).toBeVisible();
             // Safari doesn't focus a button on click.
             if (name === 'NavigationMenu') await page.getByTestId(open).focus();
+            // It listens for Escape once focus is inside.
+            if (name === 'ContextMenu') await expect.poll(() => hasFocusWithin(page, shown)).toBe(true);
             await page.keyboard.press('Escape');
             await expect(page.getByTestId(shown)).toBeHidden();
             await expect(page.getByTestId('host')).toBeVisible();
