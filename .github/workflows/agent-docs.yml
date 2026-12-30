@@ -1,0 +1,59 @@
+name: Agent docs
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "evals/**"
+      - ".github/workflows/agent-docs.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-docs:
+    name: Agent docs
+    # Pinned like docs-build: Playwright doesn't support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: docs/pnpm-lock.yaml
+
+      - name: Install docs dependencies
+        working-directory: docs
+        run: pnpm install --frozen-lockfile
+
+      # llms.txt, llms/*.md and public/r/ are generated and committed.
+      - name: Check the reference and registries are current
+        working-directory: docs
+        run: |
+          pnpm llms:check
+          pnpm registry:check
+
+      - name: Install check tools
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+
+      - name: Check every docs example
+        run: node evals/check-examples.mjs
+
+      - name: Check the registry components
+        run: node evals/check-registry.mjs
+
+      - name: Check the evaluation tasks
+        run: node evals/self-test.mjs

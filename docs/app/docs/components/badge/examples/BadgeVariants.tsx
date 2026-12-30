@@ -1,9 +1,11 @@
+"use client";
+
 import Text from '@radui/ui/Text';
 import Separator from '@radui/ui/Separator';
 
 import Badge from '@radui/ui/Badge';
 
-import TooltipWrapper from '@/components/ui/Tooltip';
+import Tooltip from '@radui/ui/Tooltip';
 
 const BadgeVariants = () => {
   const badgeVariants = ['solid', 'soft', 'surface', 'outline', 'ghost'] as const;
@@ -25,11 +27,14 @@ const BadgeVariants = () => {
               <span>badge</span>
             </Badge>
             <Separator orientation="horizontal" style={{ marginTop: 20 }} />
-            <TooltipWrapper label={badgestyleDescription[variant]} placement="bottom">
-              <Text className="text-gray-950 font-light inline-block cursor-help">
-                {variant}
-              </Text>
-            </TooltipWrapper>
+            <Tooltip.Root placement="bottom">
+              <Tooltip.Trigger asChild>
+                <Text className="text-gray-950 font-light inline-block cursor-help">
+                  {variant}
+                </Text>
+              </Tooltip.Trigger>
+              <Tooltip.Content>{badgestyleDescription[variant]}</Tooltip.Content>
+            </Tooltip.Root>
           </span>
         ))}
       </div>

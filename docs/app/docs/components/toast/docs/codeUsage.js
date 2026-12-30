@@ -4,6 +4,7 @@ import provider_api from './component_api/provider.tsx'
 import portal_api from './component_api/portal.tsx'
 import viewport_api from './component_api/viewport.tsx'
 import root_api from './component_api/root.tsx'
+import options_api from './component_api/options.tsx'
 import content_api from './component_api/content.tsx'
 import title_api from './component_api/title.tsx'
 import description_api from './component_api/description.tsx'
@@ -87,6 +88,7 @@ export const api_documentation = {
     portal: portal_api,
     viewport: viewport_api,
     root: root_api,
+    options: options_api,
     content: content_api,
     title: title_api,
     description: description_api,

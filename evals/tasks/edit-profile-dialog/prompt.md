@@ -1,0 +1,1 @@
+Show the text "Name: Ada". Next to it, a button "Edit profile" opens a modal dialog titled "Edit profile" with a text field labelled "Name", filled in with the current name, and buttons "Save" and "Cancel". Save updates the text and closes the dialog. Cancel and Escape close it and keep the old name. Focus returns to the "Edit profile" button.

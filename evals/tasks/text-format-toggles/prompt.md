@@ -1,0 +1,1 @@
+A group named "Text format" of three toggle buttons showing "B", "I" and "U", named "Bold", "Italic" and "Underline". Several can be on together. Show the ones that are on, in that order, as in "Active: Bold, Italic", and "Active: none" at first.

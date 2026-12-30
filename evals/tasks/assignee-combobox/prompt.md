@@ -1,0 +1,1 @@
+Pick an assignee from "Ada", "Grace", "Linus" and "Margaret". A trigger named "Assignee" opens a list with a search field; typing filters the names and "No people found" shows when none match. Show "Assigned to " and the picked name, and "Assigned to nobody" before that.
