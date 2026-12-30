@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Stacked sections that expand one or many at a time.",
+  "dependencies": [
+    "@radui/ui@^1.3.0",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/accordion.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { ChevronDown } from \"lucide-react\"\nimport AccordionPrimitive from \"@radui/ui/Accordion\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** One open item at a time that can't be closed again, unless you pass `collapsible` or `type=\"multiple\"`. */\nexport const Accordion = AccordionPrimitive.Root\n\nexport function AccordionItem({\n  className,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Item>) {\n  return (\n    <AccordionPrimitive.Item\n      className={cn(\"border-b last:border-b-0\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function AccordionTrigger({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {\n  return (\n    <AccordionPrimitive.Header>\n      <AccordionPrimitive.Trigger\n        className={cn(\n          \"group flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50\",\n          className\n        )}\n        {...props}\n      >\n        {children}\n        <ChevronDown\n          aria-hidden=\"true\"\n          className=\"size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n        />\n      </AccordionPrimitive.Trigger>\n    </AccordionPrimitive.Header>\n  )\n}\n\nexport function AccordionContent({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof AccordionPrimitive.Content>) {\n  return (\n    <AccordionPrimitive.Content className=\"text-sm\" {...props}>\n      <div className={cn(\"pb-4\", className)}>{children}</div>\n    </AccordionPrimitive.Content>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/accordion.md"
+}

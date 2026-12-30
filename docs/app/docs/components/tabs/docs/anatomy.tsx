@@ -2,11 +2,11 @@ import Tabs from "@radui/ui/Tabs";
 
 export default () => {
     return (
-        <Tabs.Root>
+        <Tabs.Root defaultValue="account">
             <Tabs.List>
-                <Tabs.Trigger />
+                <Tabs.Trigger value="account">Account</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content />
+            <Tabs.Content value="account">Account settings</Tabs.Content>
         </Tabs.Root>
     )
 }

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Short hint on hover and keyboard focus.",
+  "dependencies": [
+    "@radui/ui@^1.3.0"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/tooltip.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport TooltipPrimitive from \"@radui/ui/Tooltip\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** Optional: shares hover delays between the tooltips inside it. */\nexport const TooltipProvider = TooltipPrimitive.Provider\n\n/** Delays and positioning (`placement`, `openDelay`) go here. */\nexport const Tooltip = TooltipPrimitive.Root\n\n/** Use `asChild` around a Button. The trigger must be focusable, or keyboard users never get the tooltip. */\nexport const TooltipTrigger = TooltipPrimitive.Trigger\n\nexport function TooltipContent({\n  className,\n  showArrow = false,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Content>) {\n  return (\n    <TooltipPrimitive.Content\n      showArrow={showArrow}\n      className={cn(\n        \"z-50 w-fit max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs text-background\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/tooltip.md",
+  "meta": {
+    "accessibility": [
+      "The trigger must be focusable.",
+      "Don't put anything only the tooltip says in it: touch users may never see it."
+    ]
+  }
+}

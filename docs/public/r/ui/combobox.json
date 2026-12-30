@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combobox",
+  "type": "registry:ui",
+  "title": "Combobox",
+  "description": "Select with a search field.",
+  "dependencies": [
+    "@radui/ui@^1.3.0",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/combobox.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Check, ChevronsUpDown } from \"lucide-react\"\nimport ComboboxPrimitive from \"@radui/ui/Combobox\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Labels = { value: string; label: string }[]\n\n/** The options written as children, so the trigger can show a label before the list has ever been open. */\nfunction readLabels(children: React.ReactNode): Labels {\n  return React.Children.toArray(children).flatMap((child) => {\n    if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) return []\n    const { value, children: content } = child.props\n    if (child.type !== ComboboxItem) return readLabels(content)\n    return value !== undefined && typeof content === \"string\" ? [{ value, label: content }] : []\n  })\n}\n\n/**\n * `value`, `onValueChange`, `multiple` and `name` go here.\n * Pass `items` ({ value, label } pairs) when an option isn't plain text or comes from\n * your own component; otherwise the trigger shows the raw value until the first open.\n */\nexport function Combobox({ items, children, ...props }: React.ComponentProps<typeof ComboboxPrimitive.Root>) {\n  return (\n    <ComboboxPrimitive.Root items={items ?? readLabels(children)} {...props}>\n      {children}\n    </ComboboxPrimitive.Root>\n  )\n}\nexport const ComboboxGroup = ComboboxPrimitive.Group\n\n/** Needs a name: put it in a `Field` with a `FieldLabel`, or pass `aria-label`. */\nexport function ComboboxTrigger({\n  className,\n  placeholder,\n  ...props\n}: Omit<React.ComponentProps<typeof ComboboxPrimitive.Trigger>, \"placeholder\" | \"children\"> & {\n  placeholder?: string\n}) {\n  return (\n    <ComboboxPrimitive.Trigger\n      className={cn(\n        \"flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive\",\n        className\n      )}\n      {...props}\n    >\n      <ComboboxPrimitive.Value\n        placeholder={placeholder}\n        className=\"truncate data-[placeholder]:text-muted-foreground\"\n      />\n      <ChevronsUpDown aria-hidden=\"true\" className=\"size-4 shrink-0 text-muted-foreground\" />\n    </ComboboxPrimitive.Trigger>\n  )\n}\n\n/** Includes the portal, the search field and the \"no matches\" message. */\nexport function ComboboxContent({\n  className,\n  children,\n  searchLabel = \"Search\",\n  emptyMessage = \"No results found.\",\n  ...props\n}: React.ComponentProps<typeof ComboboxPrimitive.Content> & {\n  searchLabel?: string\n  emptyMessage?: React.ReactNode\n}) {\n  return (\n    <ComboboxPrimitive.Portal>\n      <ComboboxPrimitive.Content\n        className={cn(\n          \"z-50 max-h-80 min-w-52 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none\",\n          className\n        )}\n        {...props}\n      >\n        <ComboboxPrimitive.Search\n          aria-label={searchLabel}\n          placeholder={`${searchLabel}…`}\n          className=\"mb-1 h-9 w-full border-b bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground\"\n        />\n        {children}\n        <ComboboxPrimitive.Empty className=\"py-6 text-center text-sm text-muted-foreground\">\n          {emptyMessage}\n        </ComboboxPrimitive.Empty>\n      </ComboboxPrimitive.Content>\n    </ComboboxPrimitive.Portal>\n  )\n}\n\nexport function ComboboxItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof ComboboxPrimitive.Item>) {\n  return (\n    <ComboboxPrimitive.Item\n      className={cn(\n        \"relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-8 pl-2 text-sm outline-none select-none data-[active]:bg-accent data-[active]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n      <ComboboxPrimitive.ItemIndicator className=\"absolute right-2\">\n        <Check aria-hidden=\"true\" className=\"size-4\" />\n      </ComboboxPrimitive.ItemIndicator>\n    </ComboboxPrimitive.Item>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/combobox.md",
+  "meta": {
+    "accessibility": [
+      "Name the trigger with a FieldLabel or an aria-label."
+    ]
+  }
+}

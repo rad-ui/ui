@@ -1,0 +1,1 @@
+A file tree named "Files": a folder "src", open at first, with "app.tsx" and a closed folder "lib" that holds "utils.ts"; and a file "readme.md" next to src. Folders open and close with the mouse and the arrow keys.

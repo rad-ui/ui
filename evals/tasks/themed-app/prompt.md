@@ -1,0 +1,1 @@
+A whole app, set up from scratch with Rad UI's default theme in light mode: a heading "Welcome" and a button "Get started" that shows the text "Let's go". The button must have the theme's styling, not the browser's.

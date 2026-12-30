@@ -1,4 +1,5 @@
 import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
+import disclosure_api from './component_api/disclosure.tsx';
 import root_api from './component_api/root.tsx';
 import {
     createAriaReferenceRow,
@@ -23,6 +24,7 @@ export const code = {
 export const anatomy = { code: anatomy_SourceCode };
 
 export const api_documentation = {
+    disclosure: disclosure_api,
     root: root_api
 };
 

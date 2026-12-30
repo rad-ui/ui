@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Checkbox with a mixed state.",
+  "dependencies": [
+    "@radui/ui@^1.3.0",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/ui/checkbox.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Check, Minus } from \"lucide-react\"\nimport CheckboxPrimitive from \"@radui/ui/Checkbox\"\n\nimport { cn } from \"@/lib/utils\"\n\n/** Name it with a `<label htmlFor>` pointing at its `id`, or `aria-label`. */\nexport function Checkbox({\n  className,\n  ...props\n}: Omit<React.ComponentProps<typeof CheckboxPrimitive.Root>, \"children\">) {\n  return (\n    <CheckboxPrimitive.Root\n      className={cn(\n        \"group inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-input bg-background shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground\",\n        className\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator className=\"flex\">\n        <Check aria-hidden=\"true\" className=\"size-3.5 group-data-[state=indeterminate]:hidden\" />\n        <Minus aria-hidden=\"true\" className=\"hidden size-3.5 group-data-[state=indeterminate]:block\" />\n      </CheckboxPrimitive.Indicator>\n    </CheckboxPrimitive.Root>\n  )\n}\n"
+    }
+  ],
+  "categories": [
+    "ui"
+  ],
+  "docs": "Reference: https://www.rad-ui.com/llms/checkbox.md",
+  "meta": {
+    "accessibility": [
+      "Name it with a label or an aria-label."
+    ]
+  }
+}

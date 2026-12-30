@@ -3,17 +3,12 @@ import { getSourceCodeFromPath } from '@/utils/parseSourceCode';
 // Import API documentation
 import text_api_SourceCode from './component_api/text.tsx';
 
+const example_SourceCode = await getSourceCodeFromPath('docs/app/docs/components/text/docs/examples/TextExample.tsx');
 const scss_SourceCode = await getSourceCodeFromPath('src/components/ui/Text/text.clarity.scss');
 
 const code = {
     javascript: {
-        code: `import Text from "@radui/ui/Text"
-
-const TextExample = () => (
-    <div>
-        <Text>Lorem ipsum</Text>
-    </div>
-)`
+        code: example_SourceCode
     },
     scss: {
         code: scss_SourceCode

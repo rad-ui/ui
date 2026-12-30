@@ -1,0 +1,1 @@
+Settings with the tabs "Account", "Billing" and "Team". Account is open at first and shows "Account settings"; the others show "Billing settings" and "Team settings". Only the open tab's text is visible. Arrow keys move between tabs.

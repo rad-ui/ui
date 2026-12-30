@@ -47,13 +47,13 @@ const LargeListComboboxExample = () => {
 
     return (
         <Combobox.Root value={value} onValueChange={setValue}>
-            <Combobox.Trigger>
+            <Combobox.Trigger aria-label="Item">
                 {selectedLabel || "Search items..."}
             </Combobox.Trigger>
             <Combobox.Portal>
                 <Combobox.Content
                     style={{ maxHeight: 256, overflowY: "auto" }}
-                    onScroll={(event) => {
+                    onScroll={(event: React.UIEvent<HTMLElement>) => {
                         const target = event.currentTarget
                         const remaining = target.scrollHeight - target.scrollTop - target.clientHeight
 
@@ -61,7 +61,7 @@ const LargeListComboboxExample = () => {
                             showMore()
                         }
                     }}
-                    onKeyDownCapture={(event) => {
+                    onKeyDownCapture={(event: React.KeyboardEvent) => {
                         if (!canShowMore || event.key !== "ArrowDown") {
                             return
                         }
