@@ -20,13 +20,13 @@ jobs:
       contents: write        # push the version branch
       pull-requests: write   # open or update the version PR
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           # changesets/action pushes with its own login (GITHUB_TOKEN below).
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
@@ -36,7 +36,7 @@ jobs:
       - run: npm run build:rollup
 
       - name: Changesets (PR only)
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           version: npx changeset version
           publish: ""                            # <-- disable publish path
